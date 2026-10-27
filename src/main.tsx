@@ -4,6 +4,7 @@ import { BrowserRouter } from 'react-router-dom'
 import './index.css'
 import App from './App'
 import { AuthProvider } from './features/auth/auth.context'
+import ErrorBoundary from './components/ErrorBoundary'
 
 /** Deshabilita la descarga de imágenes mediante drag and drop en toda la web. */
 document.addEventListener('dragstart', (event) => {
@@ -14,10 +15,12 @@ document.addEventListener('dragstart', (event) => {
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <AuthProvider>
-      <BrowserRouter>
-        <App />
-      </BrowserRouter>
-    </AuthProvider>
+    <ErrorBoundary>
+      <AuthProvider>
+        <BrowserRouter>
+          <App />
+        </BrowserRouter>
+      </AuthProvider>
+    </ErrorBoundary>
   </StrictMode>,
 )

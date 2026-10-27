@@ -1,6 +1,7 @@
 import { getSupabase } from '../../shared/supabase'
 import type { DocumentDetails, DocumentType } from './documents'
 import { validateDocument } from './documents'
+import { runBatch } from '../../shared/batch'
 
 export interface DocumentRequest {
   id: string
@@ -35,11 +36,16 @@ async function sessionToken() {
   return signedIn.session.access_token
 }
 
-export async function listRequests(): Promise<DocumentRequest[]> {
+export const REQUESTS_PAGE_SIZE = 50
+
+export async function listRequests(page = 0): Promise<{ requests: DocumentRequest[]; total: number; hasMore: boolean }> {
   // Se conserva el nombre de tabla histórico para no perder las solicitudes existentes.
-  const { data, error } = await client().from('discount_requests').select('*').eq('submission_status', 'received').order('createdAt', { ascending: false }).limit(200)
+  const offset = Math.max(0, Math.floor(page)) * REQUESTS_PAGE_SIZE
+  const { data, count, error } = await client().from('discount_requests').select('*', { count: 'exact' })
+    .eq('submission_status', 'received').order('createdAt', { ascending: false }).order('id', { ascending: false })
+    .range(offset, offset + REQUESTS_PAGE_SIZE - 1)
   if (error) throw error
-  return data ?? []
+  return { requests: data ?? [], total: count ?? 0, hasMore: offset + (data?.length ?? 0) < (count ?? 0) }
 }
 
 export async function saveRequest(details: DocumentDetails, attachment: File | null): Promise<{ id: string }> {
@@ -59,14 +65,11 @@ export async function attachmentUrl(path: string): Promise<string> {
   return data.signedUrl
 }
 
-export async function deleteRequest(id: string): Promise<DocumentRequest[]> {
+export async function deleteRequest(id: string): Promise<void> {
   const response = await fetch(`/api/documents?id=${encodeURIComponent(id)}`, { method: 'DELETE', headers: { Authorization: `Bearer ${await sessionToken()}` } })
   if (!response.ok) throw new Error('No se pudo eliminar el documento y sus adjuntos.')
-  return listRequests()
 }
 
-export async function clearRequests(): Promise<DocumentRequest[]> {
-  const requests = await listRequests()
-  for (const request of requests) await deleteRequest(request.id)
-  return listRequests()
+export async function clearRequests(ids: readonly string[]) {
+  return runBatch(ids, deleteRequest)
 }

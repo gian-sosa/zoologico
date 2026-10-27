@@ -1,8 +1,10 @@
 @import "tailwindcss";
+@import "./styles/fonts.css";
+@import "./styles/palette.css";
 
 @theme {
-  --font-heading: "Fredoka", "Nunito", ui-sans-serif, system-ui, sans-serif;
-  --font-body: "Nunito", ui-sans-serif, system-ui, sans-serif;
+  --font-heading: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
+  --font-body: "Source Sans 3", ui-sans-serif, system-ui, sans-serif;
 
   --color-primary: #166534;
   --color-primary-soft: #dcfce7;

@@ -28,14 +28,14 @@ function GoogleIcon() {
 }
 
 export default function AdminLoginPage() {
-  const { role, loading, configured, unauthorizedEmail, signInWithGoogle } = useAuth()
+  const { role, loading, configured, unauthorizedEmail, signInWithGoogle, logoutError, logout, loggingOut } = useAuth()
   const location = useLocation() as { state?: { from?: string } }
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
 
   const destination = location.state?.from ?? '/administracion/panel'
 
-  if (!loading && role === 'administrador') {
+  if (!loading && role === 'administrador' && !logoutError) {
     return <Navigate to={destination} replace />
   }
 
@@ -53,14 +53,13 @@ export default function AdminLoginPage() {
   }
 
   return (
-    <main className="mx-auto max-w-5xl px-6 py-16 sm:py-20">
+    <main className="inner-container login-layout">
       <PageHeader
-        eyebrow="Zoo · Administración"
         title="Acceso interno"
         description="Zona restringida para el personal del zoológico. Ingresa con tu cuenta institucional UNSCH."
       />
 
-      <div className="mx-auto mt-10 max-w-md rounded-3xl border border-border bg-card p-8 text-center">
+      <div className="login-panel">
 
         <h2 className="mt-4 font-heading text-xl font-bold text-foreground">
           Iniciar sesión con Google
@@ -84,6 +83,10 @@ export default function AdminLoginPage() {
             {error}
           </p>
         )}
+        {logoutError && <div role="alert" className="mt-4 text-sm text-red-700">
+          <p>{logoutError}</p>
+          <button type="button" disabled={loggingOut} onClick={() => { void logout() }} className="mt-2 min-h-11 font-semibold underline">Reintentar cierre de sesión</button>
+        </div>}
         {loading && (
           <p role="status" className="mt-4 text-sm font-medium text-muted-foreground">
             Verificando sesión…

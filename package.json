@@ -7,7 +7,10 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "lint": "oxlint",
+    "test": "node --test tests/*.test.mjs server/*.test.mjs",
+    "optimize:animals": "node scripts/optimize-animal-images.mjs",
     "test:photos": "node --test tests/photos.test.mjs",
+    "test:animals": "node --test tests/animals.test.mjs",
     "preview": "vite preview",
     "deploy": "wrangler deploy",
     "deploy:preview": "wrangler preview"
@@ -30,7 +33,7 @@
     "@vitejs/plugin-react": "^6.0.4",
     "oxlint": "^1.75.0",
     "typescript": "~6.0.2",
-    "vite": "^8.2.0",
-    "wrangler": "^4.143.0"
+    "vite": "~8.2.4",
+    "wrangler": "^4.153.0"
   }
 }

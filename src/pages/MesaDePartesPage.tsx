@@ -5,8 +5,9 @@ import { ArrowRightIcon, CheckIcon, LockIcon } from '../components/icons'
 import { saveRequest } from '../features/requests/requests.store'
 import { DOCUMENT_TYPES, validateDocument } from '../features/requests/documents'
 import type { DocumentDetails, DocumentErrors } from '../features/requests/documents'
+import PageHeader from '../components/PageHeader'
 
-const primaryButton = 'inline-flex min-h-12 cursor-pointer items-center justify-center gap-3 rounded-full bg-primary px-6 py-3 text-[14px] font-bold text-on-primary transition-[background-color] duration-150 ease-[ease] hover:bg-jungle-deep disabled:cursor-wait disabled:opacity-60'
+const primaryButton = 'inline-flex min-h-12 cursor-pointer items-center justify-center gap-3 rounded-xl bg-primary px-6 py-3 text-base font-semibold text-on-primary transition-[background-color] duration-150 ease-[ease] hover:bg-jungle-deep disabled:cursor-wait disabled:opacity-60'
 
 const INITIAL: DocumentDetails = {
   name: '', institution: '', email: '', phone: '', document_type: 'Solicitud',
@@ -46,7 +47,7 @@ export default function MesaDePartesPage() {
     return {
       id: `mp-${name}`,
       name,
-      className: 'min-h-12 w-full rounded-xl border border-border bg-background px-3.5 py-3 text-[14px] text-foreground placeholder:text-muted-foreground aria-invalid:border-[#b91c1c] [&:is(textarea)]:resize-y',
+      className: 'min-h-12 w-full rounded-xl border border-border bg-background px-3.5 py-3 text-base text-foreground placeholder:text-muted-foreground aria-invalid:border-[#b91c1c] [&:is(textarea)]:resize-y',
       'aria-invalid': Boolean(errors[name]),
       'aria-describedby': errors[name] ? `mp-${name}-error` : undefined,
       onBlur: () => {
@@ -89,10 +90,9 @@ export default function MesaDePartesPage() {
   }
 
   if (requestId) return (
-    <main className="mx-auto max-w-3xl px-5 py-16 sm:py-20">
+    <main className="inner-container max-w-3xl">
       <section className="rounded-3xl border border-border bg-card p-6 sm:p-10">
         <span className="grid size-14 place-items-center rounded-full bg-primary-soft text-primary"><CheckIcon className="size-7" /></span>
-        <p className="mt-6 text-xs font-bold tracking-widest text-primary uppercase">Mesa de Partes</p>
         <h1 ref={successRef} tabIndex={-1} className="mt-2 font-heading text-3xl font-semibold text-foreground">Tu documento fue recibido</h1>
         <p className="mt-4 leading-relaxed text-muted-foreground">Registramos tu presentación y el personal podrá revisarla. El correo de contacto que indicaste es <strong className="break-all text-foreground">{details.email}</strong>.</p>
         <dl className="mt-6 space-y-4 rounded-2xl bg-background p-5 text-sm">
@@ -110,15 +110,11 @@ export default function MesaDePartesPage() {
   )
 
   return (
-    <main className="mx-auto max-w-6xl px-5 py-16 sm:px-6 sm:py-20">
-      <header className="max-w-2xl">
-        <p className="text-xs font-bold tracking-[0.18em] text-primary uppercase">Atención al ciudadano</p>
-        <h1 className="mt-3 font-heading text-4xl font-semibold tracking-tight text-foreground sm:text-5xl">Mesa de Partes</h1>
-        <p className="mt-4 text-base leading-relaxed text-muted-foreground">Presenta solicitudes, oficios, cartas, informes y otros documentos dirigidos al Parque Zoológico La Totorilla. Un solo canal para hacer llegar tu documentación.</p>
-      </header>
+    <main className="inner-container">
+      <PageHeader title="Mesa de Partes" description="Presenta solicitudes, oficios, cartas, informes y otros documentos dirigidos al Parque Zoológico La Totorilla. Un solo canal para hacer llegar tu documentación." />
 
-      <div className="mt-10 grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_300px]">
-        <form noValidate onSubmit={handleSubmit} aria-labelledby="mp-form-heading" className="min-w-0 rounded-3xl border border-border bg-card p-5 sm:p-8">
+      <div className="document-layout grid items-start gap-10 lg:grid-cols-[minmax(0,1fr)_300px]">
+        <form noValidate onSubmit={handleSubmit} aria-labelledby="mp-form-heading" className="document-form min-w-0 border border-border bg-card">
           <h2 id="mp-form-heading" className="font-heading text-2xl font-semibold text-foreground">Presentar un documento</h2>
           <p className="mt-2 text-sm leading-relaxed text-muted-foreground">Completa los campos indicados. Los campos opcionales están señalados.</p>
 
@@ -174,7 +170,7 @@ export default function MesaDePartesPage() {
           </fieldset>
         </form>
 
-        <aside className="space-y-5 lg:sticky lg:top-24">
+        <aside className="document-aside space-y-7 lg:sticky lg:top-28">
           <section className="rounded-2xl border border-border bg-card p-6" aria-labelledby="mp-before-heading">
             <h2 id="mp-before-heading" className="font-heading text-lg font-semibold">Antes de enviar</h2>
             <ul className="mt-4 space-y-4 text-sm leading-relaxed text-muted-foreground">

@@ -1,30 +1,60 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { Link, useSearchParams } from 'react-router-dom'
 import PageHeader from '../components/PageHeader'
 import { ArrowRightIcon, MapPinIcon, XIcon } from '../components/icons'
-import { MAP_ENCLOSURES } from '../features/zoo/map.data'
-import { MAP_ANIMALS, matchesMapAnimal } from '../features/zoo/map-animals'
+import { matchesMapAnimal } from '../features/zoo/map-animals'
 import type { MapAnimal } from '../features/zoo/map-animals'
+import { useCatalog } from '../features/catalog/catalog.store'
+import { buildCatalogMap } from '../features/catalog/catalog-map'
+import VisitStatus, { VisitLegend } from '../features/catalog/VisitStatus'
+import { MAP_TRAILS, trailsMarkup } from '../features/zoo/map-trails'
+import { VISIT_STATES } from '../../shared/fauna.mjs'
+import type { VisitState } from '../features/catalog/catalog.types'
+import '../features/catalog/catalog.css'
 
 const MIN_ZOOM = 1
 const MAX_ZOOM = 3
-const controlBase = 'inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-[999px] border disabled:cursor-not-allowed disabled:opacity-40'
+const controlBase = 'inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-xl border disabled:cursor-not-allowed disabled:opacity-40'
 const mapControl = `${controlBase} border-border text-foreground hover:not-disabled:bg-muted aria-pressed:border-primary aria-pressed:bg-primary aria-pressed:text-on-primary aria-pressed:hover:bg-jungle-deep`
 
 export default function MapaPage() {
+  const [searchParams] = useSearchParams()
+  const enclosureFilter = searchParams.get('recinto') ?? ''
+  return <MapaContent key={enclosureFilter} enclosureFilter={enclosureFilter} />
+}
+
+function MapaContent({ enclosureFilter }: { enclosureFilter: string }) {
+  const catalog=useCatalog()
+  const {animals:mapAnimals,enclosures}=useMemo(()=>buildCatalogMap(catalog.data,catalog.source==='database'||catalog.source==='seed'),[catalog.data,catalog.source])
   const [zoom, setZoom] = useState(1)
   const [fullscreen, setFullscreen] = useState(false)
-  const [query, setQuery] = useState('')
+  const [query, setQuery] = useState(enclosureFilter)
   const [onlyProfiles, setOnlyProfiles] = useState(false)
   const [selected, setSelected] = useState<number[]>([])
   const dialogRef = useRef<HTMLDialogElement>(null)
   const mapRef = useRef<HTMLDivElement>(null)
-  const results = useMemo(() => MAP_ANIMALS.filter((animal) => (
+  const expandedMapRef = useRef<HTMLDivElement>(null)
+  const initiallyCentered=useRef(false)
+  const results = useMemo(() => mapAnimals.filter((animal) => (
     matchesMapAnimal(animal, query) && (!onlyProfiles || animal.href !== null)
-  )), [query, onlyProfiles])
+  )), [query, onlyProfiles, mapAnimals])
   const matches = new Set(query.trim() || onlyProfiles
     ? results.flatMap((animal) => animal.enclosures.map(({ n }) => n))
     : selected)
+
+  const centerMap=useCallback((viewport:HTMLDivElement|null)=> {
+    if(!viewport)return
+    const points=enclosures.flatMap(e=>e.position?[e.position]:[])
+    if(!points.length)return
+    const x=(Math.min(...points.map(p=>p[0]))+Math.max(...points.map(p=>p[0])))/2
+    const y=(Math.min(...points.map(p=>p[1]))+Math.max(...points.map(p=>p[1])))/2
+    viewport.scrollTo({left:x/1920*viewport.scrollWidth-viewport.clientWidth/2,top:y/1080*viewport.scrollHeight-viewport.clientHeight/2})
+  },[enclosures])
+  useEffect(()=>{
+    if(initiallyCentered.current||catalog.source==='loading')return
+    const frame=requestAnimationFrame(()=>{centerMap(mapRef.current);initiallyCentered.current=true})
+    return ()=>cancelAnimationFrame(frame)
+  },[catalog.source,centerMap])
 
   function locateAnimal(animal: MapAnimal) {
     const enclosure = animal.enclosures.find(({ position }) => position)
@@ -45,13 +75,15 @@ export default function MapaPage() {
     if (!fullscreen) return
     const dialog = dialogRef.current
     dialog?.showModal()
+    const frame=requestAnimationFrame(()=>centerMap(expandedMapRef.current))
     const previousOverflow = document.body.style.overflow
     document.body.style.overflow = 'hidden'
     return () => {
       dialog?.close()
+      cancelAnimationFrame(frame)
       document.body.style.overflow = previousOverflow
     }
-  }, [fullscreen])
+  }, [fullscreen,centerMap])
 
   function renderControls(expanded = false) {
     return (
@@ -64,38 +96,48 @@ export default function MapaPage() {
           <button type="button" disabled={zoom <= MIN_ZOOM} aria-label="Reducir zoom" onClick={() => setZoom((z) => Math.max(MIN_ZOOM, z - 0.5))} className={mapControl}>−</button>
           <output aria-live="polite" className="w-16 text-center text-sm font-bold">{zoom * 100} %</output>
           <button type="button" disabled={zoom >= MAX_ZOOM} aria-label="Aumentar zoom" onClick={() => setZoom((z) => Math.min(MAX_ZOOM, z + 0.5))} className={mapControl}>+</button>
-          <button type="button" onClick={() => setZoom(MIN_ZOOM)} className={`${mapControl} px-3 text-sm`}>Ajustar</button>
+          <button type="button" onClick={() => {setZoom(MIN_ZOOM);requestAnimationFrame(()=>centerMap(expanded?expandedMapRef.current:mapRef.current))}} className={`${mapControl} px-3 text-sm`}>Ajustar</button>
           <button type="button" onClick={() => setFullscreen(!expanded)} className={`${mapControl} px-3 text-sm`}>
             {expanded ? 'Cerrar' : 'Ampliar pantalla'}
           </button>
-          <a href="/maps.png" download="mapa-zoologico-la-totorilla.png" className={`${mapControl} px-3 text-sm`}>Descargar</a>
+          <button type="button" onClick={downloadMap} className={`${mapControl} px-3 text-sm`}>Descargar</button>
         </div>
       </div>
     )
   }
 
+  function downloadMap() {
+    const colors={available:'#15803d',unavailable:'#b45309',maintenance:'#b91c1c',unknown:'#516456'}
+    const points=enclosures.filter(e=>e.position).map(e=>`<g><circle cx="${e.position![0]}" cy="${e.position![1]}" r="14" fill="#faf8f1" stroke="${colors[e.statusForVisit as keyof typeof colors]}" stroke-width="3"/><text x="${e.position![0]}" y="${e.position![1]+5}" text-anchor="middle" font-family="sans-serif" font-size="14" fill="#20382b">${e.n}</text></g>`).join('')
+    const blob=new Blob([`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080"><rect width="1920" height="1080" fill="#faf8f1"/>${trailsMarkup()}${points}<text x="160" y="1000" font-family="sans-serif" font-size="20" fill="#20382b">Verde: disponible · Ámbar: temporalmente no disponible · Rojo: mantenimiento</text></svg>`],{type:'image/svg+xml'})
+    const url=URL.createObjectURL(blob);const link=document.createElement('a');link.href=url;link.download='mapa-totorilla.svg';link.click();window.setTimeout(()=>URL.revokeObjectURL(url),1000)
+  }
+
   function renderMap(expanded = false) {
     return (
-      <div ref={expanded ? undefined : mapRef} className={`${expanded ? 'max-h-[70dvh]' : 'max-h-[70vh]'} scroll-mt-28 overflow-auto overscroll-contain bg-cream`} tabIndex={0} aria-label="Mapa desplazable. Usa las flechas para recorrerlo y Tab para elegir un recinto.">
-        <div className="relative min-w-190" style={{ width: `${zoom * 100}%` }}>
-          <img src="/maps.png" width={1920} height={1080} alt="Nuevo croquis del Parque Zoológico La Totorilla: recintos numerados, senderos, herpetario y zona recreativa." draggable={false} className="block h-auto w-full select-none" />
-          {MAP_ENCLOSURES.map((enclosure) => {
+      <div ref={expanded ? expandedMapRef : mapRef} className={`${expanded ? 'max-h-[70dvh]' : 'max-h-[70vh]'} scroll-mt-28 overflow-auto overscroll-contain bg-cream`} tabIndex={0} aria-label="Mapa desplazable. Usa las flechas para recorrerlo y Tab para elegir un recinto.">
+        <div className="relative min-w-[1600px]" style={{ width: `max(${zoom * 100}%, ${1600 * zoom}px)` }}>
+          <svg viewBox="0 0 1920 1080" aria-hidden="true" className="schematic-trails">
+            <g fill="none" stroke="#ccd7c7" strokeWidth="18" strokeLinecap="round" strokeLinejoin="round">{MAP_TRAILS.map((d,i)=><path key={i} d={d}/>)}</g>
+            <g fill="none" stroke="#516456" strokeWidth="2" strokeLinecap="round">{MAP_TRAILS.map((d,i)=><path key={i} d={d}/>)}</g>
+          </svg>
+          {enclosures.map((enclosure) => {
             if (!enclosure.position) return null
             const highlighted = matches.has(enclosure.n)
             return (
               <Link
                 key={enclosure.n}
-                to={enclosure.href === '/404' ? '/explora#fauna' : enclosure.href}
+                to={enclosure.href}
                 onClick={() => {
                   setFullscreen(false)
-                  if (enclosure.href === '/404') { setQuery(String(enclosure.n)); setOnlyProfiles(false) }
+                  if (enclosure.animalSlugs.length !== 1) { setQuery(String(enclosure.n)); setOnlyProfiles(false) }
                 }}
-                aria-label={`Recinto ${enclosure.n}: ${enclosure.name}. ${enclosure.href === '/404' ? 'Ver en la lista de animales.' : 'Ver ficha del animal.'}`}
-                title={`${enclosure.n}. ${enclosure.name}`}
-                className={`absolute aspect-square w-[1.65%] min-w-5 -translate-x-1/2 -translate-y-1/2 cursor-pointer rounded-full border-2 transition-[background-color,border-color] duration-150 ease-[ease] hover:z-1 hover:border-jungle-deep hover:bg-white/20 hover:shadow-[0_0_0_3px_white] focus-visible:z-1 focus-visible:border-jungle-deep focus-visible:bg-white/20 focus-visible:shadow-[0_0_0_3px_white] ${highlighted ? 'z-1 border-jungle-deep bg-white/20 shadow-[0_0_0_3px_white]' : 'border-transparent'}`}
+                aria-label={`Recinto ${enclosure.n}: ${enclosure.name}. ${VISIT_STATES[enclosure.statusForVisit as VisitState]}. ${enclosure.animalSlugs.length !== 1 ? 'Elegir ficha de sus animales.' : 'Ver ficha del animal.'}`}
+                title={`${enclosure.n}. ${enclosure.name}. ${VISIT_STATES[enclosure.statusForVisit as VisitState]}`}
+                className={`map-number map-number--${enclosure.statusForVisit} ${highlighted?'map-number--selected':''}`}
                 style={{ left: `${enclosure.position[0] / 1920 * 100}%`, top: `${enclosure.position[1] / 1080 * 100}%` }}
               >
-                <span className="sr-only">{enclosure.n}. {enclosure.name}</span>
+                <span aria-hidden="true">{enclosure.n}</span>
               </Link>
             )
           })}
@@ -105,8 +147,8 @@ export default function MapaPage() {
   }
 
   return (
-    <main className="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-14 [&_:focus-visible]:outline-3 [&_:focus-visible]:outline-offset-3">
-      <PageHeader eyebrow="Tu recorrido empieza aquí" title="Explora Totorilla" description="Encuentra a tus animales favoritos y descubre dónde viven en el zoológico." />
+    <main className="inner-container [&_:focus-visible]:outline-3 [&_:focus-visible]:outline-offset-3">
+      <PageHeader title="Explora Totorilla" description="Sigue los senderos, encuentra a tus animales favoritos y conoce las especies que viven en el zoológico." />
 
       <nav aria-label="Secciones del mapa" className="mt-6 flex flex-wrap gap-2">
         <Link to="#croquis" className={`${mapControl} gap-2 bg-card px-5 text-sm font-semibold`}><MapPinIcon className="size-4" />Ver mapa</Link>
@@ -117,9 +159,13 @@ export default function MapaPage() {
         {renderControls()}
         {renderMap()}
         <p className="border-t border-border px-5 py-3 text-center text-xs text-muted-foreground">
-          Toca un número para conocer sus animales. Amplía o desliza el mapa para recorrerlo.
+          El mapa mantiene una escala legible para separar sus puntos. Desliza horizontalmente o usa la búsqueda y «Ubicar en mapa» para encontrar un animal.
         </p>
       </section>
+      <VisitLegend />
+      <p className="mt-3 text-sm text-muted-foreground">Esquema orientativo: conserva las posiciones del croquis original, no representa distancias a escala. El recinto 60 no tiene una posición confirmada.</p>
+      {catalog.source==='loading'&&<p role="status" className="mt-3">Consultando disponibilidad…</p>}
+      {catalog.error&&<p role="alert" className="mt-3">{catalog.error} <button type="button" onClick={()=>void catalog.refresh()} className="inner-link">Actualizar catálogo</button></p>}
 
       <section id="fauna" aria-labelledby="map-fauna-heading" className="mt-12 scroll-mt-28 sm:mt-16">
         <div className="flex flex-col justify-between gap-5 md:flex-row md:items-end">
@@ -142,23 +188,27 @@ export default function MapaPage() {
           </div>
           <p role="status" className="text-sm text-muted-foreground">{results.length} {results.length === 1 ? 'animal encontrado' : 'animales encontrados'}</p>
         </div>
-        <p className="mt-4 text-xs text-muted-foreground">Imágenes provisionales. Las fichas de los recintos 1, 2 y 3 ya están disponibles.</p>
+        <p className="mt-4 text-sm text-muted-foreground">Las fichas educativas se pueden consultar aunque un recinto esté cerrado. Los recursos provisionales y las identificaciones pendientes se señalan en cada ficha.</p>
         {results.length ? (
-          <ul className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          <ul className="map-directory mt-5 grid sm:grid-cols-2 lg:grid-cols-3">
             {results.map((animal) => (
-              <li key={animal.id} className="flex gap-4 rounded-2xl border border-border bg-card p-4 transition-colors focus-within:border-primary hover:border-primary/40">
-                <img src={animal.image} alt="" width={88} height={88} loading="lazy" className="size-20 shrink-0 rounded-xl object-cover sm:size-22" />
+              <li key={animal.id} className={`map-animal visit-card visit-card--${animal.visitStatus} flex gap-4 transition-colors`}>
+                {animal.image&&<img src={animal.image} alt="" width={88} height={88} loading="lazy" className="size-20 shrink-0 rounded-xl object-cover sm:size-22" />}
                 <div className="min-w-0 flex-1">
                   <p className="flex flex-wrap items-center gap-1 text-xs text-muted-foreground">
                     <span>{animal.enclosures.length === 1 ? 'Recinto' : 'Recintos'}</span>
                     {animal.enclosures.map(({ n }) => <span key={n} className="inline-flex min-w-6 items-center justify-center rounded-md bg-primary-soft px-1.5 py-0.5 font-bold text-primary">{n}</span>)}
                   </p>
                   <h3 className="mt-1 font-heading text-lg leading-snug font-semibold text-foreground">{animal.name}</h3>
-                  {animal.href ? (
-                    <Link to={animal.href} className="inline-flex min-h-11 items-center gap-2 rounded-lg text-sm font-semibold text-primary hover:underline">Ver ficha<ArrowRightIcon /></Link>
-                  ) : animal.enclosures.some(({ position }) => position) ? (
-                    <button type="button" onClick={() => locateAnimal(animal)} className="inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-lg text-sm font-semibold text-primary hover:underline"><MapPinIcon className="size-4" />Ubicar en mapa</button>
-                  ) : <p className="mt-2 text-xs text-muted-foreground">Solo en la leyenda del mapa</p>}
+                  <VisitStatus status={animal.visitStatus}/>
+                  {animal.publicNotice&&<p className="mt-2 text-sm">{animal.publicNotice}</p>}
+                  {animal.enclosures.filter(e=>e.status==='maintenance').map(e=><p key={e.id} className="mt-2 text-sm">Recinto {e.n}: {e.publicNotice||'en mantenimiento'}.</p>)}
+                  <div className="flex flex-wrap gap-x-4">
+                    {animal.href && <Link to={animal.href} className="inline-flex min-h-11 items-center gap-2 rounded-lg text-sm font-semibold text-primary hover:underline">Ver ficha<ArrowRightIcon /></Link>}
+                    {animal.enclosures.some(({ position }) => position)
+                      ? <button type="button" onClick={() => locateAnimal(animal)} className="inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-lg text-sm font-semibold text-primary hover:underline"><MapPinIcon className="size-4" />Ubicar en mapa</button>
+                      : <p className="mt-2 text-xs text-muted-foreground">Solo en la leyenda del mapa</p>}
+                  </div>
                 </div>
               </li>
             ))}

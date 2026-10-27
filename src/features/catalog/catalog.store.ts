@@ -1,0 +1,69 @@
+import { useEffect, useSyncExternalStore } from 'react'
+import { getSupabase } from '../../shared/supabase'
+import { seedCatalog } from './catalog.seed'
+import type { Catalog } from './catalog.types'
+
+type Snapshot = { data: Catalog; source: 'loading'|'database'|'seed'|'error'; error: string }
+let snapshot: Snapshot = {data:seedCatalog,source:'loading',error:''}
+const listeners = new Set<()=>void>()
+let inFlight: Promise<void> | null = null
+let revision = 0
+let databaseSeen = false
+function emit(value: Snapshot) { snapshot=value; listeners.forEach(fn=>fn()) }
+const subscribe = (fn:()=>void) => { listeners.add(fn); return ()=>{listeners.delete(fn)} }
+const getSnapshot = () => snapshot
+export const getCatalogSnapshot = getSnapshot
+export const subscribeCatalog = subscribe
+
+export async function catalogRequest(method='GET', body?:unknown, admin=false):Promise<Catalog> {
+  const headers: Record<string,string> = {}
+  if (admin) {
+    const db=getSupabase()
+    if (!db) throw new Error('Falta configurar Supabase.')
+    const {data,error}=await db.auth.getSession()
+    if(error || !data.session) throw new Error('La sesión expiró. Vuelve a iniciar sesión.')
+    headers.Authorization=`Bearer ${data.session.access_token}`
+  }
+  if(body) headers['Content-Type']='application/json'
+  let response: Response
+  try {
+    response=await fetch(`/api/fauna${admin?'?admin=1':''}`,{method,headers,body:body?JSON.stringify(body):undefined,cache:'no-store',signal:AbortSignal.timeout(method==='GET'?15000:30000)})
+  } catch {
+    throw new Error(method==='GET'?'No se pudo conectar con el catálogo. Revisa tu conexión e intenta actualizar.':'No se pudo confirmar el guardado. Conserva tus cambios y actualiza el catálogo antes de reintentar.')
+  }
+  let result
+  try {result=await response.json()} catch {
+    throw Object.assign(new Error('La API de fauna no devolvió una respuesta válida. Usa npm run dev en local; la vista previa estática no ejecuta las API.'),{code:'CATALOG_API_UNAVAILABLE',status:response.status})
+  }
+  if(!response.ok) throw Object.assign(new Error(result?.error??'No se pudo consultar el catálogo.'),{code:result?.code,status:response.status})
+  if(!result||!Array.isArray(result.species)||!Array.isArray(result.enclosures)) throw new Error('Respuesta de catálogo inválida.')
+  return result
+}
+export function refreshCatalog():Promise<void> {
+  if(inFlight) return inFlight
+  const current=++revision
+  inFlight=catalogRequest().then(data=>{
+    if(current===revision) {databaseSeen=true;emit({data,source:'database',error:''})}
+  }).catch((error:Error & {code?:string})=>{
+    if(current!==revision) return
+    if(error.code==='CATALOG_NOT_READY' && !databaseSeen) emit({data:seedCatalog,source:'seed',error:''})
+    else emit({data:snapshot.source==='loading'?{species:[],enclosures:[]}:snapshot.data,source:'error',error:'No se pudo verificar el catálogo ni la disponibilidad. Intenta actualizar.'})
+  }).finally(()=>{inFlight=null})
+  return inFlight
+}
+export function useCatalog() {
+  const value=useSyncExternalStore(subscribe,getSnapshot)
+  useEffect(()=>{void refreshCatalog(); const onFocus=()=>{void refreshCatalog()};window.addEventListener('focus',onFocus)
+    const timer=window.setInterval(onFocus,60000)
+    return ()=>{window.removeEventListener('focus',onFocus);window.clearInterval(timer)}
+  },[])
+  return {...value,refresh:refreshCatalog}
+}
+export async function saveCatalogChange(body:unknown) {
+  const data=await catalogRequest('POST',body,true)
+  // Nunca colocar borradores/archivados en la caché pública.
+  revision++
+  databaseSeen=true
+  emit({data:{...data,species:data.species.filter(s=>s.publication==='published')},source:'database',error:''})
+  return data
+}

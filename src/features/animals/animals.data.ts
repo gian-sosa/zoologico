@@ -1,3 +1,5 @@
+import { additionalAnimals } from './additional-animals.data.ts'
+
 export interface QuizQuestion {
   question: string
   options: string[]
@@ -18,7 +20,10 @@ export interface AnimalStat {
 export interface Animal {
   slug: string
   name: string
+  /** Nombres del croquis que remiten a la misma ficha. */
+  aliases?: string[]
   scientificName: string
+  identificationNote?: string
   tagline: string
   description: string
   conservationStatus: string
@@ -35,6 +40,11 @@ export interface Animal {
   soundLabel?: string
   /** Imagen de fondo del hero en /public (opcional). Ej. '/leon.jpeg' */
   heroImage?: string
+  /** Quitar estas marcas al instalar los recursos propios de la especie. */
+  imageIsPlaceholder?: boolean
+  soundIsPlaceholder?: boolean
+  imageAlt?: string
+  images?: { src: string; alt: string; caption: string }[]
 }
 
 export const animals: Animal[] = [
@@ -99,6 +109,7 @@ export const animals: Animal[] = [
   {
     slug: 'alpaca',
     name: 'Alpaca',
+    aliases: ['Alpacas'],
     scientificName: 'Vicugna pacos',
     tagline: 'Una compañera de los pueblos andinos',
     description:
@@ -210,6 +221,7 @@ export const animals: Animal[] = [
       },
     ],
   },
+  ...additionalAnimals,
 ]
 
 export function getAnimal(slug: string): Animal | undefined {

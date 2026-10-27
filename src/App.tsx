@@ -4,6 +4,7 @@ import { SpeedInsights } from '@vercel/speed-insights/react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import AppRouter from './app/router'
 import { consumePostLoginNext, useAuth } from './features/auth/auth.context'
+import RouteMetadata from './app/RouteMetadata'
 
 /**
  * Tras volver de Google, Supabase puede aterrizar en cualquier ruta
@@ -11,17 +12,17 @@ import { consumePostLoginNext, useAuth } from './features/auth/auth.context'
  * pendiente guardado y ya existe sesión de administrador, redirige allí.
  */
 function PostLoginRedirect() {
-  const { role, loading } = useAuth()
+  const { role, loading, logoutError } = useAuth()
   const location = useLocation()
   const navigate = useNavigate()
 
   useEffect(() => {
-    if (loading || role !== 'administrador') return
+    if (loading || logoutError || role !== 'administrador') return
     const next = consumePostLoginNext()
     if (next && location.pathname !== next) {
       navigate(next, { replace: true })
     }
-  }, [role, loading, location.pathname, navigate])
+  }, [role, loading, logoutError, location.pathname, navigate])
 
   return null
 }
@@ -29,6 +30,7 @@ function PostLoginRedirect() {
 export default function App() {
   return (
     <>
+      <RouteMetadata />
       <PostLoginRedirect />
       <AppRouter />
       <Analytics />

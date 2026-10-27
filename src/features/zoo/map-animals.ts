@@ -1,4 +1,6 @@
-import { MAP_ENCLOSURES, normalizeMapSearch } from './map.data'
+import { MAP_ENCLOSURES, getEnclosureLabels, normalizeMapSearch } from './map.data.ts'
+import { getAnimalByName } from '../animals/animals.service.ts'
+import { animalImageSrc } from '../animals/animals.media.ts'
 import type { MapEnclosure } from './map.data'
 
 export interface MapAnimal {
@@ -7,36 +9,25 @@ export interface MapAnimal {
   image: string
   enclosures: MapEnclosure[]
   href: string | null
-}
-
-// Imágenes provisionales. Añade aquí el nombre normalizado y su imagen definitiva.
-const ANIMAL_IMAGES: Record<string, string> = {
-  vizcacha: '/vizcacha.png',
-  alpaca: '/alpaca.png',
-  vicuna: '/vicuna.png',
-}
-const PLACEHOLDER_IMAGES = ['/vizcacha.png', '/alpaca.png', '/vicuna.png']
-const DISPLAY_NAMES: Record<string, string> = {
-  alpacas: 'Alpaca',
-  'tigrillo margay': 'Margay',
+  aliases: string[]
 }
 
 const byName = new Map<string, MapAnimal>()
 for (const enclosure of MAP_ENCLOSURES) {
   // Un recinto puede albergar varias especies; una especie puede ocupar varios recintos.
-  for (const label of enclosure.name.split('/')) {
-    const original = label.trim()
-    const name = DISPLAY_NAMES[normalizeMapSearch(original)] ?? original
+  for (const label of getEnclosureLabels(enclosure.name)) {
+    const profile = getAnimalByName(label)
+    const name = profile?.name ?? label
     const id = normalizeMapSearch(name)
     const existing = byName.get(id)
     if (existing) {
       if (!existing.enclosures.some(({ n }) => n === enclosure.n)) existing.enclosures.push(enclosure)
-      if (enclosure.href !== '/404') existing.href ??= enclosure.href
     } else {
       byName.set(id, {
         id, name, enclosures: [enclosure],
-        href: enclosure.href === '/404' ? null : enclosure.href,
-        image: ANIMAL_IMAGES[id] ?? PLACEHOLDER_IMAGES[byName.size % PLACEHOLDER_IMAGES.length],
+        href: profile ? `/fauna/${profile.slug}` : null,
+        image: animalImageSrc(profile?.heroImage ?? '/vizcacha.png', true),
+        aliases: profile?.aliases ?? [],
       })
     }
   }
@@ -47,5 +38,6 @@ export const MAP_ANIMALS = [...byName.values()]
 export function matchesMapAnimal(animal: MapAnimal, query: string): boolean {
   const normalized = normalizeMapSearch(query)
   return normalizeMapSearch(animal.name).includes(normalized)
+    || animal.aliases.some((alias) => normalizeMapSearch(alias).includes(normalized))
     || animal.enclosures.some(({ n }) => String(n) === normalized)
 }

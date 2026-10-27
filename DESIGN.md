@@ -1,0 +1,271 @@
+---
+name: Parque Zoológico La Totorilla
+description: Bienvenida ilustrada y guía de paseo; verde bosque, crema, salvia y girasol.
+colors:
+  home-primary: "#0d4a2e"
+  home-primary-hover: "#2c5c42"
+  home-sun: "#ffd264"
+  home-sun-hover: "#ffe298"
+  home-paper: "#faf8f1"
+  home-soft: "#edf1e7"
+  home-ink: "#20382b"
+  home-secondary: "#516456"
+  home-line: "#ccd7c7"
+  home-on-primary: "#e0e9e3"
+  home-line-on-primary: "#789485"
+  nav-green: "#0d4a2e"
+  nav-green-hover: "#2c5c42"
+  nav-accent: "#ffffff"
+  nav-accent-hover: "#edf1e7"
+  nav-text: "#e0e9e3"
+  nav-line: "#789485"
+typography:
+  display:
+    fontFamily: 'Bricolage Grotesque, sans-serif'
+    fontSize: "clamp(3rem, 4.8vw, 4.75rem)"
+    fontWeight: 650
+    lineHeight: 1.02
+    letterSpacing: "-0.035em"
+  display-tablet:
+    fontFamily: 'Bricolage Grotesque, sans-serif'
+    fontSize: "clamp(2.5rem, 5.5vw, 3.5rem)"
+    fontWeight: 650
+    lineHeight: 1.02
+  display-mobile:
+    fontFamily: 'Bricolage Grotesque, sans-serif'
+    fontSize: "clamp(2.625rem, 10vw, 3.5rem)"
+    fontWeight: 650
+    lineHeight: 1.02
+  headline:
+    fontFamily: 'Bricolage Grotesque, sans-serif'
+    fontSize: "clamp(2rem, 3.4vw, 3rem)"
+    fontWeight: 650
+    lineHeight: 1.12
+    letterSpacing: "-0.025em"
+  close-headline:
+    fontFamily: 'Bricolage Grotesque, sans-serif'
+    fontSize: "clamp(1.875rem, 3vw, 2.625rem)"
+    fontWeight: 650
+    lineHeight: 1.12
+  title:
+    fontFamily: 'Bricolage Grotesque, sans-serif'
+    fontSize: "1.625rem"
+    fontWeight: 650
+    lineHeight: 1.12
+  tariff-title:
+    fontFamily: 'Bricolage Grotesque, sans-serif'
+    fontSize: "1.875rem"
+    fontWeight: 650
+    lineHeight: 1.12
+  tariff-title-mobile:
+    fontFamily: 'Bricolage Grotesque, sans-serif'
+    fontSize: "1.75rem"
+    fontWeight: 650
+    lineHeight: 1.12
+  school-title:
+    fontFamily: 'Bricolage Grotesque, sans-serif'
+    fontSize: "1.3125rem"
+    fontWeight: 650
+    lineHeight: 1.12
+  price:
+    fontFamily: 'Source Sans 3, sans-serif'
+    fontSize: "1.375rem"
+    fontWeight: 650
+    lineHeight: 1.4
+  body:
+    fontFamily: 'Source Sans 3, sans-serif'
+    fontSize: "1.0625rem"
+    fontWeight: 400
+    lineHeight: 1.6
+  lead:
+    fontFamily: 'Source Sans 3, sans-serif'
+    fontSize: "1.1875rem"
+    lineHeight: 1.55
+  section-lead:
+    fontFamily: 'Source Sans 3, sans-serif'
+    fontSize: "1.125rem"
+    lineHeight: 1.6
+  detail:
+    fontFamily: 'Source Sans 3, sans-serif'
+    fontSize: "1rem"
+    lineHeight: 1.5
+  small:
+    fontFamily: 'Source Sans 3, sans-serif'
+    fontSize: "0.9375rem"
+    lineHeight: 1.6
+  legacy-nav-brand:
+    fontFamily: 'Barlow Semi Condensed, sans-serif'
+    fontSize: "24px"
+    fontWeight: 600
+    lineHeight: 1.05
+  legacy-nav-body:
+    fontFamily: 'Barlow, sans-serif'
+    fontSize: "16px"
+    fontWeight: 600
+    lineHeight: 1.4
+rounded:
+  action: "12px"
+  surface: "20px"
+  surface-mobile: "16px"
+  legacy-sign: "6px"
+spacing:
+  3: "12px"
+  4: "16px"
+  5: "20px"
+  6: "24px"
+  8: "32px"
+  10: "40px"
+  12: "48px"
+  14: "56px"
+  16: "64px"
+  18: "72px"
+  section: "76px"
+  20: "80px"
+  history: "88px"
+components:
+  button-sun:
+    backgroundColor: "{colors.home-sun}"
+    textColor: "{colors.home-ink}"
+    rounded: "{rounded.action}"
+    padding: "13px 23px"
+  button-sun-hover:
+    backgroundColor: "{colors.home-sun-hover}"
+    textColor: "{colors.home-ink}"
+  button-ink:
+    backgroundColor: "{colors.home-primary}"
+    textColor: "{colors.home-paper}"
+    rounded: "{rounded.action}"
+    padding: "13px 23px"
+  button-ink-hover:
+    backgroundColor: "{colors.home-primary-hover}"
+    textColor: "{colors.home-paper}"
+  tariff-panel:
+    backgroundColor: "{colors.home-primary}"
+    textColor: "{colors.home-paper}"
+    rounded: "{rounded.surface}"
+    padding: "30px 32px 24px"
+  disclosure:
+    textColor: "{colors.home-ink}"
+    padding: "18px 8px"
+---
+
+# Design System: Parque Zoológico La Totorilla
+
+## Overview
+
+**Creative North Star: "Un día en La Totorilla"**
+
+La portada combina una bienvenida ilustrada con información de visita clara. El ajuste cromático solicitado unifica navegación, cuerpo de inicio y pie con verde bosque, crema y salvia; el amarillo girasol queda como acento de orientación. El azul se conserva en las imágenes originales, no como color estructural de interfaz. Se preservan composición, contenido, imágenes y tipografía del rediseño anterior.
+
+**Alcance de adopción:** Inicio, navegación y pie, y —por petición de extender el diseño de Inicio— los cuerpos de todas las rutas internas. `src/styles/palette.css` centraliza la paleta. `src/styles/internal-pages.css`, aplicado solo al contenido interno desde `RootLayout.tsx`, extiende fuentes, colores, foco y formas sin alterar `HomePage.tsx` ni `HomePage.css`. Logo, tarifas, rutas, fuentes de datos, validaciones y permisos se conservan. El navbar mantiene verde/blanco y un único estilo global; el pie conserva CTA girasol de radio 12px.
+
+**Key Characteristics:**
+- Verde bosque para orientación y marco; crema y salvia para lectura; girasol para acentos.
+- Bricolage Grotesque para encabezados; Source Sans 3 para texto, controles y precios.
+- Regiones amplias, esquinas suaves y listas abiertas; sin tarjetas repetidas para cada dato.
+- Imagen original preservada, acciones reales, foco visible y contenido disponible sin animaciones.
+
+## Colors
+
+### Primary
+
+Verde bosque `#0d4a2e`: navegación, tarifario, acciones sobre claro y pie. Hover `#2c5c42`. Los títulos usan tinta verde `#20382b`, con el nombre La Totorilla en bosque. El navbar mantiene su CTA blanca y su estructura existente; no hay variantes visuales por ruta.
+
+### Secondary
+
+Girasol `#ffd264`: CTA de bienvenida, título del tarifario y CTA del pie. El cierre usa salvia en lugar de una franja amarilla completa, para reservar la fuerza del acento. No significa disponibilidad, éxito de pago ni reserva.
+
+### Neutral
+
+Crema `#faf8f1` y salvia `#edf1e7` separan regiones de lectura; tinta verde y secundario `#516456` establecen jerarquía. Sobre bosque, texto secundario `#e0e9e3` y reglas `#789485`. El pie comparte el fondo de navegación, no introduce otro verde profundo. La navegación conserva CTA, selección y foco blancos; el pie usa selección girasol y foco blanco.
+
+**The Surface Contrast Rule.** Elegir texto y foco según el fondo. Parejas planas medidas en la revisión cromática: tinta/crema 11.89:1; secundario/salvia 5.54:1; texto claro/bosque 8.32:1; girasol/bosque 7.20:1; tinta/girasol 8.82:1; reglas sobre bosque 3.13:1. No constituye certificación global ni medición de cada píxel de las fotografías.
+
+## Typography
+
+**Display Font:** Bricolage Grotesque, sans-serif de respaldo; variable, peso 650. Sus curvas abiertas sustituyen el carácter condensado anterior, sin modificar el logo.
+
+**Body Font:** Source Sans 3, sans-serif de respaldo; variable, lectura 400 y énfasis 600–650. Los precios usan numerales tabulares. Párrafos de hasta 70ch.
+
+Ambas fuentes se sirven desde `public/fonts/` mediante `src/styles/fonts.css`, con `font-display: swap` y sus licencias OFL. Inicio, navegación, pie y cuerpos internos usan estas mismas fuentes; los recursos tipográficos anteriores no se eliminan en este ajuste.
+
+### Hierarchy
+
+Display hasta 4.75rem, títulos de sección hasta 3rem y subtítulos entre 1.3125 y 1.875rem; la lectura base es 1.0625rem. El nombre del parque puede quebrar naturalmente en pantallas estrechas. Los encabezados equilibran líneas y usan tracking contenido; los controles no se convierten en rótulos decorativos.
+
+**The Heading Rule.** El encabezado explica su sección; no necesita una etiqueta ornamental encima.
+
+En rutas internas, el título de página usa `clamp(2.5rem, 4.8vw, 4.25rem)`, peso 650 y tracking -0.035em. La descripción usa 1.1875rem (1.125rem en móvil), hasta 65ch. Los campos editables tienen texto de 1rem para facilitar su lectura y evitar zoom automático en móvil. Las herramientas densas conservan etiquetas menores según su tarea.
+
+## Layout
+
+Contenedor de hasta 1200px. Márgenes laterales de 40px en escritorio, 24px hasta 1023px y 20px hasta 639px. Ritmo de sección de 70–88px, reducido a 40–48px en móvil. La barra fija reserva 80px en escritorio y 72px por debajo de 1024px; destinos internos con scroll-margin de 108px.
+
+Retículas de dos columnas para datos relacionados, texto e imagen. El directorio práctico pasa a una columna hasta 1023px; las dos listas del tarifario permanecen en el mismo panel y apilan hasta 639px. No separar el parqueo del ingreso al reutilizar este patrón. La bienvenida móvil sitúa la imagen sobre el texto para preservar el motivo visual y su lectura.
+
+La revisión cromática se verificó en Chrome a 320, 390, 768, 1024, 1440 y 1600px, con ancla de tarifas, teclado, foco, hover, menú y acceso directo a `/entradas` en 390 y 1440px. Sin desbordamientos, imágenes rotas ni errores de ejecución en esas pruebas. No acredita otros navegadores ni flujos de producción.
+
+Las rutas internas adoptan el mismo ancho máximo de 1200px y márgenes 40/24/20px. Ritmo vertical de 64px arriba y 80px al cierre, reducido a 36/48px en móvil. Encabezados alineados a la izquierda; formularios con ayuda lateral a partir de 1024px, apilados debajo en pantallas menores. Verificación local de ocho rutas a 320, 390, 768, 1024 y 1440px, más panel administrativo con fixture de navegador. Evidencia y limitaciones en `.impeccable/review/internal-finish.md` e `internal-results.json`; no acredita envíos reales ni OAuth de producción.
+
+## Elevation & Depth
+
+Superficies planas, sin sombras ni velos decorativos: el cambio de color, el espacio y los divisores separan regiones. La imagen de bienvenida aporta profundidad real a la composición. Solo transiciones locales de color de 180ms ease-out, eliminadas con movimiento reducido; no hay contenido oculto tras animaciones de entrada.
+
+## Shapes
+
+Curvas suaves en acciones y fotografías; radios definidos en frontmatter, con una escala menor para móvil. Las filas y disclosures no llevan contenedores individuales. Flechas SVG de 22px y trazo consistente, no caracteres tipográficos usados como iconos.
+
+## Components
+
+### Buttons and links
+
+Girasol sobre claro en la bienvenida; bosque con texto crema para acciones secundarias de sección. Altura mínima de 52px, no fija; padding y radios según tokens. Enlaces subrayados con separación de 5px y área mínima de 44px. Hover cambia color o grosor de subrayado, no mueve el control. Foco de 3px con separación de 5px, bosque sobre claro y girasol dentro del tarifario. En el pie, CTA girasol de al menos 44px y foco blanco.
+
+### Unified tariffs
+
+Un solo panel bosque contiene ingreso y parqueo con títulos explícitos, listas de descripción y precios alineados a la derecha. Filas con numerales tabulares y reglas finas; no píldoras para cada importe. Conserva `useTariffs` y `formatTariff`, sin inventar venta online. La condición de boletería/efectivo permanece visible bajo ambas listas.
+
+### Disclosures
+
+`details`/`summary` nativos, divisores y cabeceras de al menos 76px. Se pueden abrir varios a la vez y operar con teclado. La flecha cambia orientación al abrir, sin esconder contenido mediante animaciones.
+
+### Photography and illustration
+
+Dimensiones reservadas, recortes explícitos por pantalla y carga diferida salvo la bienvenida. La imagen original `public/banner.png` se sirve como derivado optimizado `public/home/bienvenida.webp`; no es una nueva fotografía documental. La imagen del mono continúa identificada como ilustrativa. Los sidecars registran origen y transformaciones, sin acreditar derechos desconocidos.
+
+### Navigation and migration boundary
+
+Un único estilo `.site-navbar` se aplica en todas las páginas, sin clases visuales por ruta. Conserva el verde bosque `#0d4a2e`, hover verde `#2c5c42` y blanco en lugar de lima, con Source Sans 3, marca Bricolage Grotesque de 22px y CTA de radio 12px. La ruta solo determina el enlace activo; el rol sigue determinando Panel y salida. Estructura fija a ancho completo, alturas, destinos, aria-current, cierre al navegar, Escape con retorno de foco y scroll del menú permanecen. La compensación de espacio en `RootLayout.tsx` y el contenido de las páginas no cambian.
+
+El pie comparte paleta, fuentes y radio de acción con inicio y navegación, conservando sus columnas, enlaces y contenido. Los cuerpos internos también adoptan la guía: acciones rectangulares de curvas suaves, foco bosque, selección girasol, listas abiertas y paneles planos. La migración visual no cambia validaciones, estados ni permisos. El contenedor scoped queda ausente en `/`.
+
+### Internal routes
+
+El mapa usa un esquema SVG de senderos sin fotos y números dinámicos en las coordenadas originales de 1920 × 1080, por solicitud explícita del usuario. Conserva zoom, búsqueda, ubicación y diálogo nativo de ampliación; el recinto 60 permanece sin punto porque no hay coordenadas confirmadas. El PNG original se conserva como referencia. El directorio mantiene fotos fuera del plano; cada ficha de su retícula incorpora el borde verde/ámbar/rojo solicitado y etiqueta textual de disponibilidad, con borde neutro cuando no se pudo verificar. La leyenda acompaña el esquema. La ficha educativa presenta texto sobre crema junto a la imagen, nunca texto superpuesto; datos y listas abiertos, curiosidades desplegables y quiz sobre salvia. Las imágenes provisionales conservan aviso explícito.
+
+La extensión de fauna añade 54 fichas a las tres originales sin introducir una variante visual. Las 57 páginas nominales del croquis comparten `AnimalPage.tsx` y URLs `/fauna/:slug`. Las fotos y audios prestados llevan avisos independientes; el texto alternativo no identifica la imagen provisional como si fuera la especie de la ficha. La identificación pendiente se explica junto al nombre y la descripción. Tortugas y lagartos tienen páginas separadas; los hotspots de recintos compartidos filtran el directorio por número para elegir el animal correcto. Guía editorial y sustitución manual en `docs/infografias-fauna.md`.
+
+La primera etapa de correcciones de auditoría conserva esta identidad: avisos de tarifario de referencia con reintento, estados de carga/error reales y paginación de documentos de 50 en 50, con totales separados. Los lotes operan solo sobre los IDs confirmados y bloquean acciones simultáneas. El mapa conserva su imagen y coordenadas, con lienzo mínimo de 1600px para evitar solapamientos entre objetivos de 24px; el zoom amplía ese lienzo y el directorio ofrece «Ver ficha» y «Ubicar en mapa». Se mantiene el desplazamiento nativo. Los PNG de las tres fichas originales se conservan; el catálogo y las fichas sirven derivados WebP con procedencia registrada en `public/animals/provenance.json`. No se introduce una nueva composición ni se cambian colores o permisos.
+
+Mesa de Partes y Reclamaciones comparten un formulario blanco de radio 20px (16px en móvil), agrupado mediante fieldsets, con ayuda abierta y un panel bosque para el siguiente paso o plazo. Los errores mantienen semántica roja, resumen, enlaces y foco existentes. El borde de campo reutiliza el verde de regla sobre bosque para mayor contraste sobre crema. Las hojas imprimibles conservan las reglas de impresión.
+
+Comunidad usa salvia para el área de carga y estado vacío, sin inventar fotos; autores debajo de cada foto en lugar de sobre gradiente. Administración conserva tareas y tabs, con el mismo sistema tipográfico y campos; el resumen usa columnas de datos abiertas, no tarjetas. Acceso interno y 404 ofrecen salida clara sin nueva ornamentación.
+
+Fauna y recintos se administran dentro de los tabs existentes: lista buscable y editor con grupos nativos de identificación, publicación, disponibilidad, recursos, contenido y quiz. Campos a dos columnas en escritorio y una en móvil; acciones de al menos 44px, errores textuales y confirmación escrita para eliminar. El editor de recintos controla número, estado y coordenadas; seleccionar en el esquema tiene alternativa numérica operable con teclado. No cambia la identidad global ni introduce otra variante del navbar. La disponibilidad de visita es independiente de la categoría de conservación.
+
+El editor de fauna mantiene las acciones de guardar, previsualizar y cancelar en una barra sticky bajo el navbar. La previsualización abre un diálogo nativo y reutiliza el contenido de la ficha pública, sin guardar ni publicar; al cerrarlo se restaura el foco y se conservan los campos. El borrado también usa diálogo nativo con confirmación escrita, sin mandar al usuario a una confirmación fuera de pantalla. Los controles de formulario tienen radio de 8px, deliberadamente menor que el de los botones; los subtítulos de elementos repetidos usan 20px. Los rótulos cartográficos de 12px conservan la separación de los puntos originales y las etiquetas de estado usan 14px como texto secundario. Verde `#15803d`, ámbar `#b45309` y rojo `#b91c1c` son colores semánticos de visita/error, no nuevas variantes de marca. El backdrop negro al 55% se reserva para aislar estos diálogos, no como ornamento.
+
+## Do's and Don'ts
+
+### Do:
+- **Do** mantener ingreso y parqueo en el mismo bloque de tarifas.
+- **Do** conservar la imagen original solicitada y sus recortes legibles por pantalla.
+- **Do** servir las fuentes locales y preservar las necesarias para rutas no migradas.
+- **Do** mantener foco visible, numerales tabulares, selección de texto y movimiento reducido.
+- **Do** mantener los estilos internos acotados para no alterar la portada al evolucionar herramientas y formularios.
+
+### Don't:
+- **Don't** convertir consultar tarifas en comprar o reservar entradas.
+- **Don't** introducir variantes cromáticas por ruta: la extensión autorizada comparte la paleta de Inicio sin cambiar colores de estados semánticos.
+- **Don't** añadir etiquetas decorativas, cifras sin fuente ni animaciones que oculten contenido.
+- **Don't** presentar contenido histórico provisional como validado por la institución.

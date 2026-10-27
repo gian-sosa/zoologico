@@ -1,0 +1,55 @@
+.schematic-trails { display:block; width:100%; height:auto; background:var(--site-paper); }
+.map-number { position:absolute; display:grid; place-items:center; width:24px; height:24px; transform:translate(-50%,-50%); border:2px solid var(--visit-color,var(--site-secondary)); border-radius:50%; background:var(--site-paper); color:var(--site-ink); font-size:12px; line-height:1; font-weight:700; text-decoration:none; font-variant-numeric:tabular-nums; }
+.map-number:hover,.map-number:focus-visible,.map-number--selected { z-index:1; outline:3px solid var(--site-forest); outline-offset:3px; background:var(--site-sun); }
+.map-number--available,.visit-status--available,.visit-card--available { --visit-color:#15803d; }
+.map-number--unavailable,.visit-status--unavailable,.visit-card--unavailable { --visit-color:#b45309; }
+.map-number--maintenance,.visit-status--maintenance,.visit-card--maintenance { --visit-color:#b91c1c; }
+.map-number--unknown,.visit-status--unknown,.visit-card--unknown { --visit-color:#516456; }
+.visit-status { display:inline-flex; align-items:center; gap:8px; font-size:14px; line-height:1.5; color:var(--site-ink); }
+.visit-status__dot { flex-shrink:0; width:10px; height:10px; border:2px solid var(--visit-color); border-radius:50%; background:var(--visit-color); }
+.visit-legend { display:flex; flex-wrap:wrap; align-items:center; gap:12px 24px; margin-top:20px; }
+.internal-routes .map-directory { gap:16px; }
+.internal-routes .visit-card { border:2px solid var(--visit-color); border-radius:12px; padding:20px; align-items:flex-start; }
+.fauna-editor { margin-top:24px; }
+.fauna-toolbar { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:16px; margin:24px 0; }
+.fauna-actions { display:flex; flex-wrap:wrap; gap:12px; align-items:center; }
+.fauna-actions button,.fauna-actions a { min-height:44px; padding:8px 14px; border:1px solid var(--site-line); border-radius:12px; cursor:pointer; font-weight:600; color:var(--site-forest); }
+.fauna-actions button:disabled { opacity:.5; cursor:not-allowed; }
+.fauna-list { display:grid; gap:0; }
+.fauna-list>li { display:flex; flex-wrap:wrap; justify-content:space-between; gap:16px; padding:20px 0; border-bottom:1px solid var(--site-line); }
+.fauna-form { display:grid; gap:28px; max-width:960px; }
+.fauna-editor-heading { margin-top:24px; scroll-margin-top:110px; }
+.fauna-editor-bar { position:sticky; top:80px; z-index:2; padding:12px 0; background:var(--site-paper); border-bottom:1px solid var(--site-line); }
+.fauna-editor-bar button[type="submit"] { background:var(--site-forest); color:var(--site-paper); }
+.fauna-dialog { margin:auto; border:1px solid var(--site-line); border-radius:16px; padding:24px; background:var(--site-paper); color:var(--site-ink); max-height:90dvh; overflow:auto; }
+.fauna-dialog::backdrop { background:rgb(0 0 0 / .55); }
+.fauna-dialog h2 { font-family:var(--font-heading); font-size:1.75rem; font-weight:650; }
+.fauna-delete { width:min(560px,calc(100% - 32px)); }
+.fauna-confirm-input { width:100%; min-height:44px; margin-top:8px; padding:10px 12px; border:1px solid var(--site-secondary); border-radius:8px; background:var(--site-paper); color:var(--site-ink); font:inherit; }
+.fauna-preview { width:min(1200px,calc(100% - 32px)); padding:0 24px 32px; }
+.fauna-dialog-header { position:sticky; top:0; z-index:1; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:16px; padding:20px 0; background:var(--site-paper); border-bottom:1px solid var(--site-line); }
+.fauna-preview .inner-container { width:100%; padding-inline:0; }
+.fauna-preview .animal-intro h3 { font-family:var(--font-heading); font-size:clamp(2rem,4vw,3.5rem); font-weight:650; line-height:1.1; }
+.fauna-list>li>div { min-width:0; overflow-wrap:anywhere; }
+.fauna-actions button[aria-pressed="true"] { background:var(--site-forest); color:var(--site-paper); }
+@media(max-width:1023px) { .fauna-editor-bar { top:72px; } }
+.fauna-form fieldset { min-width:0; border:0; padding:0; margin:0; }
+.fauna-form legend { margin-bottom:16px; font-family:var(--font-heading); font-size:24px; font-weight:650; }
+.fauna-fields { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:18px; }
+.fauna-field { display:grid; align-content:start; gap:7px; min-width:0; font-size:16px; }
+.fauna-field>span,.fauna-field>label { font-weight:600; }
+.fauna-field input,.fauna-field textarea,.fauna-field select { width:100%; min-width:0; min-height:44px; padding:10px 12px; border:1px solid var(--site-line); border-radius:8px; background:#fff; color:var(--site-ink); font:inherit; }
+.fauna-field textarea { min-height:110px; resize:vertical; }
+.fauna-field--wide { grid-column:1/-1; }
+.fauna-repeat { margin:16px 0; padding:20px 0; border-bottom:1px solid var(--site-line); }
+.fauna-repeat h4 { margin-bottom:14px; font-family:var(--font-heading); font-size:20px; }
+.fauna-check { display:flex; align-items:center; gap:10px; min-height:44px; }
+.fauna-check input { width:18px; height:18px; }
+.fauna-assignments { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px 20px; max-height:320px; overflow:auto; border:1px solid var(--site-line); padding:16px; }
+.fauna-error { color:#b91c1c; margin:16px 0; }
+.fauna-hint { color:var(--site-secondary); font-size:15px; line-height:1.6; }
+.fauna-position { overflow:auto; border:1px solid var(--site-line); border-radius:12px; }
+.fauna-position-inner { position:relative; min-width:960px; cursor:crosshair; }
+.animal-gallery { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:24px; }
+.animal-gallery img { width:100%; aspect-ratio:4/3; object-fit:cover; border-radius:16px; }
+@media(max-width:639px) { .fauna-fields,.animal-gallery { grid-template-columns:1fr; } .fauna-assignments { grid-template-columns:1fr; } .internal-routes .visit-card { padding:16px; } }

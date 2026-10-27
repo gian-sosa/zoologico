@@ -1,0 +1,98 @@
+import { useCallback, useEffect, useRef, useState } from 'react'
+import type { Animal } from '../animals/animals.data'
+import type { EnclosureRecord, SpeciesRecord } from './catalog.types'
+import { ChoiceField, MediaField, TextField } from './FaunaFields'
+import { validateSpecies } from '../../../shared/fauna.mjs'
+import SpeciesPreview from './SpeciesPreview'
+
+export default function SpeciesEditor({initial,enclosures,ready,onSave,onCancel,onEditing}:{initial:SpeciesRecord;enclosures:EnclosureRecord[];ready:boolean;onSave:(record:SpeciesRecord)=>Promise<void>;onCancel:()=>void;onEditing:(dirty:boolean)=>void}) {
+  const [record,setRecord]=useState(()=>structuredClone(initial))
+  const [busy,setBusy]=useState(false)
+  const [uploads,setUploads]=useState(0)
+  const uploading=uploads>0
+  const reportUpload=useCallback((active:boolean)=>setUploads(count=>Math.max(0,count+(active?1:-1))),[])
+  const [error,setError]=useState('')
+  const [preview,setPreview]=useState(false)
+  const heading=useRef<HTMLHeadingElement>(null)
+  const errorRef=useRef<HTMLParagraphElement>(null)
+  const saving=useRef(false)
+  useEffect(()=>{heading.current?.focus()},[])
+  useEffect(()=>{if(error)errorRef.current?.focus()},[error])
+  const dirty=JSON.stringify(record)!==JSON.stringify(initial)
+  useEffect(()=>{onEditing(dirty||busy||uploading);return()=>onEditing(false)},[dirty,busy,uploading,onEditing])
+  useEffect(()=>{if(!dirty)return;const handler=(event:BeforeUnloadEvent)=>{event.preventDefault();event.returnValue=''};window.addEventListener('beforeunload',handler);return()=>window.removeEventListener('beforeunload',handler)},[dirty])
+  const profile=record.profile
+  function patchProfile<K extends keyof Animal>(key:K,value:Animal[K]) {setRecord(r=>({...r,profile:{...r.profile,[key]:value}}))}
+  function patchImage(index:number,changes:Partial<NonNullable<Animal['images']>[number]>) {
+    setRecord(r=>({...r,profile:{...r.profile,images:r.profile.images?.map((image,i)=>i===index?{...image,...changes}:image)}}))
+  }
+  function changeList(key:'aliases'|'habitat'|'diet',value:string) {patchProfile(key,value?value.split('\n'):[])}
+  async function save(event:React.FormEvent) {
+    event.preventDefault();if(saving.current||uploading)return
+    setError('')
+    try {validateSpecies(record)}catch(cause){setError((cause as Error).message);return}
+    saving.current=true;setBusy(true)
+    try {await onSave(record)}catch(cause){setError((cause as Error).message)}finally{saving.current=false;setBusy(false)}
+  }
+  function cancel(){if(!dirty||window.confirm('¿Descartar los cambios no guardados de esta ficha?'))onCancel()}
+  return <form onSubmit={save} className="fauna-form" aria-label="Editor de ficha">
+    <h3 ref={heading} tabIndex={-1} className="fauna-editor-heading font-heading text-2xl font-semibold">{!ready?'Ficha de referencia':initial.version?'Editar ficha':'Nueva ficha'}</h3>
+    <div className="fauna-editor-bar fauna-actions">
+      <button type="submit" disabled={busy||uploading||!ready}>{busy?'Guardando ficha…':'Guardar ficha'}</button>
+      <button type="button" disabled={busy||uploading} onClick={()=>setPreview(true)}>Previsualizar ficha</button>
+      <button type="button" disabled={busy||uploading} onClick={cancel}>Cancelar edición</button>
+      <span className="fauna-hint" role="status">{uploading?'Subiendo recurso…':dirty?'Cambios sin guardar':'Sin cambios pendientes'}</span>
+    </div>
+    {!ready&&<p role="status" className="fauna-hint">Vista de referencia: falta habilitar la base de datos. No se guardarán cambios.</p>}
+    {error&&<p ref={errorRef} tabIndex={-1} role="alert" className="fauna-error">{error}</p>}
+    <fieldset disabled={busy||uploading||!ready}><legend>Identificación y publicación</legend><div className="fauna-fields">
+      <TextField label="Nombre común" required value={profile.name} onChange={v=>patchProfile('name',v)}/>
+      <TextField label="Nombre científico" value={profile.scientificName} onChange={v=>patchProfile('scientificName',v)}/>
+      <TextField label="URL de la ficha (no cambia después de crearla)" value={record.slug} disabled={initial.version>0} required onChange={v=>setRecord(r=>({...r,slug:v,profile:{...r.profile,slug:v}}))}/>
+      <ChoiceField label="Publicación" value={record.publication} onChange={v=>setRecord(r=>({...r,publication:v as SpeciesRecord['publication']}))} options={{draft:'Borrador',published:'Publicada',archived:'Archivada'}}/>
+      <TextField label="Frase de presentación" wide value={profile.tagline} onChange={v=>patchProfile('tagline',v)}/>
+      <TextField label="Descripción" required area wide value={profile.description} onChange={v=>patchProfile('description',v)}/>
+      <TextField label="Nombres alternativos (uno por línea)" area value={(profile.aliases??[]).join('\n')} onChange={v=>changeList('aliases',v)}/>
+      <TextField label="Aviso de identificación pendiente" area value={profile.identificationNote??''} onChange={v=>patchProfile('identificationNote',v)}/>
+    </div></fieldset>
+    <fieldset disabled={busy||uploading||!ready}><legend>Disponibilidad y recintos</legend><div className="fauna-fields">
+      <ChoiceField label="Estado de la especie" value={record.visitStatus} onChange={v=>setRecord(r=>({...r,visitStatus:v as SpeciesRecord['visitStatus']}))} options={{available:'Disponible para la visita',unavailable:'Temporalmente no disponible'}}/>
+      <TextField label="Aviso público para visitantes" area value={record.publicNotice} onChange={v=>setRecord(r=>({...r,publicNotice:v}))}/>
+    </div><p className="fauna-hint my-3">El rojo se asigna desde Recintos. Si hay otro recinto abierto con la especie disponible, su ficha permanece verde. No publiques diagnósticos privados.</p>
+    <div className="fauna-assignments" role="group" aria-label="Recintos de la especie">{enclosures.map(e=><label key={e.id} className="fauna-check"><input type="checkbox" checked={record.enclosureIds.includes(e.id)} onChange={event=>setRecord(r=>({...r,enclosureIds:event.target.checked?[...r.enclosureIds,e.id]:r.enclosureIds.filter(id=>id!==e.id)}))}/><span>{e.n}. {e.name}</span></label>)}</div></fieldset>
+    <fieldset disabled={busy||uploading||!ready}><legend>Imágenes y audio</legend><div className="fauna-fields">
+      <MediaField label="Imagen principal (ruta o archivo subido)" value={profile.heroImage??''} onChange={v=>{patchProfile('heroImage',v)}} onBusy={reportUpload}/>
+      <TextField label="Texto alternativo de la imagen" wide value={profile.imageAlt??''} onChange={v=>patchProfile('imageAlt',v)}/>
+      <label className="fauna-check"><input type="checkbox" checked={!!profile.imageIsPlaceholder} onChange={e=>patchProfile('imageIsPlaceholder',e.target.checked)}/>Imagen provisional de otra especie</label>
+      <label className="fauna-check"><input type="checkbox" checked={!!profile.soundIsPlaceholder} onChange={e=>patchProfile('soundIsPlaceholder',e.target.checked)}/>Audio provisional de otra especie</label>
+      <MediaField label="Audio (opcional)" value={profile.soundFile??''} onChange={v=>patchProfile('soundFile',v)} audio onBusy={reportUpload}/>
+      <TextField label="Descripción del audio" wide value={profile.soundLabel??''} onChange={v=>patchProfile('soundLabel',v)}/>
+    </div>
+    {(profile.images??[]).map((image,i)=><div key={i} className="fauna-repeat"><h4>Imagen de galería {i+1}</h4><div className="fauna-fields">
+      <MediaField label="Imagen de galería" value={image.src} onChange={v=>patchImage(i,{src:v})} onBusy={reportUpload}/>
+      <TextField label="Texto alternativo" required value={image.alt} onChange={v=>patchImage(i,{alt:v})}/>
+      <TextField label="Pie de imagen" value={image.caption} onChange={v=>patchImage(i,{caption:v})}/>
+    </div><div className="fauna-actions mt-3"><button type="button" disabled={i===0} onClick={()=>{const images=[...profile.images!];[images[i-1],images[i]]=[images[i],images[i-1]];patchProfile('images',images)}}>Subir imagen {i+1}</button><button type="button" onClick={()=>patchProfile('images',profile.images!.filter((_,j)=>j!==i))}>Quitar imagen {i+1}</button></div></div>)}
+    <div className="fauna-actions mt-4"><button type="button" onClick={()=>patchProfile('images',[...(profile.images??[]),{src:'',alt:'',caption:''}])}>Añadir imagen de galería</button></div></fieldset>
+    <fieldset disabled={busy||uploading||!ready}><legend>Contenido educativo</legend><div className="fauna-fields">
+      <TextField label="Estado de conservación (texto)" value={profile.conservationStatus} onChange={v=>patchProfile('conservationStatus',v)}/>
+      <ChoiceField label="Categoría de conservación" value={profile.statusLevel} onChange={v=>patchProfile('statusLevel',v as Animal['statusLevel'])} options={{estable:'Estable',vulnerable:'Vulnerable',peligro:'En peligro','sin-determinar':'Sin determinar',domestico:'Domesticado'}}/>
+      <TextField label="Hábitat (un dato por línea)" area value={profile.habitat.join('\n')} onChange={v=>changeList('habitat',v)}/>
+      <TextField label="Alimentación (un dato por línea)" area value={profile.diet.join('\n')} onChange={v=>changeList('diet',v)}/>
+    </div>
+    {profile.stats.map((stat,i)=><div key={i} className="fauna-repeat"><div className="fauna-fields"><TextField label={`Dato ${i+1}: etiqueta`} required value={stat.label} onChange={v=>patchProfile('stats',profile.stats.map((item,j)=>j===i?{...item,label:v}:item))}/><TextField label={`Dato ${i+1}: valor`} required value={stat.value} onChange={v=>patchProfile('stats',profile.stats.map((item,j)=>j===i?{...item,value:v}:item))}/></div><div className="fauna-actions mt-3"><button type="button" onClick={()=>patchProfile('stats',profile.stats.filter((_,j)=>j!==i))}>Quitar dato {i+1}</button></div></div>)}
+    <div className="fauna-actions"><button type="button" onClick={()=>patchProfile('stats',[...profile.stats,{label:'',value:''}])}>Añadir dato clave</button></div>
+    {profile.facts.map((fact,i)=><div key={i} className="fauna-repeat"><div className="fauna-fields"><TextField label={`Curiosidad ${i+1}: título`} required value={fact.title} onChange={v=>patchProfile('facts',profile.facts.map((item,j)=>j===i?{...item,title:v}:item))}/><TextField label={`Curiosidad ${i+1}: explicación`} required area value={fact.detail} onChange={v=>patchProfile('facts',profile.facts.map((item,j)=>j===i?{...item,detail:v}:item))}/></div><div className="fauna-actions mt-3"><button type="button" onClick={()=>patchProfile('facts',profile.facts.filter((_,j)=>j!==i))}>Quitar curiosidad {i+1}</button></div></div>)}
+    <div className="fauna-actions"><button type="button" onClick={()=>patchProfile('facts',[...profile.facts,{title:'',detail:''}])}>Añadir curiosidad</button></div></fieldset>
+    <fieldset disabled={busy||uploading||!ready}><legend>Cuestionario</legend><p className="fauna-hint">Cada pregunta admite de 2 a 6 opciones. Selecciona la correcta y escribe una explicación.</p>
+    {profile.quiz.map((q,i)=><div key={i} className="fauna-repeat"><h4>Pregunta {i+1}</h4><div className="fauna-fields">
+      <TextField label="Pregunta" wide required value={q.question} onChange={v=>patchProfile('quiz',profile.quiz.map((item,j)=>j===i?{...item,question:v}:item))}/>
+      <TextField label="Opciones (una por línea)" area required value={q.options.join('\n')} onChange={v=>patchProfile('quiz',profile.quiz.map((item,j)=>j===i?{...item,options:v.split('\n')}:item))}/>
+      <ChoiceField label="Respuesta correcta" value={String(q.correctIndex)} onChange={v=>patchProfile('quiz',profile.quiz.map((item,j)=>j===i?{...item,correctIndex:Number(v)}:item))} options={Object.fromEntries(q.options.map((option,index)=>[String(index),`${index+1}. ${option}`]))}/>
+      <TextField label="Explicación de la respuesta" wide area required value={q.explanation} onChange={v=>patchProfile('quiz',profile.quiz.map((item,j)=>j===i?{...item,explanation:v}:item))}/>
+    </div><div className="fauna-actions mt-3"><button type="button" disabled={i===0} onClick={()=>{const quiz=[...profile.quiz];[quiz[i-1],quiz[i]]=[quiz[i],quiz[i-1]];patchProfile('quiz',quiz)}}>Subir pregunta {i+1}</button><button type="button" onClick={()=>patchProfile('quiz',profile.quiz.filter((_,j)=>j!==i))}>Quitar pregunta {i+1}</button></div></div>)}
+    <div className="fauna-actions"><button type="button" onClick={()=>patchProfile('quiz',[...profile.quiz,{question:'',options:['',''],correctIndex:0,explanation:''}])}>Añadir pregunta</button></div></fieldset>
+    <p className="fauna-hint">Guardar una ficha publicada actualiza su información pública. Cambia a Borrador o Archivada para retirarla del directorio. La URL no se modifica para proteger los QR existentes.</p>
+    {preview&&<SpeciesPreview record={record} enclosures={enclosures} verified={ready} onClose={()=>setPreview(false)}/>}
+  </form>
+}

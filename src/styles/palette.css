@@ -1,0 +1,15 @@
+/* Paleta compartida por inicio y el marco público; no altera estados semánticos. */
+:root {
+  --site-forest: #0d4a2e;
+  --site-forest-hover: #2c5c42;
+  --site-sun: #ffd264;
+  --site-sun-hover: #ffe298;
+  --site-paper: #faf8f1;
+  --site-sage: #edf1e7;
+  --site-ink: #20382b;
+  --site-secondary: #516456;
+  --site-line: #ccd7c7;
+  --site-white: #ffffff;
+  --site-on-forest: #e0e9e3;
+  --site-line-on-forest: #789485;
+}

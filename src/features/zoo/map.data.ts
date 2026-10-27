@@ -1,5 +1,7 @@
+import { getAnimalByName, normalizeAnimalName } from '../animals/animals.service.ts'
+
 /** Coordenadas del centro de cada número en public/maps.png (1920 × 1080).
- * Los recintos 1–3 tienen ficha. Actualizar los enlaces al añadir más especies.
+ * Los recintos compartidos abren sus animales en el directorio, sin elegir uno arbitrariamente.
  * El 60 figura en la leyenda, pero no tiene un punto numerado visible en el plano.
  */
 export interface MapEnclosure {
@@ -7,6 +9,7 @@ export interface MapEnclosure {
   name: string
   position: readonly [number, number] | null
   href: string
+  animalSlugs: string[]
 }
 
 const entries: [number, string, readonly [number, number] | null][] = [
@@ -69,16 +72,21 @@ const entries: [number, string, readonly [number, number] | null][] = [
   [61, 'Loro andino', [719, 457]],
 ]
 
-const ENCLOSURE_LINKS: Record<number, string> = {
-  1: '/fauna/vizcacha',
-  2: '/fauna/alpaca',
-  3: '/fauna/vicuna',
+export function getEnclosureLabels(name: string): string[] {
+  return name === 'Tortugas y lagartos' ? ['Tortugas', 'Lagartos'] : name.split('/').map((label) => label.trim())
 }
 
-export const MAP_ENCLOSURES: MapEnclosure[] = entries.map(([n, name, position]) => ({
-  n, name, position, href: ENCLOSURE_LINKS[n] ?? '/404',
-}))
+export const MAP_ENCLOSURES: MapEnclosure[] = entries.map(([n, name, position]) => {
+  const animalSlugs = [...new Set(getEnclosureLabels(name).flatMap((label) => {
+    const animal = getAnimalByName(label)
+    return animal ? [animal.slug] : []
+  }))]
+  return {
+    n, name, position, animalSlugs,
+    href: animalSlugs.length === 1 ? `/fauna/${animalSlugs[0]}` : `/explora?recinto=${n}#fauna`,
+  }
+})
 
 export function normalizeMapSearch(value: string): string {
-  return value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim()
+  return normalizeAnimalName(value)
 }

@@ -1,0 +1,30 @@
+{
+  "note": "Derivados de los recursos existentes. Originales conservados; no implica validación de origen, licencia o identificación de la especie.",
+  "process": "Sharp: autorotación, WebP hasta 1280px y miniatura centrada de 320px, sin metadatos originales.",
+  "images": [
+    {
+      "source": "/public/vizcacha.png",
+      "sourceSha256": "f1564255870d8d6ae49283aa49b5418548fbf4b6352f8c649f36f8267e0f6c5c",
+      "outputs": [
+        "/public/animals/vizcacha.webp",
+        "/public/animals/vizcacha-thumb.webp"
+      ]
+    },
+    {
+      "source": "/public/alpaca.png",
+      "sourceSha256": "59e8d3725f1a36da86fdf270b2b93828351e62fcd62c7659042c41df135cb323",
+      "outputs": [
+        "/public/animals/alpaca.webp",
+        "/public/animals/alpaca-thumb.webp"
+      ]
+    },
+    {
+      "source": "/public/vicuna.png",
+      "sourceSha256": "3d17895fc71e3fa6a8c90b83386b66c7ad09d5ac4dbb10240311e0bf3b53c409",
+      "outputs": [
+        "/public/animals/vicuna.webp",
+        "/public/animals/vicuna-thumb.webp"
+      ]
+    }
+  ]
+}

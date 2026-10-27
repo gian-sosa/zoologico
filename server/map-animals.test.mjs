@@ -1,16 +1,9 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { readFile, access } from 'node:fs/promises'
-import ts from 'typescript'
-
-const compile = (source) => {
-  const { outputText } = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.ESNext } })
-  return `data:text/javascript;base64,${Buffer.from(outputText).toString('base64')}`
-}
-const mapModule = compile(await readFile(new URL('../src/features/zoo/map.data.ts', import.meta.url), 'utf8'))
-const source = await readFile(new URL('../src/features/zoo/map-animals.ts', import.meta.url), 'utf8')
-const { MAP_ANIMALS, matchesMapAnimal } = await import(compile(source.replaceAll("'./map.data'", JSON.stringify(mapModule))))
-const { MAP_ENCLOSURES } = await import(mapModule)
+import { access } from 'node:fs/promises'
+import { MAP_ANIMALS, matchesMapAnimal } from '../src/features/zoo/map-animals.ts'
+import { MAP_ENCLOSURES } from '../src/features/zoo/map.data.ts'
+import { animals } from '../src/features/animals/animals.data.ts'
 
 test('Lista cada nombre una vez, agrupando los recintos repetidos', () => {
   assert.equal(new Set(MAP_ANIMALS.map(({ id }) => id)).size, MAP_ANIMALS.length)
@@ -34,7 +27,7 @@ test('Busca sin tildes y por número exacto, no por fragmentos de números', () 
 })
 
 test('Solo las fichas disponibles tienen enlace; ninguna tarjeta envía a 404', () => {
-  assert.deepEqual(MAP_ANIMALS.filter(({ href }) => href).map(({ href }) => href), ['/fauna/vizcacha', '/fauna/alpaca', '/fauna/vicuna'])
+  assert.deepEqual(new Set(MAP_ANIMALS.map(({ href }) => href)), new Set(animals.map(({ slug }) => `/fauna/${slug}`)))
   assert.ok(MAP_ANIMALS.every(({ href }) => href !== '/404'))
   assert.equal(MAP_ANIMALS.find(({ id }) => id === 'loro cabeza azul').enclosures[0].position, null)
 })

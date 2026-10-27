@@ -7,8 +7,9 @@ import type { ClaimReceipt, ClaimsProvider } from '../features/claims/claims.ser
 import { CLAIM_LABELS, emptyClaim, validateClaim, claimEmail, claimSheetEntries } from '../../shared/claims.mjs'
 import type { ClaimFields, ClaimErrors } from '../../shared/claims.mjs'
 import './ClaimsPage.css'
+import PageHeader from '../components/PageHeader'
 
-const primaryButton = 'inline-flex min-h-12 cursor-pointer items-center justify-center rounded-full bg-primary px-6 py-3 text-[14px] font-bold text-on-primary hover:not-disabled:bg-jungle-deep disabled:cursor-not-allowed disabled:opacity-50'
+const primaryButton = 'inline-flex min-h-12 cursor-pointer items-center justify-center rounded-xl bg-primary px-6 py-3 text-base font-semibold text-on-primary hover:not-disabled:bg-jungle-deep disabled:cursor-not-allowed disabled:opacity-50'
 
 type TextField = Exclude<keyof ClaimFields, 'is_minor' | 'conformity'>
 const dateLabel = (value: string) => new Date(value).toLocaleString('es-PE', { timeZone: 'America/Lima' })
@@ -39,7 +40,7 @@ export default function ClaimsPage() {
   function control(key: TextField, options: { optional?: boolean; type?: string; choices?: string[]; rows?: number; max?: number } = {}) {
     const props = {
       id: `claim-${key}`, name: key, required: !options.optional, value: fields[key],
-      className: 'min-h-12 w-full rounded-xl border border-border bg-background px-3.5 py-3 text-[14px] text-foreground aria-invalid:border-[#b91c1c] [&:is(textarea)]:resize-y', 'aria-invalid': Boolean(errors[key]),
+      className: 'min-h-12 w-full rounded-xl border border-border bg-background px-3.5 py-3 text-base text-foreground aria-invalid:border-[#b91c1c] [&:is(textarea)]:resize-y', 'aria-invalid': Boolean(errors[key]),
       'aria-describedby': errors[key] ? `claim-${key}-error` : undefined,
       onChange: (event: { target: { value: string } }) => setFields((previous) => ({ ...previous, [key]: event.target.value })),
       onBlur: () => setErrors((previous) => ({ ...previous, [key]: validateClaim(fields).errors[key] })),
@@ -79,7 +80,7 @@ export default function ClaimsPage() {
   }
 
   if (receipt) return (
-    <main className="claim-page mx-auto max-w-4xl px-5 py-12 sm:py-16">
+    <main className="claim-page inner-container max-w-4xl">
       <div className="claim-no-print mb-6 rounded-2xl border border-primary/30 bg-primary-soft p-5">
         <h1 ref={success} tabIndex={-1} className="flex items-center gap-2 font-heading text-2xl font-semibold text-primary"><CheckIcon />Reclamación registrada</h1>
         <p className="mt-2 text-sm leading-relaxed">Guarda o imprime la hoja completa. La respuesta a tu {receipt.details.kind.toLowerCase()} debe darse en un máximo de 15 días hábiles improrrogables.</p>
@@ -110,21 +111,17 @@ export default function ClaimsPage() {
   )
 
   return (
-    <main className="claim-page mx-auto max-w-6xl px-5 py-14 sm:px-6 sm:py-20">
-      <header className="max-w-3xl">
-        <p className="text-xs font-bold tracking-[0.18em] text-primary uppercase">Tus derechos como consumidor</p>
-        <h1 className="mt-3 font-heading text-4xl font-semibold tracking-tight sm:text-5xl">Libro de Reclamaciones</h1>
-        <p className="mt-4 leading-relaxed text-muted-foreground">Registra un reclamo o una queja sobre los productos, servicios o la atención del zoológico. El registro es gratuito y no requiere una cuenta ni un pago previo.</p>
-      </header>
+    <main className="claim-page inner-container">
+      <PageHeader title="Libro de Reclamaciones" description="Registra un reclamo o una queja sobre los productos, servicios o la atención del zoológico. El registro es gratuito y no requiere una cuenta ni un pago previo." />
 
-      <section aria-label="Identificación del proveedor" className="mt-6 rounded-2xl border border-border bg-card p-5 text-sm">
+      <section aria-label="Identificación del proveedor" className="provider-information text-sm">
         {settings?.provider.name ? <><p className="font-semibold">{settings.provider.name} · RUC {settings.provider.ruc || 'Pendiente de configurar'}</p><p className="mt-1 text-muted-foreground">{settings.provider.address}</p></>
           : <p className="text-muted-foreground">{configLoading ? 'Cargando identificación del proveedor…' : 'Los datos legales del proveedor aún no están disponibles.'}</p>}
         {!configLoading && !settings?.ready && <p role="alert" className="mt-3 font-semibold text-red-700">Este libro virtual aún no está habilitado para recibir reclamaciones. Contacta al establecimiento para solicitar un medio alternativo. Completar este formulario no constituye registro hasta que se emita tu hoja.</p>}
       </section>
 
-      <div className="mt-8 grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_300px]">
-        <form noValidate onSubmit={register} className="min-w-0 rounded-3xl border border-border bg-card p-5 sm:p-8" aria-labelledby="claim-form-heading">
+      <div className="document-layout grid items-start gap-10 lg:grid-cols-[minmax(0,1fr)_300px]">
+        <form noValidate onSubmit={register} className="document-form min-w-0 border border-border bg-card" aria-labelledby="claim-form-heading">
           <h2 id="claim-form-heading" className="font-heading text-2xl font-semibold">Hoja de Reclamación</h2>
           <p className="mt-2 text-sm leading-relaxed text-muted-foreground">La numeración correlativa y la fecha se asignan al registrar. Los campos opcionales están señalados.</p>
           <div ref={summary} tabIndex={-1}>{(error || Object.values(errors).some(Boolean)) && <div role="alert" className="mt-5 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800"><p className="font-semibold">{error || 'Revisa los campos señalados:'}</p><ul className="mt-2 space-y-1">{Object.entries(errors).filter(([, issue]) => issue).map(([key, issue]) => <li key={key}><a href={`#claim-${key}`} className="underline">{issue}</a></li>)}</ul></div>}</div>
@@ -167,7 +164,7 @@ export default function ClaimsPage() {
           </fieldset>
         </form>
 
-        <aside className="space-y-5 lg:sticky lg:top-24">
+        <aside className="document-aside space-y-7 lg:sticky lg:top-28">
           <section className="rounded-2xl bg-jungle-deep p-6 text-white"><h2 className="font-heading text-xl font-semibold">15 días hábiles</h2><p className="mt-3 text-sm leading-relaxed text-white/85">Es el plazo máximo e improrrogable para atender y responder tanto reclamos como quejas. No se exige pago para su atención.</p></section>
           <section className="rounded-2xl border border-border bg-card p-6"><h2 className="font-heading text-lg font-semibold">Base legal</h2><ul className="mt-3 space-y-3 text-sm leading-relaxed text-muted-foreground"><li>Ley N.° 29571, Código de Protección y Defensa del Consumidor.</li><li>D. S. N.° 011-2011-PCM y sus modificatorias, incluido el D. S. N.° 101-2022-PCM.</li></ul><a href="https://consumidor.gob.pe/libro-de-reclamaciones/" target="_blank" rel="noopener noreferrer" className="mt-3 inline-flex min-h-11 items-center text-sm font-semibold text-primary underline">Orientación de Indecopi ↗</a></section>
           <section className="rounded-2xl border border-border bg-card p-6"><h2 className="flex items-center gap-2 font-heading text-lg font-semibold"><LockIcon className="size-4 shrink-0" />Tus datos personales</h2><p className="mt-3 text-sm leading-relaxed text-muted-foreground">Se tratarán para registrar, atender y conservar tu reclamación y cumplir las obligaciones legales, no para publicidad. No se publican en el sitio.</p><p className="mt-3 whitespace-pre-wrap text-xs leading-relaxed text-muted-foreground">{settings?.provider.privacyNotice || 'El responsable debe completar su aviso de privacidad antes de habilitar este libro.'}</p>{settings?.provider.privacyContact && <p className="mt-3 break-words text-xs text-muted-foreground">Para ejercer tus derechos de acceso, rectificación, cancelación u oposición: <a className="text-primary underline" href={`mailto:${settings.provider.privacyContact}`}>{settings.provider.privacyContact}</a>.</p>}<p className="mt-3 text-xs leading-relaxed text-muted-foreground">Ley N.° 29733 y Reglamento aprobado por D. S. N.° 016-2024-JUS. La conservación mínima legal de las hojas es de 2 años.</p></section>

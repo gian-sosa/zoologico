@@ -15,7 +15,7 @@ function photosClient() {
   return db
 }
 
-export async function listPhotos(moderation = false, page = 0): Promise<{ photos: VisitorPhoto[]; hasMore: boolean }> {
+export async function listPhotos(moderation = false, page = 0): Promise<{ photos: VisitorPhoto[]; hasMore: boolean; total: number }> {
   const db = photosClient()
   const { data: sessionData, error: sessionError } = await db.auth.getSession()
   if (sessionError) throw sessionError
@@ -25,14 +25,14 @@ export async function listPhotos(moderation = false, page = 0): Promise<{ photos
     : { data: null, error: null }
   if (adminError) throw adminError
   let query = db.from('visitor_photos')
-    .select('id,author,owner_id,object_path,status,deletion_requested')
+    .select('id,author,owner_id,object_path,status,deletion_requested', { count: 'exact' })
     .order('created_at', { ascending: false }).order('id', { ascending: false })
     .range(page * 100, page * 100 + 100)
   if (moderation) query = query.neq('status', 'uploading')
   if (!moderation) query = query.eq('status', 'published')
-  const { data, error } = await query
+  const { data, count, error } = await query
   if (error) throw error
-  if (!data?.length) return { photos: [], hasMore: false }
+  if (!data?.length) return { photos: [], hasMore: false, total: count ?? 0 }
   const rows = data.slice(0, 100)
   const { data: urls, error: urlError } = await db.storage.from('visitor-photos')
     .createSignedUrls(rows.map((p) => p.object_path), 3600)
@@ -43,7 +43,7 @@ export async function listPhotos(moderation = false, page = 0): Promise<{ photos
     if (!url && p.status !== 'deleting') throw new Error('No se pudo obtener acceso a una foto. Recarga la página.')
     return { id: p.id, author: p.author, url: url ?? '', status: p.status, deletion_requested: p.deletion_requested, canDelete: Boolean(admin) || p.owner_id === userId }
   })
-  return { photos, hasMore: data.length > 100 }
+  return { photos, hasMore: data.length > 100, total: count ?? data.length }
 }
 
 let signingIn: Promise<string> | null = null

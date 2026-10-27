@@ -39,7 +39,7 @@ export default function Quiz({ questions, accentHex }: Props) {
 
   if (finished) {
     return (
-      <div className="rounded-3xl border border-border bg-card p-10 text-center">
+      <div className="animal-quiz rounded-3xl p-6 text-center sm:p-10">
         <p className="font-heading text-4xl font-bold" style={{ color: accentHex }}>
           {score}/{questions.length}
         </p>
@@ -64,7 +64,7 @@ export default function Quiz({ questions, accentHex }: Props) {
   }
 
   return (
-    <div className="rounded-3xl border border-border bg-card p-8 sm:p-10">
+    <div className="animal-quiz rounded-3xl p-5 sm:p-10">
       <div className="flex items-center justify-between text-xs font-semibold uppercase tracking-wide text-muted-foreground">
         <span aria-live="polite">
           Pregunta {current + 1} de {questions.length}

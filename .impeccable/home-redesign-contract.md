@@ -1,0 +1,23 @@
+# Inicio — bienvenida ilustrada y guía de visita
+
+Target: `src/pages/HomePage.tsx`. Related: `src/pages/HomePage.css`, `src/components/Navbar.tsx`, `src/components/Navbar.css`, `src/styles/fonts.css`. Mode: Persuade.
+
+El usuario confirma: mantener una portada general con la imagen que tenía inicialmente y poner el resto de la información debajo. El historial de la ruta identifica esa imagen como `public/banner.png`, la llama en los Andes. Tarifas de visitantes y parqueo juntas. Otra tipografía y otros colores. Conservar fuentes de datos, logo, destinos y contenido institucional provisional.
+
+## Direction contract
+
+**THESIS:** Una bienvenida ilustrada abre el paseo; una guía única debajo permite prepararlo. Rechaza el antiguo directorio verde que reemplazaba la imagen de portada y separaba ingreso de parqueo.
+
+**OWN-WORLD:** Guía de paseo familiar: azul tinta, amarillo girasol y azul cielo claro. Bricolage Grotesque en títulos, Source Sans 3 en lectura; fuentes locales. Regiones amplias, curvas suaves y precios en filas, sin tarjetas repetitivas. Se conserva un ajuste concurrente de navegación verde/blanco; solo su variante tipográfica y curva de CTA cambian en inicio.
+
+**STORY:** Reconocer el parque y su paisaje; consultar horario y todas las tarifas en un mismo bloque; ubicar el ingreso, preparar el recorrido y conocer fauna e historia. Sin compras ni reservas online.
+
+**FIRST VIEWPORT:** Bajo la barra fija, ilustración original de llama y Andes a todo el ancho. Nombre del parque sobre el claro natural de la izquierda, llama visible a la derecha, acceso al tarifario y mapa. Ninguna tabla ni dato práctico invade la portada. En móvil la ilustración ocupa primero el ancho y el texto continúa inmediatamente debajo, sin ocultar la llama. La siguiente región contiene horario y el tarifario unificado.
+
+**FORM:** Tercera dirección de siete: guía de paseo; alternativas consideradas: programa cultural, álbum familiar, guía de paseo, folleto universitario, lámina educativa, cartel de excursión y guía turística. `seed:6062ba09dc9af384`. Composición de portada fijada por el usuario, por encima del sorteo. Code-led, sin herramienta de generación de imágenes. Interacción: accesos reales a tarifas, ubicación y mapa; desplegables nativos para historia. Los challengers de película, pliegue, tinta, mesa de montaje, pliego y city-pop se declinan por menor identificación y claridad. Se retiene su disciplina: imagen protagonista, continuidad, separación del soporte y contenido, precisión de estados, jerarquía y compromiso cromático, respectivamente; no se trasladan sus motivos.
+
+**FINISH:** unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, DESIGN.md, and every shipping raster carrying its provenance
+
+## Cierre
+
+Revisión inline `ship`, no independiente: el reviewer no pudo lanzarse por el límite de profundidad del harness. Informe en `.impeccable/review/home-redesign-finish.md`. Capturas de siete anchos y pruebas de comportamiento en `.impeccable/review/redesign-*` y `home-redesign-results.json`. Compilación válida; lint solo con advertencias preexistentes. Documentación reconciliada con la implementación en `DESIGN.md` y `.impeccable/design.json`; navegación verde/blanco concurrente preservada y no atribuida a este rediseño.

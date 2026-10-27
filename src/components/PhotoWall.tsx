@@ -10,7 +10,7 @@ interface PhotoWallProps {
 }
 
 export default function PhotoWall({ api }: PhotoWallProps) {
-  const { photos, loading, uploading, error, notice, addFiles, removePhoto } = api
+  const { photos, loading, uploading, moderating, error, notice, addFiles, removePhoto } = api
   const [author, setAuthor] = useState('')
   const inputRef = useRef<HTMLInputElement>(null)
 
@@ -25,7 +25,7 @@ export default function PhotoWall({ api }: PhotoWallProps) {
     <div>
       <form
         aria-labelledby="photo-upload-heading"
-        className="overflow-hidden rounded-3xl border border-primary/20 bg-card shadow-sm"
+        className="community-upload overflow-hidden bg-card"
         onSubmit={(e) => e.preventDefault()}
       >
         <div className="grid gap-6 bg-primary-soft/40 p-5 sm:p-7 lg:grid-cols-[1fr_1.1fr] lg:items-center lg:gap-10">
@@ -151,7 +151,7 @@ export default function PhotoWall({ api }: PhotoWallProps) {
         {loading && photos.length === 0 ? (
           <p role="status" className="mt-6 text-sm text-muted-foreground">Cargando fotos…</p>
         ) : photos.length === 0 ? (
-          <div className="mt-6 rounded-2xl border border-dashed border-border bg-card/50 px-6 py-14 text-center">
+          <div className="community-empty mt-6 px-6 py-14 text-center">
             <span aria-hidden="true" className="mx-auto grid size-12 place-items-center rounded-full bg-muted text-muted-foreground">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" className="size-6">
                 <rect x="3" y="3" width="18" height="18" rx="3" />
@@ -162,30 +162,30 @@ export default function PhotoWall({ api }: PhotoWallProps) {
             <p className="mx-auto mt-4 max-w-xs font-heading text-xl font-semibold text-foreground">
               Tu foto puede ser la primera
             </p>
-            <p className="mx-auto mt-1 max-w-xs text-[13px] leading-relaxed font-medium text-muted-foreground">
+            <p className="mx-auto mt-1 max-w-xs text-base leading-relaxed text-muted-foreground">
               Súbela y la verás aquí cuando sea aprobada.
             </p>
           </div>
         ) : (
           <ul className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4">
             {photos.map((photo) => (
-              <li key={photo.id} className="group relative overflow-hidden rounded-xl border border-border bg-card transition-shadow duration-200 hover:shadow-sm">
+              <li key={photo.id} className="community-photo group relative overflow-hidden rounded-xl bg-card">
                 <img
                   src={photo.url}
                   alt={`Foto de ${photo.author}`}
                   loading="lazy"
                   className="aspect-square w-full object-cover"
                 />
-                <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/65 to-transparent px-3 pt-6 pb-2.5 text-xs font-semibold text-white">
+                <span className="community-photo-author">
                   {photo.author}
                 </span>
                 {photo.canDelete && <button
                   type="button"
                   onClick={() => removePhoto(photo.id)}
-                  disabled={photo.deletion_requested}
+                  disabled={photo.deletion_requested || moderating || uploading}
                   aria-label={photo.deletion_requested ? 'Eliminación pendiente de revisión' : `Solicitar eliminación de foto de ${photo.author}`}
                   title={photo.deletion_requested ? 'Eliminación pendiente' : 'Solicitar eliminación'}
-                  className="absolute top-2 right-2 grid size-11 cursor-pointer place-items-center rounded-full border border-white/40 bg-black/60 text-white backdrop-blur transition-colors hover:bg-black/80 focus-visible:outline-sun disabled:cursor-wait disabled:opacity-50"
+                  className="absolute top-2 right-2 grid size-11 cursor-pointer place-items-center rounded-xl border border-white/40 bg-primary text-white transition-colors hover:bg-jungle-deep focus-visible:outline-sun disabled:cursor-wait disabled:opacity-50"
                 >
                   <XIcon className="size-4" />
                 </button>}

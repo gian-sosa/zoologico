@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { getSupabase } from '../../shared/supabase'
 import { PARKING_TYPES, TICKET_TYPES } from './tickets.config'
 import type { TicketType } from './tickets.config'
@@ -34,14 +34,27 @@ export const getParkingTypes = () => apply(PARKING_TYPES)
 export function useTariffs() {
   const [tariffs, setTariffs] = useState(getTicketTypes)
   const [parking, setParking] = useState(getParkingTypes)
-  useEffect(() => {
-    let active = true
-    void refreshPrices().then(() => {
-      if (active) { setTariffs(getTicketTypes()); setParking(getParkingTypes()) }
-    }).catch(() => { /* Sin conexión, mostrar las tarifas base publicadas. */ })
-    return () => { active = false }
+  const [status, setStatus] = useState<'loading' | 'ready' | 'fallback'>('loading')
+  const version = useRef(0)
+  const cancelReads = useCallback(() => { version.current++ }, [])
+  const refresh = useCallback(async () => {
+    const current = ++version.current
+    setStatus('loading')
+    try {
+      await refreshPrices()
+      if (current !== version.current) return
+      setTariffs(getTicketTypes())
+      setParking(getParkingTypes())
+      setStatus('ready')
+    } catch {
+      if (current === version.current) setStatus('fallback')
+    }
   }, [])
-  return { tariffs, parking }
+  useEffect(() => {
+    void Promise.resolve().then(refresh)
+    return cancelReads
+  }, [refresh, cancelReads])
+  return { tariffs, parking, status, refresh }
 }
 export function formatTariff(price: number): string {
   return price === 0 ? 'GRATIS' : `S/ ${price.toFixed(2)}`

@@ -1,0 +1,33 @@
+.site-footer {
+  border-top: 1px solid var(--site-line-on-forest);
+  background: var(--site-forest);
+  color: var(--site-white);
+  font-family: 'Source Sans 3', sans-serif;
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+.site-footer h2,
+.site-footer__brand { font-family: 'Bricolage Grotesque', sans-serif; }
+
+.site-footer__muted,
+.site-footer__link { color: var(--site-on-forest); }
+
+.site-footer__link { transition: color 180ms ease-out; }
+.site-footer__link:hover { color: var(--site-white); }
+.site-footer__bottom { border-color: var(--site-line-on-forest); }
+
+.site-footer__cta {
+  border-radius: 12px;
+  background: var(--site-sun);
+  color: var(--site-ink);
+  transition: background-color 180ms ease-out;
+}
+
+.site-footer__cta:hover { background: var(--site-sun-hover); }
+.site-footer :focus-visible { outline: 3px solid var(--site-white); outline-offset: 5px; }
+.site-footer ::selection { background: var(--site-sun); color: var(--site-ink); }
+
+@media (prefers-reduced-motion: reduce) {
+  .site-footer * { transition: none; }
+}

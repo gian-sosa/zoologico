@@ -1,11 +1,15 @@
 import photos from '../api/photos.mjs'
 import documents from '../api/documents.mjs'
 import claims from '../api/claims.mjs'
+import fauna from '../api/fauna.mjs'
+import faunaMedia from '../api/fauna-media.mjs'
 
 const handlers = new Map([
   ['/api/photos', photos],
   ['/api/documents', documents],
   ['/api/claims', claims],
+  ['/api/fauna', fauna],
+  ['/api/fauna-media', faunaMedia],
 ])
 
 /**
@@ -18,6 +22,7 @@ export function localApiPlugin(env) {
   // las que utilizan nuestras API; nunca usar `define` ni enviarlas al cliente.
   const keys = [
     'SUPABASE_URL', 'SUPABASE_SERVICE_ROLE_KEY',
+    'VITE_ADMIN_EMAIL_DOMAIN',
     'CLAIMS_PROVIDER_NAME', 'CLAIMS_PROVIDER_RUC', 'CLAIMS_PROVIDER_ADDRESS',
     'CLAIMS_PRIVACY_EMAIL', 'CLAIMS_PRIVACY_NOTICE', 'RESEND_API_KEY', 'CLAIMS_EMAIL_FROM',
   ]

@@ -1,0 +1,74 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-10-25T00:00:00Z",
+  "title": "Design System: Parque Zoológico La Totorilla",
+  "extensions": {
+    "colorMeta": {
+      "home-blue": {"role":"primary","displayName":"Azul tinta","tonalRamp":["oklch(15% .08 254)","oklch(26% .08 254)","oklch(37% .08 254)","oklch(49% .08 254)","oklch(60% .08 254)","oklch(72% .08 254)","oklch(83% .08 254)","oklch(95% .08 254)"]},
+      "home-sun": {"role":"secondary","displayName":"Girasol","tonalRamp":["oklch(15% .12 85)","oklch(26% .12 85)","oklch(37% .12 85)","oklch(49% .12 85)","oklch(60% .12 85)","oklch(72% .12 85)","oklch(83% .12 85)","oklch(95% .12 85)"]},
+      "home-sky": {"role":"neutral","displayName":"Cielo claro","tonalRamp":["oklch(15% .02 247)","oklch(26% .02 247)","oklch(37% .02 247)","oklch(49% .02 247)","oklch(60% .02 247)","oklch(72% .02 247)","oklch(83% .02 247)","oklch(95% .02 247)"]},
+      "nav-green": {"role":"primary","displayName":"Verde de navegación interna"},
+      "nav-accent": {"role":"neutral","displayName":"Blanco de navegación"}
+    },
+    "typographyMeta": {
+      "display":{"displayName":"Nombre del parque","purpose":"Bricolage Grotesque 650; carácter abierto y escala fluida."},
+      "body":{"displayName":"Lectura","purpose":"Source Sans 3; párrafos hasta 70ch."},
+      "price":{"displayName":"Tarifas","purpose":"Source Sans 3 650; numerales tabulares alineados a la derecha."},
+      "legacy-nav-brand":{"displayName":"Marca en rutas internas","purpose":"Barlow Semi Condensed, conservada fuera de inicio."},
+      "legacy-nav-body":{"displayName":"Navegación interna","purpose":"Barlow, conservada fuera de inicio."}
+    },
+    "shadows": [],
+    "motion": [
+      {"name":"color-transition","value":"180ms ease-out","purpose":"Solo cambios de color, sin desplazamiento de controles."},
+      {"name":"reduced-motion","value":"none","purpose":"Transiciones desactivadas con prefers-reduced-motion."}
+    ],
+    "breakpoints": [
+      {"name":"home-compact-columns","value":"1100px"},
+      {"name":"home-tablet","value":"1023px"},
+      {"name":"home-mobile","value":"639px"}
+    ]
+  },
+  "components": [
+    {
+      "name":"Acción girasol","kind":"button","refersTo":"button-sun",
+      "description":"Acción principal de bienvenida; no implica compra online.",
+      "html":"<a href=\"#tarifas\" class=\"ds-sun\">Consulta las tarifas<svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 4v15M5 13l7 7 7-7\"/></svg></a>",
+      "css":".ds-sun{display:inline-flex;min-height:52px;align-items:center;justify-content:center;gap:20px;padding:13px 23px;border:1px solid transparent;border-radius:12px;background:#ffd264;color:#182f4c;font:650 17px/1.4 'Source Sans 3',sans-serif;text-decoration:none;transition:background-color 180ms ease-out}.ds-sun:hover{background:#ffe298}.ds-sun:focus-visible{outline:3px solid #193b65;outline-offset:5px}@media(prefers-reduced-motion:reduce){.ds-sun{transition:none}}"
+    },
+    {
+      "name":"Acción azul","kind":"button","refersTo":"button-ink",
+      "description":"Acción sobre blanco, cielo o girasol.",
+      "html":"<a href=\"/explora#fauna\" class=\"ds-ink\">Descubre nuestra fauna</a>",
+      "css":".ds-ink{display:inline-flex;min-height:52px;align-items:center;justify-content:center;padding:13px 23px;border:1px solid transparent;border-radius:12px;background:#193b65;color:#fff;font:650 17px/1.4 'Source Sans 3',sans-serif;text-decoration:none;transition:background-color 180ms ease-out}.ds-ink:hover{background:#285282}.ds-ink:focus-visible{outline:3px solid #193b65;outline-offset:5px}@media(prefers-reduced-motion:reduce){.ds-ink{transition:none}}"
+    },
+    {
+      "name":"Enlace de orientación","kind":"custom",
+      "description":"Enlace subrayado con área táctil mínima.",
+      "html":"<a href=\"/explora\" class=\"ds-link\">Ver mapa del zoo</a>",
+      "css":".ds-link{display:inline-flex;min-height:44px;align-items:center;color:#182f4c;font:600 17px/1.4 'Source Sans 3',sans-serif;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:5px}.ds-link:hover{text-decoration-thickness:2px}.ds-link:focus-visible{outline:3px solid #193b65;outline-offset:5px}"
+    },
+    {
+      "name":"Tarifario unificado","kind":"custom","refersTo":"tariff-panel",
+      "description":"Ingreso y parqueo en un solo panel; contenido de demostración tomado de tarifas base.",
+      "html":"<section class=\"ds-tariffs\"><h3>Tarifas de la visita</h3><div class=\"ds-tariff-columns\"><div><h4>Ingreso de visitantes</h4><dl><div><dt>Adulto</dt><dd>S/ 6.00</dd></div></dl></div><div><h4>Parqueo vehicular</h4><dl><div><dt>Auto</dt><dd>S/ 4.00</dd></div></dl></div></div><p>Entradas solo en boletería y en efectivo.</p></section>",
+      "css":".ds-tariffs{padding:30px 32px 24px;border-radius:20px;background:#193b65;color:#fff;font:400 17px/1.6 'Source Sans 3',sans-serif}.ds-tariffs h3{margin:0;color:#ffd264;font:650 30px/1.12 'Bricolage Grotesque',sans-serif}.ds-tariff-columns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:32px;margin-top:26px}.ds-tariffs h4{margin:0;font-size:17px;font-weight:600}.ds-tariffs dl{margin:10px 0 0;font-variant-numeric:tabular-nums}.ds-tariffs dl>div{display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding:12px 0;border-bottom:1px solid #6885a6}.ds-tariffs dt{color:#d8e5f2}.ds-tariffs dd{margin:0;white-space:nowrap;font-size:22px;font-weight:650}.ds-tariffs p{margin:24px 0 0;color:#d8e5f2}@media(max-width:639px){.ds-tariff-columns{grid-template-columns:1fr}.ds-tariffs{padding:24px;border-radius:16px}}"
+    },
+    {
+      "name":"Detalle desplegable","kind":"custom","refersTo":"disclosure",
+      "description":"Disclosure nativo; permite múltiples secciones abiertas y uso por teclado.",
+      "html":"<details class=\"ds-detail\"><summary>Misión y visión</summary><p>Información institucional pendiente de validación.</p></details>",
+      "css":".ds-detail{border-block:1px solid #ccd9e6;color:#182f4c;font:400 17px/1.6 'Source Sans 3',sans-serif}.ds-detail summary{display:flex;align-items:center;min-height:76px;padding:18px 8px;font-size:19px;font-weight:600;cursor:pointer}.ds-detail summary:hover{background:#eaf2f9}.ds-detail summary:focus-visible{outline:3px solid #193b65;outline-offset:5px}.ds-detail p{padding:0 8px 24px;margin:0;color:#4b6179}"
+    }
+  ],
+  "narrative": {
+    "northStar":"Un día en La Totorilla",
+    "overview":"La portada combina una bienvenida ilustrada con información de visita clara. Azul tinta, azul cielo y amarillo girasol sustituyen el verde/lima anterior en esta superficie; una tipografía abierta, de curvas propias, sustituye los títulos condensados. El usuario pidió conservar la imagen inicial y trasladar el resto de la información debajo: la estrategia concreta está en el brief de inicio, no es una plantilla para todas las rutas.",
+    "keyCharacteristics":["Azul tinta y girasol para orientación; cielo claro y blanco para lectura.","Bricolage Grotesque para encabezados; Source Sans 3 para texto, controles y precios.","Regiones amplias, esquinas suaves y listas abiertas; sin tarjetas repetidas para cada dato.","Imagen original preservada, acciones reales, foco visible y contenido disponible sin animaciones."],
+    "rules":[
+      {"name":"The Surface Contrast Rule","body":"Elegir texto y foco según el fondo. Parejas planas medidas en la revisión: secundario/cielo 5.65:1; secundario/blanco 6.39:1; texto claro/azul 8.85:1; girasol/azul 7.90:1. No constituye certificación global ni medición de cada píxel de las fotografías.","section":"colors"},
+      {"name":"The Heading Rule","body":"El encabezado explica su sección; no necesita una etiqueta ornamental encima.","section":"typography"}
+    ],
+    "dos":["Do mantener ingreso y parqueo en el mismo bloque de tarifas.","Do conservar la imagen original solicitada y sus recortes legibles por pantalla.","Do servir las fuentes locales y preservar las necesarias para rutas no migradas.","Do mantener foco visible, numerales tabulares, selección de texto y movimiento reducido.","Do distinguir el diseño de inicio de las superficies aún no migradas."],
+    "donts":["Don't convertir consultar tarifas en comprar o reservar entradas.","Don't extender la variante cromática de inicio a otras rutas sin autorización.","Don't añadir etiquetas decorativas, cifras sin fuente ni animaciones que oculten contenido.","Don't presentar contenido histórico provisional como validado por la institución."]
+  }
+}

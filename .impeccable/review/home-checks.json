@@ -1,0 +1,152 @@
+[
+  {
+    "name": "desktop",
+    "width": 1440,
+    "height": 1000,
+    "overflow": false,
+    "heading": {
+      "x": 160,
+      "y": 175.515625,
+      "width": 684,
+      "height": 188.15625,
+      "top": 175.515625,
+      "right": 844,
+      "bottom": 363.671875,
+      "left": 160
+    },
+    "fonts": true,
+    "brokenImages": [],
+    "mainH1": 1,
+    "prices": [
+      "S/ 6.00",
+      "S/ 4.00",
+      "S/ 2.00"
+    ],
+    "pageErrors": []
+  },
+  {
+    "name": "mobile",
+    "width": 390,
+    "height": 844,
+    "overflow": false,
+    "heading": {
+      "x": 20,
+      "y": 118,
+      "width": 350,
+      "height": 101.90625,
+      "top": 118,
+      "right": 370,
+      "bottom": 219.90625,
+      "left": 20
+    },
+    "fonts": true,
+    "brokenImages": [],
+    "mainH1": 1,
+    "prices": [
+      "S/ 6.00",
+      "S/ 4.00",
+      "S/ 2.00"
+    ],
+    "pageErrors": []
+  },
+  {
+    "name": "tablet",
+    "width": 768,
+    "height": 1024,
+    "overflow": false,
+    "heading": {
+      "x": 32,
+      "y": 248.578125,
+      "width": 403.1875,
+      "height": 105.8125,
+      "top": 248.578125,
+      "right": 435.1875,
+      "bottom": 354.390625,
+      "left": 32
+    },
+    "fonts": true,
+    "brokenImages": [],
+    "mainH1": 1,
+    "prices": [
+      "S/ 6.00",
+      "S/ 4.00",
+      "S/ 2.00"
+    ],
+    "pageErrors": []
+  },
+  {
+    "name": "narrow",
+    "width": 320,
+    "height": 800,
+    "overflow": false,
+    "heading": {
+      "x": 20,
+      "y": 118,
+      "width": 280,
+      "height": 152.859375,
+      "top": 118,
+      "right": 300,
+      "bottom": 270.859375,
+      "left": 20
+    },
+    "fonts": true,
+    "brokenImages": [],
+    "mainH1": 1,
+    "prices": [
+      "S/ 6.00",
+      "S/ 4.00",
+      "S/ 2.00"
+    ],
+    "pageErrors": []
+  },
+  {
+    "name": "desktop-1280",
+    "width": 1280,
+    "height": 900,
+    "overflow": false,
+    "heading": {
+      "x": 80,
+      "y": 195.578125,
+      "width": 684,
+      "height": 168.09375,
+      "top": 195.578125,
+      "right": 764,
+      "bottom": 363.671875,
+      "left": 80
+    },
+    "fonts": true,
+    "brokenImages": [],
+    "mainH1": 1,
+    "prices": [
+      "S/ 6.00",
+      "S/ 4.00",
+      "S/ 2.00"
+    ],
+    "pageErrors": []
+  },
+  {
+    "name": "desktop-1600",
+    "width": 1600,
+    "height": 1000,
+    "overflow": false,
+    "heading": {
+      "x": 240,
+      "y": 185.515625,
+      "width": 684,
+      "height": 188.15625,
+      "top": 185.515625,
+      "right": 924,
+      "bottom": 373.671875,
+      "left": 240
+    },
+    "fonts": true,
+    "brokenImages": [],
+    "mainH1": 1,
+    "prices": [
+      "S/ 6.00",
+      "S/ 4.00",
+      "S/ 2.00"
+    ],
+    "pageErrors": []
+  }
+]

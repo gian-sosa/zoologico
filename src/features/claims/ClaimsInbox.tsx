@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { listClaims } from './claims.service'
 import type { StoredClaim } from './claims.service'
 import { claimSheetEntries } from '../../../shared/claims.mjs'
@@ -8,15 +8,35 @@ export default function ClaimsInbox() {
   const [page, setPage] = useState(0)
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(true)
+  const version = useRef(0)
+  const cancelReads = useCallback(() => { version.current++ }, [])
   const load = useCallback(async () => {
-    try { setClaims(await listClaims(page)); setError('') }
-    catch { setError('No se pudieron cargar las reclamaciones. Verifica la migración y los permisos del personal.') }
-    finally { setLoading(false) }
+    const current = ++version.current
+    setLoading(true)
+    try {
+      const result = await listClaims(page)
+      if (current !== version.current) return
+      setClaims(result)
+      setError('')
+    }
+    catch { if (current === version.current) setError('No se pudieron cargar las reclamaciones. Verifica la migración y los permisos del personal.') }
+    finally { if (current === version.current) setLoading(false) }
   }, [page])
-  useEffect(() => { void Promise.resolve().then(load) }, [load])
+  useEffect(() => {
+    void Promise.resolve().then(load)
+    return cancelReads
+  }, [load, cancelReads])
+
+  function changePage(next: number) {
+    if (loading) return
+    version.current++
+    setClaims([])
+    setLoading(true)
+    setPage(Math.max(0, next))
+  }
 
   return <section aria-labelledby="claims-inbox-heading" className="mt-6 rounded-3xl border border-border bg-card p-5 sm:p-8">
-    <div className="flex flex-wrap items-center justify-between gap-4"><h2 id="claims-inbox-heading" className="font-heading text-xl font-semibold">Libro de Reclamaciones · Página {page + 1}</h2><button type="button" onClick={() => { setLoading(true); void load() }} className="min-h-11 cursor-pointer px-3 text-sm font-semibold text-primary">Actualizar</button></div>
+    <div className="flex flex-wrap items-center justify-between gap-4"><h2 id="claims-inbox-heading" className="font-heading text-xl font-semibold">Libro de Reclamaciones · Página {page + 1}</h2><button type="button" disabled={loading} onClick={() => { void load() }} className="min-h-11 cursor-pointer px-3 text-sm font-semibold text-primary disabled:opacity-40">Actualizar</button></div>
     <p className="mt-3 text-sm leading-relaxed text-muted-foreground">Responde por el medio elegido dentro de los 15 días hábiles improrrogables y conserva la evidencia de envío. Esta bandeja consulta las hojas; no envía la respuesta al consumidor ni marca trámites atendidos automáticamente.</p>
     {error && <p role="alert" className="mt-4 text-sm text-red-700">{error}</p>}
     {loading && <p role="status" className="mt-4 text-sm text-muted-foreground">Cargando hojas…</p>}
@@ -32,6 +52,6 @@ export default function ClaimsInbox() {
         {claim.response_text && <p className="mt-3 whitespace-pre-wrap text-sm">Respuesta: {claim.response_text}</p>}
       </details>
     </li>)}</ul>
-    <nav aria-label="Páginas del libro" className="mt-5 flex gap-4 text-sm"><button type="button" disabled={loading || page === 0} onClick={() => { setLoading(true); setPage(page - 1) }} className="min-h-11 cursor-pointer text-primary disabled:opacity-40">Anterior</button><button type="button" disabled={loading || claims.length < 50} onClick={() => { setLoading(true); setPage(page + 1) }} className="min-h-11 cursor-pointer text-primary disabled:opacity-40">Siguiente</button></nav>
+    <nav aria-label="Páginas del libro" className="mt-5 flex gap-4 text-sm"><button type="button" disabled={loading || page === 0} onClick={() => changePage(page - 1)} className="min-h-11 cursor-pointer text-primary disabled:opacity-40">Anterior</button><button type="button" disabled={loading || claims.length < 50} onClick={() => changePage(page + 1)} className="min-h-11 cursor-pointer text-primary disabled:opacity-40">Siguiente</button></nav>
   </section>
 }
