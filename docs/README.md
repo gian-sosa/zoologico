@@ -2,7 +2,7 @@
 
 [Volver al README principal](../README.md)
 
-La fuente de verdad es el **código actual del repositorio**. Esta colección corresponde al **backend monolítico modular por capas** implementado con una entrada Node y cinco módulos, con separación inspirada en **Clean Architecture**. El frontend es una SPA y Supabase sigue siendo una plataforma gestionada externa.
+La fuente de verdad es el **código actual del repositorio**. Para la exposición, el estilo se expresa con **tres capas lógicas: presentación, lógica de negocio y datos**; el enfoque **Clean Architecture** organiza internamente dependencias y responsabilidades del backend. Esta colección corresponde al **backend monolítico modular por capas** implementado con una entrada Node y cinco módulos, con separación inspirada en **Clean Architecture**. El frontend es una SPA y Supabase sigue siendo una plataforma gestionada externa.
 
 ## Guía de lectura
 
@@ -52,8 +52,8 @@ Los diagramas integrados utilizan **`mermaid`** para que GitHub los renderice si
 
 ## Para la exposición
 
-- **6. Estilo arquitectónico:** **monolito modular por capas** en el backend; convive con cliente-servidor como relación global y serverless como forma de despliegue. [Justificación detallada](02-arquitectura-software/estilo-arquitectonico.md).
-- **7. Enfoque arquitectónico:** **Clean Architecture pragmática** aplicada a las capas del backend, con inversión de dependencias a través de puertos/adaptadores. [Justificación detallada](02-arquitectura-software/enfoque-aquitectonico.md).
+- **6. Estilo arquitectónico:** **monolito modular con arquitectura en tres capas** para explicar la solución. El **backend Node** es la unidad monolítica; la SPA React es un cliente ejecutado en navegador. [Justificación detallada](02-arquitectura-software/estilo-arquitectonico.md).
+- **7. Enfoque arquitectónico:** **Clean Architecture pragmática**, con dominio, aplicación, infraestructura y presentación; la lógica de negocio del estilo se divide internamente en aplicación + dominio. [Justificación detallada](02-arquitectura-software/enfoque-aquitectonico.md).
 - **C4:** nivel 1 personas y sistemas; nivel 2 unidades desplegables y datos; nivel 3 módulos del backend; nivel 4 funciones reales de un caso de uso.
 
 **Fecha de corte del análisis:** 30 de octubre de 2026. El documento no sustituye pruebas de producción ni revisión de credenciales y políticas del entorno.

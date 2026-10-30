@@ -20,16 +20,24 @@
 | RC12 | El frontend también lee algunos datos desde Supabase con RLS. | `prices.store.ts`, `photos.store.ts`, bandejas del personal. |
 | RC13 | Los campos/tablas históricos conservan compatibilidad. | `discount_requests`, `createdAt` y rutas existentes. |
 | RC14 | Operación web responsive y rutas públicas por especie. | `src/app/router.tsx` y estilos. |
+| RC15 | La solución debe organizarse por **presentación, lógica de negocio y datos**, sin confundir runtime y capa lógica. | `src/modules/` y `server/modules/`; diagrama de estilo. |
+| RC16 | En el backend, Clean Architecture subdivide el negocio en **aplicación + dominio**. | `server/modules/*/{presentation,application,domain,infrastructure}`. |
+| RC17 | React y Node no comparten el mismo proceso; sólo Node constituye el monolito desplegable. | `api/index.mjs`, `src/app/router.tsx`, `vercel.json`. |
 
 ## Límite de almacenamiento y datos
 
+Las tres capas son **lógicas** y la comunicación frontend–backend cruza una frontera HTTP. El almacenamiento mostrado corresponde a **una sola base PostgreSQL**, más servicios independientes de objetos e identidad.
+
 ```mermaid
 flowchart LR
-    B["Navegador"] -->|"SDK público + JWT/RLS"| P[("PostgreSQL compartido")]
-    B -->|"HTTPS"| API["Backend único"]
-    API -->|"Acceso autorizado y RPC"| P
-    API -->|"WebP, PDF, medios"| ST["Supabase Storage"]
-    API -->|"Validación de token"| AUTH["Supabase Auth"]
+    B["SPA React<br/>Presentación"] -->|"HTTPS /api/*"| API["Backend Node<br/>Controladores y negocio"]
+    API -->|"Repositorios / RPC"| DATA["Supabase Data API"]
+    B -->|"Lecturas con SDK público y RLS"| DATA
+    DATA --> PG[("PostgreSQL compartido")]
+    API -->|"Carga de objetos"| ST["Supabase Storage"]
+    B -->|"Sesión"| AUTH["Supabase Auth"]
+    classDef db fill:#dcfce7,stroke:#16a34a
+    class PG db
 ```
 
 **Una sola base relacional** no significa una sola tabla ni impide módulos independientes. Storage es un servicio de objetos, no una segunda base SQL.

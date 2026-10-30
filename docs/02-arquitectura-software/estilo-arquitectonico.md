@@ -1,71 +1,82 @@
-# Estilo arquitectónico · Monolito modular por capas
+# Estilo arquitectónico · Monolito modular con arquitectura en tres capas
 
-[Índice](../README.md) · [Vista global](arquitectura-inicial.md) · [Enfoque Clean Architecture](enfoque-aquitectonico.md)
+[Índice](../README.md) · [Vista global](arquitectura-inicial.md) · [Clean Architecture](enfoque-aquitectonico.md) · [Modelo C4](../04-modelo-c4/Nivel2-DiagramadeContenedores.md)
 
-## Estilo elegido y estado
+## Elección para el Zoológico La Totorilla
 
-El **backend actual** del Zoológico La Totorilla implementa un **monolito modular por capas**: un único punto de entrada desplegable (`api/index.mjs`), un router central (`server/app/router.mjs`) y una composición común (`server/app/bootstrap.mjs`) que integra cinco módulos internos de negocio (`catalog`, `photos`, `documents`, `claims` y `tariffs`).
+**Estilo escogido:** **monolito modular con arquitectura en capas**. Para comunicar el estilo en la exposición se utilizan **tres capas**:
 
-**Monolito** describe la unidad de ejecución/despliegue lógico; **modular** describe los límites internos entre capacidades; **por capas** describe la distribución de responsabilidades dentro de cada módulo. **Cliente-servidor** sigue siendo la relación global entre SPA y servicios; **serverless** es la forma de alojamiento en Vercel. Pueden coexistir sin contradicción.
+1. **Presentación:** páginas/componentes React y controladores HTTP del backend, ubicados en runtimes diferentes.
+2. **Lógica de negocio:** casos de uso, validaciones, entidades y reglas de catálogo, fotos, documentos, reclamos y tarifas.
+3. **Datos:** repositorios/adaptadores que acceden a PostgreSQL (RLS/RPC) y Storage en Supabase.
 
-## Alcance de toda la aplicación
+**Unidad monolítica real:** el **backend Node.js** tiene `api/index.mjs` como punto de entrada, `bootstrap.mjs` como composición y `router.mjs` como despachador. La SPA es cliente separado. El sistema **completo** comparte un diseño modular por capas, pero no es un único proceso de ejecución.
 
-La **solución completa** mantiene una estructura modular alineada: el frontend agrupa vistas, reglas y contratos bajo `src/modules/<módulo>/`; el backend agrupa las mismas capacidades bajo `server/modules/<módulo>/`. El despliegue contiene la SPA estática y **una unidad backend monolítica**. React no se ejecuta dentro del proceso Node, por lo que «todo el proyecto es un único proceso» sería incorrecto; los módulos son organizativos a través de las capas de ambos runtimes.
-
-[Diagrama del estilo modular para toda la aplicación](modulos-fullstack.md).
-
-## Diagrama de estilo
+## Diagrama de estilo · Tres capas y módulos
 
 ```mermaid
-flowchart LR
-    U["Navegador web / móvil<br/>visitantes y personal"] --> FE["Frontend SPA<br/>React + TypeScript"]
-    FE -->|"HTTPS /api/*"| MONO
-    subgraph MONO["Backend monolítico modular · entrada única"]
-      ENTRY["api/index.mjs<br/>router + bootstrap"] --> MOD["Módulos de negocio"]
-      MOD --> CAT["Catálogo"]
-      MOD --> PH["Fotos"]
-      MOD --> DOC["Documentos"]
-      MOD --> CL["Reclamaciones"]
-      MOD --> TAR["Tarifas"]
-      CAT & PH & DOC & CL & TAR --> CAP["Capas por módulo:<br/>presentación · aplicación<br/>dominio · infraestructura"]
+flowchart TB
+    U["Visitantes · personal autorizado"] --> WEB["Navegador web o móvil<br/>SPA React + TypeScript"]
+    subgraph SOL["Plataforma Web del Zoológico La Totorilla · solución modular"]
+      direction TB
+      subgraph CP["1. PRESENTACIÓN"]
+        direction LR
+        UI["Vistas y formularios React<br/>Fauna · mapa · comunidad · bandejas"]
+        API["Controladores HTTP<br/>Node.js · /api/*"]
+      end
+      subgraph CN["2. LÓGICA DE NEGOCIO"]
+        direction LR
+        CAT["Catálogo y recintos"]
+        PH["Fotografías"]
+        DOC["Documentos"]
+        CL["Reclamaciones"]
+        TAR["Tarifas"]
+      end
+      subgraph CD["3. DATOS"]
+        REPO["Repositorios y adaptadores<br/>Supabase SDK · RPC · Storage"]
+      end
     end
-    CAP --> PG[("Una base PostgreSQL<br/>Supabase")]
-    CAP --> STO["Storage<br/>3 buckets con políticas"]
-    CAP --> AUTH["Supabase Auth"]
-    CL -. "Si se configura" .-> MAIL["Resend"]
-    FE -->|"Lecturas con SDK público + RLS"| PG
+    WEB --> UI
+    UI -->|"HTTPS JSON"| API
+    API --> CAT & PH & DOC & CL & TAR
+    CAT & PH & DOC & CL & TAR --> REPO
+    REPO --> PG[("PostgreSQL compartido<br/>Una base SQL: fauna, fotos, solicitudes, reclamos, tarifas")]
+    REPO --> ST["Storage<br/>archivos multimedia y PDF"]
+    UI -->|"Consultas permitidas por RLS"| DAPI["Supabase Data API"]
+    DAPI --> PG
+    UI --> AUTH["Supabase Auth · identidad"]
+    CL -. "Correo si se configura" .-> MAIL["Resend · servicio externo"]
+    classDef database fill:#ecfdf5,stroke:#059669,stroke-width:2px,color:#064e3b
+    class PG database
 ```
 
-**Aclaración:** las cajas de módulos no son funciones desplegadas por separado. El diagrama simplifica las conexiones por claridad; cada adaptador llama solo a los recursos que su caso de uso necesita. La base de datos es **una** instancia relacional con varias tablas, no «BD de reclamos» y «BD de especies» independientes.
+**Notas de lectura:** el marco de «solución modular» es **lógico**, no un único proceso que contenga React. Los cinco módulos del **backend** forman una unidad de despliegue; el frontend también se agrupa por funcionalidad (`src/modules/`). PostgreSQL es la **única base relacional representada**; Auth y Storage no son bases PostgreSQL adicionales. No se incluye pasarela de pagos ni Express porque no forman parte de la implementación actual.
 
-## ¿Por qué se eligió este estilo para el proyecto?
+## ¿Por qué fue elegido?
 
-**1. Cohesión funcional.** El zoológico combina un catálogo administrable, recintos, fotografías, documentos, reclamaciones y tarifas. Cada proceso mantiene sus propias reglas, pero todos pertenecen al mismo producto y comparten capacidades transversales de identidad y persistencia.
+1. **Adecuación al alcance:** el zoológico necesita capacidades interrelacionadas (especies y recintos, moderación de fotos, solicitudes PDF, reclamaciones y tarifas), no servicios autónomos con ciclos de vida independientes.
+2. **Una entrega de backend coordinada:** la entrada única y la composición de módulos reducen el número de desplegables, contratos de red y configuraciones frente a microservicios.
+3. **Separación por responsabilidades:** presentación, negocio y datos permiten ubicar cambios en el lugar correcto y explicar el diseño en términos comprensibles.
+4. **Base compartida con integridad:** relaciones especie–recinto, roles, control de versiones, idempotencia y políticas RLS se apoyan en PostgreSQL sin sincronizar múltiples bases.
+5. **Evolución gradual:** pueden añadirse fichas, nuevos recintos o reglas de moderación por módulos; los límites deben comprobarse mediante tests, no solamente carpetas.
+6. **Coste y complejidad proporcionados:** aprovecha Vercel y Supabase existentes sin administrar varios servicios Node separados.
 
-**2. Menor complejidad operativa.** Un backend con una entrada facilita despliegues coordinados, configuración y diagnóstico frente a una red de microservicios; no exige brokers ni bases por servicio sin necesidad demostrada.
+## Evidencias del repositorio
 
-**3. Cambios localizados y escalabilidad razonable.** Las capas y los límites de módulo reducen los efectos de cambios. La ejecución serverless puede absorber parte de la variación de solicitudes, aunque la capacidad final depende de los límites de Vercel/Supabase y debe medirse; no se garantizan 500 concurrentes solo por adoptar el estilo.
-
-**4. Compartición controlada de datos.** Un PostgreSQL centralizado con constraints, RLS y RPC permite mantener asociaciones especie–recinto y la integridad de reclamaciones y fotos sin introducir consistencia distribuida entre bases de distintos servicios.
-
-**5. Adecuación académica y técnica.** La organización es visible y verificable en archivos y pruebas de arquitectura, facilitando justificar módulos, capas y relaciones en un modelo C4.
-
-## Comparación con alternativas
-
-| Alternativa | Por qué no es preferible aquí |
+| Elemento | Evidencia |
 |---|---|
-| **Monolito sin modularidad** | Multiplica acoplamientos; no aislaría las reglas de cada área del zoológico. |
-| **Microservicios** | Requieren límites de despliegue y contratos remotos, observabilidad y recuperación distribuidas no justificadas actualmente. |
-| **Solo SPA estática** | No permite procesar de forma confiable archivos no confiables ni proteger operaciones con secretos privados. |
-| **Event-driven con broker** | No hay bus, colas ni consumidores permanentes implementados; sería complejidad adicional. |
+| Unidad Node | `api/index.mjs` + `server/app/bootstrap.mjs` + `server/app/router.mjs`. |
+| Módulos backend | `server/modules/catalog`, `photos`, `documents`, `claims` y `tariffs`. |
+| Presentación modular | `src/modules/catalog`, `photos`, `documents`, `claims`, `tariffs` y `auth`. |
+| Acceso a datos | Repositorios de `infrastructure/`, `zoo_catalog_change`, `tariff_overrides`. |
+| Despliegue | `vercel.json` reescribe las rutas antiguas hacia `/api/index`. |
+| Verificación | `tests/architecture.test.mjs`, `tests/frontend-module-boundaries.test.mjs`, `tests/api-contract.test.mjs`. |
 
-## Qué demuestra el código y qué debe validarse
+## Qué NO significa este estilo
 
-- `api/` contiene `index.mjs` como única entrada y `vercel.json` reescribe los endpoints a esa entrada.
-- `server/modules/` contiene módulos con `domain`, `application`, `infrastructure`, `presentation`.
-- `tests/architecture.test.mjs` comprueba rutas de importación, ausencia de ciclos y la entrada desplegable única.
-- `tests/api-contract.test.mjs` comprueba métodos y cuerpos de error HTTP sin requerir proveedores reales.
+- No significa que todo se ejecute en el mismo proceso: **React se ejecuta en el navegador**, Node como backend y Supabase como servicio externo.
+- No equivale a microservicios, ni a una BD independiente por módulo.
+- El hosting serverless es una **táctica de despliegue**, no un estilo alternativo que impida el monolito modular.
+- No asegura por sí solo 500 usuarios concurrentes, 99,5 % de disponibilidad ni correos entregados; esos son escenarios medibles, no resultados confirmados.
 
-**Pendiente de validación externa:** que el despliegue Vercel vigente use efectivamente esa versión, pase pruebas, tenga políticas/migraciones aplicadas y cumpla objetivos de calidad.
-
-> **Frase para exposición:** «Elegimos un monolito modular por capas porque el backend reúne varias funcionalidades relacionadas en una sola aplicación desplegable, pero cada módulo tiene sus propias reglas y responsabilidades; así reducimos la complejidad de operación y mantenemos cambios localizados, utilizando PostgreSQL compartido y una entrada única.»
+> **Para exponer:** «Elegimos el monolito modular por capas porque necesitamos varias funciones relacionadas en una sola solución, con un backend unificado y PostgreSQL compartido. Cada módulo mantiene su responsabilidad y el diseño en tres capas separa la interfaz, las reglas del negocio y la persistencia, evitando la complejidad innecesaria de microservicios».

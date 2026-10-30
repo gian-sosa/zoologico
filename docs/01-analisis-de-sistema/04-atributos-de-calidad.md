@@ -15,6 +15,16 @@ Los atributos no son nuevas funcionalidades: miden **cómo** responde el sistema
 
 **Escalabilidad ≠ rendimiento:** rendimiento evalúa velocidad a una carga dada; escalabilidad evalúa qué sucede al aumentar esa carga y, cuando corresponde, la capacidad disponible. Las cifras de usuarios no han sido verificadas en producción.
 
+## Correspondencia con las tres capas
+
+| Capa | Medidas de calidad pertinentes |
+|---|---|
+| **1. Presentación** | Lighthouse, axe DevTools y pruebas de tarea/teclado para SPA React; medir LCP, INP y CLS. |
+| **2. Lógica de negocio** | Pruebas Node de autorización, contratos, validaciones e integridad por módulo; k6/JMeter contra endpoints protegidos de ensayo. |
+| **3. Datos** | RLS, RPC, cuotas, latencias de Supabase PostgreSQL, fallos de Storage y errores de persistencia. |
+
+En Clean Architecture, los casos de uso y el dominio permanecen separados **dentro de la segunda capa lógica**. Los límites arquitectónicos no sustituyen la medición con herramientas.
+
 ## Respuesta técnica de la arquitectura
 
 ```mermaid

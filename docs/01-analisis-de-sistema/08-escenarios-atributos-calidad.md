@@ -13,6 +13,14 @@ Los números son **umbrales propuestos**. No se presentan como benchmarks ya obt
 | EQ-05 · **Escalabilidad** (AC05) | Aumento escalonado de visitantes y solicitudes. | Staging autorizado con datos sintéticos, monitoreo del backend y Supabase. | Hasta 500 usuarios concurrentes, p95 < 2 s, error técnico < 1 %; **k6/JMeter + Grafana**. |
 | EQ-06 · **Integridad** (AC06) | Repetir reclamo o guardar catálogo sobre versión antigua. | BD controlada; recuperar registro o indicar conflicto sin duplicar. | 0 duplicados previstos y conflicto 409; pruebas API/SQL. |
 
+## Asignación de evidencias por capa
+
+- **Presentación:** tareas de mapa, fichas, fotos y formularios en React; Lighthouse, axe y usuarios reales.
+- **Lógica de negocio:** casos de uso, autorización, validación y rutas `/api/*`; pruebas Node, seguridad y carga k6/JMeter.
+- **Datos:** PostgreSQL compartido, RLS, RPC y Storage; comprobar errores, latencias, integridad y límites del proveedor.
+
+Clean Architecture subdivide internamente el negocio en **aplicación y dominio**; el mapa de responsabilidades no crea servidores adicionales. Los umbrales de 500 usuarios, p95 y disponibilidad son **metas**, no resultados.
+
 ## Secuencia de evaluación
 
 ```mermaid

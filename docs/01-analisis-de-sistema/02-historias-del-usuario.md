@@ -25,6 +25,19 @@ Las historias están vinculadas con flujos existentes; **implementado en código
 | HU17 | Como administrador, quiero gestionar recintos y estados de visita. | Cambios validados y asociaciones consistentes. | Implementado en CMS de fauna. |
 | HU18 | Como administrador, quiero asociar imágenes y audios a especies. | Subida autorizada de WebP/audio y referencia en ficha. | Implementado en API de medios; depende de configuración. |
 
+## Relación con módulos de la aplicación
+
+| Funcionalidad | Historias | Presentación React | Negocio y datos |
+|---|---|---|---|
+| Fauna, recintos, mapa y QR | HU02–HU04, HU15–HU18 | `src/modules/catalog/presentation/` | `server/modules/catalog/`, RPC y Storage |
+| Fotos de visitantes | HU05–HU06, HU09 | `src/modules/photos/presentation/` | `server/modules/photos/`, Storage y RLS |
+| Documentos / Mesa de Partes | HU10–HU11 | `src/modules/documents/presentation/` | `server/modules/documents/`, PDF y PostgreSQL |
+| Reclamaciones | HU12–HU14 | `src/modules/claims/presentation/` | `server/modules/claims/`, SQL y correo condicionado |
+| Tarifas | HU01, HU08 | `src/modules/tariffs/presentation/` | `server/modules/tariffs/`, RLS |
+| Identidad y permisos | HU07 | `src/modules/auth/presentation/` | `server/core/auth/`, Supabase Auth |
+
+El mapa es parte del **módulo catálogo** de la presentación, no un microservicio adicional. Las funcionalidades se explican mediante las **tres capas** del estilo (presentación, negocio y datos); Clean Architecture profundiza en las responsabilidades internas del negocio.
+
 ## Agrupación por objetivos
 
 ```mermaid

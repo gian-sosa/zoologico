@@ -14,8 +14,11 @@ Un **driver arquitectónico** es una necesidad, riesgo o restricción que condic
 | DA06 | Facilitar pruebas de reglas y cambios localizados. | Evolución del producto, riesgo de regresiones. | Clean Architecture con dominio puro, casos de uso, repositorios inyectados y pruebas de dependencias. |
 | DA07 | Soportar mayor demanda dentro de recursos razonables. | AC03 y AC05. | Vercel serverless, Supabase administrado; validar carga con k6/JMeter. |
 | DA08 | Tolerar fallos parciales de servicios externos sin falsear resultados. | Fotos, PDF, correo. | Estados intermedios, reintentos/limpieza supervisados, errores HTTP y correo pendiente. |
+| DA09 | Que la **aplicación completa** se explique con módulos funcionales y tres capas sin duplicar servicios. | Requerimiento de exposición y refactorización del frontend. | `src/modules/` y `server/modules/`; presentación, lógica de negocio y datos; Clean Architecture interno. |
 
 ## Relación entre drivers, estilo y enfoque
+
+**Estilo:** tres capas lógicas (presentación, negocio, datos) con una **unidad Node monolítica modular**. **Enfoque:** Clean Architecture es la regla de dependencias de la implementación interna; **aplicación y dominio** componen el negocio. El frontend dispone de módulos de presentación con adaptadores heredados aún activos.
 
 ```mermaid
 flowchart TB
@@ -30,7 +33,8 @@ flowchart TB
 ## Evidencia técnica
 
 - `api/index.mjs` es la **única** función de entrada propia en `api/`.
-- `server/app/bootstrap.mjs` compone cinco módulos sin convertidos en servicios de red separados.
+- `server/app/bootstrap.mjs` compone cinco módulos **sin convertirlos en servicios de red independientes**.
+- `src/modules/` organiza las vistas por funcionalidad; `tests/frontend-module-boundaries.test.mjs` revisa límites iniciales.
 - `server/modules/*/domain` conserva reglas; `application` coordina; `infrastructure` integra Supabase; `presentation` atiende HTTP.
 - `tests/architecture.test.mjs` rechaza dependencias invertidas y ciclos del grafo de ejecución.
 - `tests/api-contract.test.mjs` comprueba métodos y cuerpos de error de las rutas compatibles.

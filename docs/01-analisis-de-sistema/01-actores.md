@@ -19,16 +19,20 @@ Los visitantes del Parque Zoológico La Totorilla requieren información accesib
 
 Una misma persona puede desempeñar varios papeles; los actores no implican bases de datos independientes.
 
-## Ecosistema (nivel de contexto)
+## Ecosistema (nivel C1 · contexto)
+
+La plataforma se representa como **un único sistema** en C1. El **personal** es un actor operativo; realizar tareas protegidas exige la misma comprobación de autorización que al administrador. [Diagrama C1 completo](../04-modelo-c4/Nivel1-DiagramadeContextodelSistema.md).
+
+
 
 ```mermaid
 flowchart LR
-    V["Visitante / participante"] -->|"Consulta y fotos"| Z["Plataforma Zoológico La Totorilla"]
-    R["Remitente / consumidor"] -->|"Documentos / reclamaciones"| Z
-    A["Administrador"] -->|"Gestión y moderación"| Z
-    Z -->|"Identidad, datos, archivos"| S["Supabase"]
-    S -->|"OAuth institucional"| G["Google"]
-    Z -. "Correo, solo si habilitado" .-> E["Resend"]
+  V["Visitantes · Consultan especies, recintos, mapa y tarifas"] -->|"Consultas y participación"| Z["Plataforma Web del Zoológico La Totorilla"]
+  A["Administradores · Gestionan catálogo, fotos y solicitudes"] -->|"Administración autorizada"| Z
+  P["Personal · Apoya la atención y los contenidos"] -->|"Operaciones según permisos"| Z
+  Z <-->|"Sesiones, datos y archivos"| S["Supabase · Auth, PostgreSQL y Storage"]
+  Z <-->|"Inicio de sesión OAuth"| G["Google"]
+  Z -. "Correo si está habilitado" .-> R["Resend"]
 ```
 
 ## Servicios tecnológicos (no son actores humanos)
@@ -50,5 +54,7 @@ flowchart LR
 | Aprobar fotos, modificar tarifas o fauna | No | No | Sí, verificando membresía |
 | Consultar datos privados del personal | No | No | Sí, según RLS |
 | Registrar reclamación | Sí, si el servicio está habilitado | Sí | Sí |
+
+**Relación con las capas:** los tres actores utilizan la **presentación** (SPA React), las operaciones se coordinan en la **lógica de negocio** (backend modular) y la **capa de datos** conecta con Supabase. Esta descripción es lógica: React y Node son ejecutables distintos.
 
 **Frontera crítica:** `authenticated` también puede corresponder a una sesión anónima; nunca sustituye la autorización de personal.

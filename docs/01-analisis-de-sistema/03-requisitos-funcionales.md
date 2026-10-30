@@ -9,13 +9,13 @@ Todos los enunciados comienzan con **«El sistema debe...»**. La implementació
 | ID | Requisito funcional | Evidencia / alcance |
 |---|---|---|
 | RF01 | El sistema debe mostrar información institucional y de visita. | `src/shared/site.ts`, páginas públicas. |
-| RF02 | El sistema debe permitir consultar tarifas de entradas y estacionamiento. | `tickets.config.ts` y lectura de `tariff_overrides`. |
-| RF03 | El sistema debe mostrar un croquis interactivo con navegación y zoom. | `MapaPage.tsx`. |
-| RF04 | El sistema debe permitir buscar especies y relacionarlas con sus recintos. | `features/zoo/`, datos del catálogo. |
-| RF05 | El sistema debe mostrar fichas públicas de especies por URL. | `/fauna/:slug` y `AnimalPage.tsx`. |
+| RF02 | El sistema debe permitir consultar tarifas de entradas y estacionamiento. | `src/modules/tariffs/domain/tickets.config.ts` y lectura de `tariff_overrides`. |
+| RF03 | El sistema debe mostrar un croquis interactivo con navegación y zoom. | `src/modules/catalog/presentation/MapaPage.tsx`. |
+| RF04 | El sistema debe permitir buscar especies y relacionarlas con sus recintos. | `src/modules/catalog/domain/` y catálogo. |
+| RF05 | El sistema debe mostrar fichas públicas de especies por URL. | `/fauna/:slug` y `src/modules/catalog/presentation/AnimalPage.tsx`. |
 | RF06 | El sistema debe reproducir los audios disponibles de especies. | Componentes educativos y multimedia. |
 | RF07 | El sistema debe mostrar información educativa y cuestionarios interactivos. | Componentes de fichas y quiz. |
-| RF08 | El sistema debe listar solo fotografías publicadas en el muro público. | `photos.store.ts` y RLS. |
+| RF08 | El sistema debe listar solo fotografías publicadas en el muro público. | `src/features/community/photos.store.ts` y RLS. |
 | RF09 | El sistema debe recibir fotografías válidas y dejarlas pendientes de moderación. | `POST /api/photos`; módulo `photos`. |
 | RF10 | El sistema debe permitir al propietario solicitar retirar una foto. | `PATCH /api/photos`; estado y propiedad. |
 | RF11 | El sistema debe autenticar al personal y verificar su membresía para acciones protegidas. | Supabase Auth, `photo_admins`, API y RLS. |
@@ -23,17 +23,23 @@ Todos los enunciados comienzan con **«El sistema debe...»**. La implementació
 | RF13 | El sistema debe permitir aprobar o rechazar fotografías pendientes. | Casos de uso de moderación. |
 | RF14 | El sistema debe resolver solicitudes de eliminación de fotografías. | Acciones `approve-delete` y `reject-delete`. |
 | RF15 | El sistema debe registrar solicitudes de Mesa de Partes con PDF opcional. | `POST /api/documents`. |
-| RF16 | El sistema debe permitir consultar documentos y generar enlaces de descarga autorizados. | `requests.store.ts`, Storage privado. |
+| RF16 | El sistema debe permitir consultar documentos y generar enlaces de descarga autorizados. | `src/features/requests/requests.store.ts` (store compatible), Storage privado. |
 | RF17 | El sistema debe permitir eliminar documentos únicamente al personal autorizado. | `DELETE /api/documents`. |
 | RF18 | El sistema debe registrar reclamos/quejas de forma idempotente. | `POST /api/claims`, clave única y hash. |
-| RF19 | El sistema debe permitir imprimir la hoja y gestionar su copia por correo cuando esté configurada. | `ClaimsPage.tsx` y adaptador Resend. |
-| RF20 | El sistema debe permitir consultar reclamaciones al personal autorizado. | `ClaimsInbox.tsx` y políticas RLS. |
+| RF19 | El sistema debe permitir imprimir la hoja y gestionar su copia por correo cuando esté configurada. | `src/modules/claims/presentation/ClaimsPage.tsx` y Resend condicionado. |
+| RF20 | El sistema debe permitir consultar reclamaciones al personal autorizado. | `src/modules/claims/presentation/ClaimsInbox.tsx` y RLS. |
 | RF21 | El sistema debe ofrecer URLs de fichas compatibles con QR por especie. | Base implementada: `/fauna/:slug`; **cobertura física de QR pendiente**. |
 | RF22 | El sistema debe permitir crear, editar, publicar, archivar o retirar fichas de especies a personal autorizado. | `/api/fauna`, `zoo_catalog_change`, versionado. |
 | RF23 | El sistema debe permitir gestionar recintos, asociaciones y estados de visita. | `zoo_enclosures`, `zoo_species_enclosures`, CMS y RPC. |
 | RF24 | El sistema debe permitir subir imágenes y audios válidos para el catálogo de fauna. | `POST /api/fauna-media`; validación y Storage. |
 
 **RF21** recoge la intención del QR: la existencia de URLs no prueba que cada cartel esté instalado ni que todos los enlaces hayan sido ensayados en un móvil.
+
+## Trazabilidad arquitectónica de requisitos
+
+Los RF de **consulta/interfaz** se implementan principalmente en la **capa de presentación** (`src/modules/§); las operaciones protegidas de **catálogo, fotos, documentos, reclamos y tarifas** pasan a los casos de uso del backend en la **capa de lógica de negocio**, y sus adaptadores emplean **una base PostgreSQL compartida** en la capa de datos. Algunas consultas directas del frontend a Supabase permanecen protegidas por RLS.
+
+[Estilo en tres capas](../02-arquitectura-software/estilo-arquitectonico.md) · [Componentes C3](../04-modelo-c4/Nivel3-Diagrama-de-Componentes.md).
 
 ## Trazabilidad HU → RF
 

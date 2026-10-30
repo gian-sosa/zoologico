@@ -1,53 +1,53 @@
-# Patrones y mecanismos de diseño observables
+# Patrones y mecanismos de diseño · Plataforma Zoológico La Totorilla
 
-[Índice](../../README.md) · [Módulos](diseño-interno-de-modulos.md) · [Principios](principios-de-diseño.md)
+[Índice](../../README.md) · [Diseño interno](diseño-interno-de-modulos.md) · [Principios SOLID](principios-de-diseño.md)
 
-Los nombres siguientes corresponden a colaboraciones presentes en el repositorio. Son patrones **funcionales** donde no existen clases GoF; no debe confundirse una carpeta llamada `repository` con un microservicio.
+## Patrones comprobables en código
 
-| Patrón / técnica | Ejemplo real | Problema resuelto |
+| Patrón / técnica | Ejemplo verificable | Beneficio en el proyecto |
 |---|---|---|
-| **Repository** | `server/modules/catalog/infrastructure/repository.mjs`, `tariffs/infrastructure/repository.mjs`. | Encapsular operaciones Supabase/RPC fuera del caso de uso. |
-| **Ports & Adapters** | `createCatalog({ repository, images, newId })`, `createPhotos({ repository, ... })`. | Conectar lógica de aplicación a implementaciones externas mediante contratos de funciones. |
-| **Dependency Injection / Composition Root** | `server/app/bootstrap.mjs` y `server/modules/*/index.mjs`. | Componer casos de uso, controladores, repositorios y utilidades una vez en la aplicación. |
-| **Controller / HTTP Adapter** | `server/modules/*/presentation/`. | Traducir request/response, autorización, estados y errores. |
-| **Value/validation functions** | `catalogChange`, `photoDecision`, `tariffChange`, `documentValues`. | Concentrar reglas comprobables fuera de adaptadores. |
-| **Observer / Context Provider** | `src/features/auth/auth.context.tsx`. | Compartir estado de autenticación en UI y reaccionar a cambios de sesión. |
-| **Singleton funcional perezoso** | `src/shared/supabase.ts` usa instancia cacheada por módulo. | Reutilizar cliente público en el navegador. |
-| **Idempotency Key** | `claims/application/claims.mjs` + `submission_key` y hash. | Recuperar una hoja en reintentos sin duplicar. |
-| **Optimistic Concurrency Control** | `zoo_catalog_change` y `photoDecision` / updates condicionales. | Detectar versiones/estados cambiados antes de escribir. |
-| **State-oriented workflow** | `uploading → pending → published/rejected` en fotos. | Limitar acciones válidas según etapa sin implementar clase GoF State. |
+| **Monolito modular / Modularization** | `api/index.mjs` + `server/modules/` y `src/modules/`. | Agrupa funciones del zoológico por área de negocio; un backend desplegable. |
+| **Layered Architecture (3 capas lógicas)** | Presentación, aplicación/dominio e infraestructura. | Distingue interfaz, reglas y persistencia sin confundir procesos. |
+| **Ports & Adapters** | `createCatalog({ repository, images, newId })`. | Los casos de uso consumen contratos sin instanciar Supabase. |
+| **Repository** | `server/modules/catalog/infrastructure/repository.mjs`. | Encapsula `zoo_catalog_read/change` y Storage. |
+| **Dependency Injection** | `catalogModule(...)`, `server/app/bootstrap.mjs`. | Conecta controladores, casos de uso y dependencias concretas. |
+| **Controller/HTTP Adapter** | `server/modules/*/presentation/`. | Valida peticiones, verifica sesión y traduce resultados a HTTP. |
+| **Module Facade / Compatibility Facade** | `src/modules/*/index.ts` y reexportaciones en `src/features/`. | Mantiene importaciones antiguas durante la refactorización. |
+| **React Context / Observer** | `src/features/auth/auth.context.tsx`. | Propaga estado de sesión a la UI. |
+| **State-oriented workflow** | Estados de foto `uploading/pending/published/rejected/deleting`. | Define transiciones y recuperación; no es necesariamente la clase GoF State. |
+| **Idempotency Key** | `claims/application/claims.mjs` y `submission_key`. | Previene duplicación al reintentar una reclamación. |
+| **Optimistic Concurrency Control** | RPC `zoo_catalog_change` con versión esperada. | Evita sobrescrituras silenciosas de fichas/recintos. |
 
-## Patrón Repository + inyección
-
-```mermaid
-flowchart LR
-    UC["Caso de uso<br/>createCatalog"] -->|"Usa contrato read/change/upload"| PORT["Puerto funcional<br/>repository"]
-    IMPL["catalogRepository(db)"] -. "Implementa" .-> PORT
-    IMPL -->|"RPC / Storage"| SUP["Supabase"]
-    ROOT["catalogModule / bootstrap"] --> UC
-    ROOT --> IMPL
-```
-
-La dirección de importaciones no obliga al caso de uso a importar `@supabase/supabase-js`. Las dependencias concretas se inyectan desde la composición.
-
-## Idempotencia y concurrencia
+## Ejemplo: inversión de dependencias
 
 ```mermaid
 flowchart TB
-    K["Reclamo con clave UUID"] --> H["Normalizar y calcular hash"]
-    H --> I{"¿Insertar registro?"}
-    I -->|"Nuevo"| OK["Guardar hoja"]
-    I -->|"Clave repetida"| SAME{"¿Hash coincide?"}
-    SAME -->|"Sí"| REC["Recuperar misma hoja"]
-    SAME -->|"No"| CON["409 conflicto"]
-    OK --> MAIL["Intento de correo<br/>condicionado a configuración"]
-    REC --> MAIL
+    HTTP["catalogController · Presentación"] --> UC["createCatalog.change · Caso de uso"]
+    UC --> DOM["catalogChange · Dominio"]
+    UC --> PORT["Puerto: repository.change/read"]
+    INF["catalogRepository(db) · Infraestructura"] -. "Implementa" .-> PORT
+    INF --> DB[("PostgreSQL · RPC")]
+    ROOT["catalogModule(...) · Composición"] -. "Inyecta contratos"| UC
+    ROOT -. "Construye adaptador"| INF
 ```
 
-La idempotencia del registro no garantiza entrega única de correo fuera de la semántica específica del proveedor.
+El puerto es un **contrato estructural de objeto JavaScript**, no una clase inventada. En ejecución el caso de uso invoca la función del repositorio que recibió; en dependencias estáticas **no importa** el adaptador concreto.
 
-## Patrones NO identificados como parte obligatoria de la implementación
+## Ejemplo: idempotencia de reclamación
 
-No existe arquitectura de microservicios, Redis como decorador de caché, bus de eventos, broker de mensajes, CQRS formal, Saga completa ni un patrón Strategy con múltiples proveedores intercambiables. Tampoco hay que presentar los hooks React como `ViewModel` formal sin evidencias suficientes de ese contrato.
+```mermaid
+flowchart LR
+    FORM["Reclamación con UUID"] --> HASH["Normalizar y obtener hash"]
+    HASH --> SAVE{"¿Clave ya registrada?"}
+    SAVE -->|"No"| NEW["Insertar hoja"]
+    SAVE -->|"Sí, igual contenido"| SAME["Recuperar misma hoja"]
+    SAVE -->|"Sí, distinto contenido"| CON["409 Conflicto"]
+    NEW -. "Si está configurado" .-> MAIL["Intentar correo Resend"]
+    SAME -. "Reintento controlado" .-> MAIL
+```
 
-La mejor justificación de cada patrón es la función concreta y el problema que resuelve, no su nombre.
+La idempotencia de **persistencia** no implica garantía de entrega única del mensaje por el proveedor de correo.
+
+## Patrones y tecnologías que NO deben afirmarse
+
+No se usa Express como dependencia del backend actual: el router es una función ESM sobre la interfaz HTTP de la plataforma. No existen microservicios, broker de eventos, cola Redis ni pasarela de pagos implementada. El uso de React Router o hooks no demuestra por sí solo MVC/MVVM completo. Clean Architecture es un **enfoque de diseño**, no un servicio externo.

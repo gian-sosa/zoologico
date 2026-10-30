@@ -1,110 +1,114 @@
 # Diseño interno de módulos · Zoológico La Totorilla
 
-[Índice](../../README.md) · [Patrones](patrones-de-diseño.md) · [Principios](principios-de-diseño.md)
+[Índice](../../README.md) · [Estilo de tres capas](../../02-arquitectura-software/estilo-arquitectonico.md) · [Patrones](patrones-de-diseño.md) · [C4](../../04-modelo-c4/Nivel4-DiagramadeCodigo.md)
 
-## Organización real
+## Estructura de la solución
 
-El backend utiliza cinco **módulos de negocio** construidos con fábricas de funciones ESM. Cada módulo publica su composición por `index.mjs`; el archivo `server/app/bootstrap.mjs` ensambla todos en una aplicación.
+La organización arquitectónica distingue **tres capas lógicas** en la solución completa y **cinco módulos backend** dentro de una única función Node. Las rutas de presentación React están agrupadas en módulos frontend, pero no se ejecutan dentro del backend.
+
+| Tres capas del estilo | Frontend · `src/` | Backend · `server/` |
+|---|---|---|
+| **1. Presentación** | `src/modules/*/presentation` (vistas), `src/app/router.tsx`. | `server/modules/*/presentation` (controladores HTTP). |
+| **2. Lógica de negocio** | `src/modules/*/application` (hooks/acciones), `domain` (datos/reglas trasladadas). | `server/modules/*/application` (casos de uso) y `domain` (reglas puras). |
+| **3. Datos** | `src/modules/*/infrastructure` y algunos stores todavía en `src/features/`. | `server/modules/*/infrastructure` (repositorios y adaptadores). |
+
+**Clean Architecture** es el enfoque interno: separa la segunda capa en **aplicación + dominio** y exige dependencias hacia reglas/contratos. No equivale a cuatro capas adicionales del estilo.
+
+## Organización relevante del código
 
 ```text
-server/
-  app/
-    bootstrap.mjs
-    router.mjs
-  core/
-    auth/ database/ errors/ http/
+src/
+  app/router.tsx
   modules/
-    catalog/
-    photos/
-    documents/
-    claims/
-    tariffs/
-      domain/
-      application/
-      infrastructure/
-      presentation/
-      index.mjs
-api/
-  index.mjs
+    catalog/  photos/  documents/  claims/  tariffs/  auth/
+      presentation/         # interfaces del navegador
+      application/          # hooks, acciones y contratos de UI
+      domain/               # tipos, funciones puras y datos del catálogo
+      infrastructure/       # adaptadores frontend
+  features/                 # tiendas de datos activas y reexportaciones
+server/
+  app/bootstrap.mjs         # fábrica única createBackend
+  app/router.mjs            # despachador de rutas
+  core/                     # Auth, DB, HTTP y errores
+  modules/
+    catalog/ photos/ documents/ claims/ tariffs/
+      presentation/         # controladores Node
+      application/          # casos de uso
+      domain/               # reglas e invariantes
+      infrastructure/       # repositorios y adaptadores
+      index.mjs             # composición del módulo
+api/index.mjs               # única entrada backend
+supabase/migrations/        # PostgreSQL compartido, RLS y RPC
 ```
 
-| Módulo | Dominio | Caso de uso | Infraestructura | Presentación |
-|---|---|---|---|---|
-| Catálogo | `change.mjs`, `media.mjs` | `catalog.mjs` | `repository.mjs` | `catalog.mjs`, `media.mjs` |
-| Fotografías | `photo.mjs` | `photos.mjs` | `repository.mjs`, `image.mjs` | `controller.mjs` |
-| Documentos | `document.mjs` | `documents.mjs` | `repository.mjs` | `controller.mjs` |
-| Reclamaciones | `claim.mjs` | `claims.mjs` | `repository.mjs`, `mail.mjs`, `settings.mjs` | `controller.mjs` |
-| Tarifas | `tariff.mjs` | `tariffs.mjs` | `repository.mjs` | `controller.mjs` |
+Los directorios antiguos `src/pages/`, `src/components/` y `src/features/` incluyen reexportaciones/compatibilidad y algunas implementaciones todavía activas; no deben presentarse como «todo el código del frontend migrado a un núcleo puro».
 
-## Ejemplo 1 · Catálogo de especies
+## Módulos de negocio y procesos
 
-```mermaid
-flowchart LR
-    UI["FaunaManager React"] -->|"POST /api/fauna"| CTR["catalogController"]
-    CTR --> ID["identity.catalogAdmin"]
-    CTR --> UC["createCatalog().change"]
-    UC --> DOM["catalogChange<br/>validateSpecies / validateEnclosure"]
-    UC --> REP["catalogRepository.change"]
-    REP --> RPC[("RPC zoo_catalog_change<br/>PostgreSQL")]
-    RPC -->|"Versión/conflicto/éxito"| REP
-```
+| Módulo | Caso principal | Dominio | Persistencia / recursos |
+|---|---|---|---|
+| **Catálogo y recintos** | Leer, publicar, editar especie/recinto y subir medios. | `catalogChange`, `validateSpecies`, `validateEnclosure`. | `zoo_species`, `zoo_enclosures`, asociaciones y RPC; `species-media`. |
+| **Fotografías** | Reserva, carga, sanitización, moderación y retirada. | Estados de publicación, pertenencia y versión. | `visitor_photos`, Sharp, `visitor-photos`. |
+| **Documentos** | Mesa de Partes, formulario, PDF y eliminación autorizada. | `documentValues`, formato y límites de PDF. | `discount_requests`, `request-documents`. |
+| **Reclamaciones** | Validación, hoja idempotente y copia condicionada. | `validateClaim`, `submission_key` y hash. | `consumer_claims` y adaptador Resend. |
+| **Tarifas** | Validación, actualización y restablecimiento. | `tariffChange`, membresía. | `tariff_overrides`, RLS/JWT. |
+| **Identidad** | Inicio de sesión y rol de personal. | Política de autorización (transversal). | `server/core/auth`, `photo_admins`, Supabase Auth. |
 
-El validador de dominio comprueba acción, registro y versión. El repositorio encapsula `db.rpc(...)`. La escritura real se realiza en una función SQL transaccional con control de concurrencia; no se debe inventar una tabla separada por cada módulo.
-
-## Ejemplo 2 · Fotografías y moderación
-
-```mermaid
-stateDiagram-v2
-    [*] --> uploading: reserva SQL
-    uploading --> pending: Storage confirma
-    pending --> published: aprobar
-    pending --> rejected: rechazar
-    pending --> deleting: autorizar retiro
-    published --> deleting: autorizar retiro
-    rejected --> deleting: autorizar retiro
-    deleting --> [*]: borrar objeto y registro
-```
-
-El propietario también puede establecer la **marca** `deletion_requested`, que **no** es un estado de publicación. El caso de uso `photoDecision` comprueba propiedad, rol y cambios concurrentes. `sanitizeWebp` usa Sharp y pertenece a infraestructura.
-
-## Ejemplo 3 · Documentos y reclamaciones
-
-- **Documentos:** `documentValues` verifica los campos; `recognizablePdf` reconoce formato básico (no antivirus). `createDocuments` coordina `reserve → upload → receive` si hay archivo; `discount_requests` conserva su nombre histórico.
-- **Reclamaciones:** `validateClaim` valida campos; `createClaims.submit` usa clave única/hash para evitar duplicados. El adaptador de correo solo intenta Resend si hay configuración: una falla del correo no anula una hoja ya registrada.
-- **Tarifas:** `tariffChange` valida IDs y precios; `createTariffs` comprueba membresía y usa repositorio con JWT, de modo que RLS vuelva a verificar permisos.
-
-## Colaboración entre módulos
+## Diagrama de tres capas por módulo
 
 ```mermaid
 flowchart TB
-    ROOT["bootstrap.mjs (composition root)"] --> C["catalogModule"]
-    ROOT --> P["photosModule"]
-    ROOT --> D["documentsModule"]
-    ROOT --> R["claimsModule"]
-    ROOT --> T["tariffsModule"]
-    ROOT --> CORE["core: cliente de datos, identidad, HTTP"]
-    C & P & D & R & T --> PG[("PostgreSQL compartido")]
-    C & P & D --> ST["Storage"]
-    R -. "Correo configurado" .-> MAIL["Resend"]
+   UI["Pantalla React · Catálogo"]
+   subgraph MONO["Backend modular · única ejecución Node"]
+     CTRL["1. Presentación<br/>catalogController"]
+     NEG["2. Negocio<br/>createCatalog + catalogChange"]
+     DAT["3. Datos<br/>catalogRepository"]
+     CTRL --> NEG --> DAT
+   end
+   UI -->|"POST /api/fauna · JWT"| CTRL
+   DAT --> PG[("PostgreSQL<br/>zoo_catalog_change")]
+   classDef db fill:#dcfce7,stroke:#16a34a,color:#14532d
+   class PG db
 ```
 
-Las flechas entre módulos/servicios de este diagrama representan **composición y uso**, no HTTP entre microservicios.
+Este diagrama explica **el recorrido de una solicitud**, no la dirección de imports en Clean Architecture. El caso de uso recibe el contrato `repository` por inyección; no importa `catalogRepository` directamente.
 
-## Fallos parciales y recuperación
+## Detalle del módulo Catálogo
 
-| Caso | Estado posible | Consideración |
-|---|---|---|
-| Timeout de foto | `uploading` en BD, objeto posiblemente subido. | Limpieza supervisada; evitar borrar sin inspección. |
-| Error al eliminar foto | `deleting`. | Reintentar eliminación antes de quitar fila. |
-| PDF incompleto | `submission_status = uploading`. | Conciliación específica necesaria; no confundir con `received`. |
-| Correo pendiente | Hoja persistida, `receipt_email_status = pending`. | Reintentos cuando esté configurado; `sent` significa aceptado por proveedor. |
-| Edición concurrente de fauna | Error de versión. | Mostrar conflicto y refrescar catálogo. |
+```mermaid
+sequenceDiagram
+  actor Admin as Administrador
+  participant UI as FaunaManager
+  participant HTTP as catalogController
+  participant UC as createCatalog.change
+  participant D as catalogChange
+  participant R as catalogRepository
+  participant PG as RPC PostgreSQL
+  Admin->>UI: Guardar especie
+  UI->>HTTP: POST /api/fauna
+  HTTP->>HTTP: Comprueba JWT y membresía
+  HTTP->>UC: change(body, actor)
+  UC->>D: Validar acción, versión y entidad
+  D-->>UC: Cambio validado
+  UC->>R: change(...)
+  R->>PG: zoo_catalog_change
+  PG-->>R: Éxito o conflicto
+  UC-->>HTTP: Catálogo actualizado / error
+  HTTP-->>UI: 200 / 409
+```
 
-## Pruebas y evidencia
+Los archivos son `src/modules/catalog/presentation/FaunaManager.tsx`, `server/modules/catalog/presentation/catalog.mjs`, `application/catalog.mjs`, `domain/change.mjs` e `infrastructure/repository.mjs`.
 
-- `tests/architecture.test.mjs`: capas, imports entre módulos y ausencia de ciclos.
-- `tests/api-contract.test.mjs` y `tests/local-api.test.mjs`: contratos y adaptador Vite.
-- `server/fauna-api.test.mjs`, `tests/photos.test.mjs`, `server/claims-api.test.mjs`, `tests/documents-api.test.mjs` y `tests/tariffs-api.test.mjs`: contratos/operaciones en sus respectivos flujos.
-- `supabase/tests/security.sql` y `fauna_security.sql`: permisos y reglas SQL en entorno preparado.
+## Otros comportamientos relevantes
 
-**No se declaran los tests como ejecutados aquí**. La arquitectura está comprobada por inspección de código; deben correrse los comandos para obtener un resultado de ejecución.
+**Fotografías:** se recodifican con Sharp antes de aprobar/publicar; los estados `uploading`, `pending`, `published`, `rejected` y `deleting` permiten recuperación ante fallos parciales. La marca `deletion_requested` es distinta del estado de publicación.
+
+**Documentos:** la reserva y la confirmación del PDF son pasos distintos. El reconocimiento de formato no equivale a un antivirus.
+
+**Reclamaciones:** reintentar con la misma clave y contenido recupera la hoja; otra carga con la misma clave puede generar conflicto. Resend se usa solo con configuración.
+
+**Tarifas:** la SPA puede leer `tariff_overrides` vía SDK y RLS; las escrituras protegidas utilizan `POST /api/tariffs`.
+
+## Verificación
+
+`tests/architecture.test.mjs` comprueba límites del backend; `tests/frontend-module-boundaries.test.mjs` revisa rutas modulares y prohibiciones iniciales en el frontend; `tests/api-contract.test.mjs` protege rutas HTTP. Ejecutar `npm run build`, `npm run lint` y `npm test` después de cambios; las pruebas no sustituyen ensayos de carga ni revisión visual.

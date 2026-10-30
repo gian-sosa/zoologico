@@ -1,64 +1,58 @@
-# Principios de diseño y SOLID en el proyecto
+# Principios de diseño · SOLID, capas y modularidad
 
-[Índice](../../README.md) · [Módulos](diseño-interno-de-modulos.md) · [Patrones](patrones-de-diseño.md)
+[Índice](../../README.md) · [Diseño interno](diseño-interno-de-modulos.md) · [Patrones](patrones-de-diseño.md)
 
-## Evaluación fundamentada
+## Marco de diseño
 
-| Principio | Implementación actual | Límite |
+La Totorilla utiliza **tres capas lógicas** para el estilo de la solución: presentación, lógica de negocio y datos. En el **backend** se aplica **Clean Architecture**, distinguiendo dominio, aplicación, infraestructura y presentación. Son vistas compatibles, no dos diagramas de desplegables diferentes.
+
+## Principios SOLID con evidencias
+
+| Principio | Evidencia del código | Observación |
 |---|---|---|
-| **SRP · responsabilidad única** | Domain, application, infrastructure y presentation se reparten reglas, coordinación, persistencia y HTTP. | Algunas páginas del panel siguen siendo extensas. |
-| **OCP · abierto/cerrado** | Los casos de uso aceptan repositorios/procesadores inyectados; se pueden adaptar detalles manteniendo contratos. | Nuevas reglas de negocio pueden requerir editar el caso de uso. |
-| **LSP · sustitución** | Los puertos estructurales pueden implementarse con dobles equivalentes en tests. | No hay jerarquías de herencia de dominio; no afirmar sustitución entre proveedores no implementados. |
-| **ISP · segregación de interfaces** | Cada caso de uso pide un contrato pequeño: `read/change/upload`, `reserve/confirm`, `save/reset`, etc. | Los contratos son objetos funcionales de JS, no interfaces TypeScript en tiempo de ejecución. |
-| **DIP · inversión de dependencias** | `createCatalog` recibe `repository` e `images`; `createTariffs` recibe un repositorio. | El composition root conoce infraestructura por necesidad; el frontend puede depender del SDK público de Supabase. |
+| **S · Responsabilidad única** | `catalogController` maneja HTTP, `catalogChange` valida dominio y `catalogRepository` ejecuta RPC. | La separación del frontend todavía es parcial en stores heredados. |
+| **O · Abierto/cerrado** | Fábricas de casos de uso reciben repositorios y procesadores externos. | Una nueva regla puede requerir modificar el caso de uso, no obliga a crear clases abstractas. |
+| **L · Sustitución** | Se pueden usar dobles que respeten `read/change/upload` al probar casos de uso. | No hay jerarquía de clases de dominio a la que atribuir LSP automáticamente. |
+| **I · Segregación de interfaces** | Puertos pequeños como `read/change`, `reserve/confirm` y `save/reset`. | Los contratos son estructuras JavaScript, no interfaces TypeScript runtime. |
+| **D · Inversión de dependencias** | `createCatalog({ repository, images, newId })` y `bootstrap.mjs`. | El composition root sí conoce adaptadores para poder inyectarlos. |
 
-SOLID se aplica como guía para **funciones y colaboraciones**, no como requisito de introducir clases.
+## Reglas adicionales
 
-## Principios complementarios
+- **Alta cohesión:** el código se agrupa por capacidades: catálogo, fotografías, documentos, reclamaciones y tarifas. Auth es una preocupación transversal.
+- **Bajo acoplamiento:** los módulos del backend evitan importar internals de otros módulos; usan interfaces públicas.
+- **Separación de responsabilidades:** HTTP, validación de negocio, persistencia y UI deben evolucionar con límites claros.
+- **Defensa en profundidad:** validaciones de formulario, controladores, identidad/membresía, RLS y constraints SQL.
+- **KISS/YAGNI:** un único backend modular, sin obligar microservicios, buses o bases independientes.
+- **Compatibilidad:** las reexportaciones antiguas del frontend impiden romper imports mientras se ordena la estructura.
 
-| Principio | Evidencia |
-|---|---|
-| **Alta cohesión** | Cinco módulos de negocio, cada uno con dominio y operación propios. |
-| **Bajo acoplamiento** | Importaciones cruzadas solo por interfaz pública de módulo; prueba automatizada. |
-| **Separation of Concerns** | HTTP, reglas, casos de uso y persistencia separadas. |
-| **DRY con criterio** | Validaciones compartidas de fauna/reclamos y `core` común. |
-| **Composición sobre herencia** | `bootstrap.mjs` + fábricas de funciones ESM. |
-| **Defensa en profundidad** | Token, membresía, validación, límites, permisos SQL/RLS. |
-| **KISS / YAGNI** | Un backend modular y PostgreSQL compartido, sin brokers ni servicios adicionales no justificados. |
-
-## Dirección de dependencias
+## Dependencias del enfoque, distintas del flujo de ejecución
 
 ```mermaid
 flowchart TB
-    P["Presentación HTTP"] --> A["Aplicación · casos de uso"]
-    A --> D["Dominio · reglas puras"]
-    I["Infraestructura · adaptadores"] --> A
-    I --> D
-    ROOT["Bootstrap externo"] --> P
-    ROOT --> I
-    ROOT --> A
+  PRE["Presentación · UI y controladores"] --> APP["Aplicación · casos de uso"]
+  APP --> DOM["Dominio · reglas puras"]
+  INF["Infraestructura · repositorios"] -. "Cumple puertos de la aplicación" .-> APP
+  INF --> DOM
+  ROOT["Bootstrap / módulo index"] -. "Inyecta"| APP
+  ROOT -. "Compone"| INF
+  INF --> PG[("PostgreSQL compartido")]
 ```
 
-El diagrama representa **dependencias del código**, no un pipeline de solicitudes que deba pasar físicamente por cada caja. En ejecución, la aplicación llama al contrato de repositorio implementado en infraestructura.
+En un diagrama de ejecución la secuencia habitual es UI → API → caso de uso → repositorio → BD. En Clean Architecture, en cambio, las dependencias de **importación** apuntan hacia los casos de uso y el dominio. No son contradicciones: son dos perspectivas distintas.
 
-## Pruebas de reglas arquitectónicas
+## Pruebas de límites
 
-`tests/architecture.test.mjs` comprueba que:
+| Comprobación | Evidencia |
+|---|---|
+| Dominio sin Supabase ni HTTP | `tests/architecture.test.mjs`. |
+| Aplicación backend sin infraestructura concreta | `tests/architecture.test.mjs`. |
+| Imports entre módulos y ciclos en backend | `tests/architecture.test.mjs`. |
+| Organización del frontend y límites básicos | `tests/frontend-module-boundaries.test.mjs`. |
+| Métodos/rutas HTTP y rewrites | `tests/api-contract.test.mjs`, `tests/local-api.test.mjs`. |
+| Reglas de acceso SQL | `supabase/tests/security.sql`, `fauna_security.sql`, si se ejecutan en un entorno adecuado. |
 
-1. El dominio no importa componentes externos ni llama `fetch` o `process.env`.
-2. La capa de aplicación no importa repositorios concretos ni controladores.
-3. Presentación e infraestructura no se importan mutuamente.
-4. Los módulos no acceden a detalles internos de otros módulos.
-5. El grafo de importaciones de ejecución no contenga ciclos.
-6. El navegador no importe código del servidor ni secretos privados.
-7. `api/` contenga un único punto de entrada y Vite use el mismo bootstrap.
+Ejecutar `npm run build`, `npm run lint` y `npm test` tras cambios. El paso de pruebas no demuestra automáticamente que todos los escenarios de navegador, despliegue, rendimiento y accesibilidad estén cubiertos.
 
-Ejecutar `npm run test:architecture` y `npm run test:api` tras modificaciones; la existencia de scripts no prueba que sus resultados hayan pasado.
+## Limitaciones reconocidas
 
-## Riesgos de diseño reconocidos
-
-- Un monolito modular mantiene **unidades de despliegue acopladas**: una falla del backend puede afectar varios módulos; no prometer aislamiento de procesos.
-- La base de datos compartida exige mantener límites de acceso por módulo y controles SQL.
-- SQL y Storage no son transaccionales como un único recurso; requieren recuperación.
-- Las consultas SDK directas del navegador siguen condicionadas por políticas RLS.
-- Las metas de escalabilidad y disponibilidad requieren pruebas y seguimiento externo.
+No se ha convertido todo el frontend en puertos puros: algunos stores mantienen acceso SDK directo; están protegidos por RLS en operaciones permitidas. SQL y Storage no forman una transacción distribuida. Compartir un backend implica riesgo de fallo compartido. Los atributos de escalabilidad y disponibilidad deben medirse, no presumirse por el patrón elegido.

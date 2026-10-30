@@ -1,107 +1,104 @@
-# Monolito modular por capas · Vista de toda la aplicación
+# Monolito modular por capas · Vista full-stack
 
-[Índice](../README.md) · [Estilo](estilo-arquitectonico.md) · [Enfoque Clean Architecture](enfoque-aquitectonico.md) · [C4](../04-modelo-c4/Nivel2-DiagramadeContenedores.md)
+[Índice](../README.md) · [Estilo](estilo-arquitectonico.md) · [Clean Architecture](enfoque-aquitectonico.md) · [C4](../04-modelo-c4/Nivel1-DiagramadeContextodelSistema.md)
 
-## Decisión
+## Alcance
 
-La Totorilla está organizada como **una solución web modular por capacidades y capas**, con un **backend monolítico modular desplegable en un único punto de entrada**. El navegador ejecuta una SPA React (un runtime distinto), por lo que no se afirma que HTML/JS se ejecuten dentro del proceso Node. **Cliente-servidor** explica esta frontera de ejecución; **monolito modular por capas** caracteriza la organización interna de la solución, especialmente su unidad backend.
+La solución del Zoológico La Totorilla tiene **módulos equivalentes en la SPA y en el backend**, organizados según **tres capas lógicas**. El **backend** es el monolito modular propiamente ejecutado como una unidad Node en Vercel; el **frontend React** se ejecuta en el navegador y no comparte ese proceso. Presentar «toda la aplicación modular» es correcto; afirmar «React y Node corren en un único proceso monolítico» no lo es.
 
-Se eligió esta combinación porque el catálogo de fauna, los recintos, las fotografías, los documentos, las reclamaciones y las tarifas comparten identidad, datos y operaciones y no necesitan microservicios. Las capas facilitan separar la interfaz, las acciones del negocio y la persistencia.
-
-## Diagrama de capas y módulos
+## Diagrama por capas y capacidades
 
 ```mermaid
 flowchart TB
-    PEOPLE["Visitantes y administradores (navegador / móvil)"] --> CLIENT["Aplicación React + TypeScript · SPA"]
-    subgraph APP["Una solución modular de extremo a extremo"]
-      direction TB
-      subgraph P["1. PRESENTACIÓN · Navegador React"]
-        direction LR
-        P1["Catálogo y recintos"]
-        P2["Fotografías"]
-        P3["Documentos"]
-        P4["Reclamaciones"]
-        P5["Tarifas"]
-        P6["Autenticación"]
-      end
-      subgraph A["2. APLICACIÓN Y DOMINIO · Casos de uso y reglas"]
-        direction LR
-        A1["Catálogo"]
-        A2["Fotos"]
-        A3["Documentos"]
-        A4["Reclamos"]
-        A5["Tarifas"]
-        A6["Identidad"]
-      end
-      subgraph I["3. INFRAESTRUCTURA · Repositorios y adaptadores"]
-        direction LR
-        I1["RPC/Storage fauna"]
-        I2["WebP + fotos"]
-        I3["Solicitud + PDF"]
-        I4["Registro + correo"]
-        I5["Persistencia precios"]
-        I6["Auth"]
-      end
-      P1 --> A1 --> I1
-      P2 --> A2 --> I2
-      P3 --> A3 --> I3
-      P4 --> A4 --> I4
-      P5 --> A5 --> I5
-      P6 --> A6 --> I6
+  U["Visitantes / administradores"] --> SPA["SPA React + TypeScript<br/>Navegador"]
+  subgraph MOD["Una solución modular por funcionalidades"]
+    direction TB
+    subgraph L1["1. CAPA DE PRESENTACIÓN"]
+      UI["Vistas React · Formularios · Mapa · Panel"]
+      HTTP["Controladores HTTP Node · /api/*"]
     end
-    CLIENT --> P
-    I1 & I2 & I3 & I4 & I5 --> DB[("PostgreSQL compartido · Supabase")]
-    I1 & I2 & I3 --> STORE["Supabase Storage"]
-    I6 --> AUTH["Supabase Auth"]
-    I4 -. "Si habilitado" .-> MAIL["Resend"]
+    subgraph L2["2. CAPA DE LÓGICA DE NEGOCIO"]
+      direction LR
+      CA["Catálogo / recintos"]
+      FO["Fotografías"]
+      DO["Documentos"]
+      RE["Reclamaciones"]
+      TA["Tarifas"]
+    end
+    subgraph L3["3. CAPA DE DATOS"]
+      RP["Repositorios de módulo · SDK / RPC / Storage"]
+    end
+  end
+  SPA --> UI
+  UI -->|"HTTP/JSON"| HTTP
+  HTTP --> CA & FO & DO & RE & TA
+  CA & FO & DO & RE & TA --> RP
+  RP --> DB[("PostgreSQL compartido<br/>Supabase · RLS")]
+  RP --> ST["Supabase Storage"]
+  UI -->|"Lecturas RLS"| DATA["Supabase Data API"]
+  DATA --> DB
+  UI --> AUTH["Supabase Auth"]
+  RE -. "Si está configurado" .-> EMAIL["Resend"]
 ```
 
-**Cómo leerlo:** las tres bandas son **capas lógicas de la solución**; dentro de ellas, las columnas representan funcionalidades. Hay una **frontera HTTPS** entre el navegador y los controladores del backend. No significa que los casos de uso de Node se ejecuten en React ni que todas las lecturas pasen por la API: algunas lecturas frontend usan el SDK público y RLS.
+**Convención:** las bandas L1–L3 representan responsabilidad, no tres servidores. Los cinco módulos de negocio pertenecen a **un solo backend**, pero la capa de presentación tiene implementaciones web y HTTP separadas.
 
-## Correspondencia de módulos entre runtimes
+## Tabla de correspondencias
 
-| Funcionalidad | Frontend · `src/modules/` | Backend · `server/modules/` | Datos |
+| Funcionalidad | Frontend | Backend | Persistencia relevante |
 |---|---|---|---|
-| Catálogo y recintos | `catalog` | `catalog` | `zoo_species`, `zoo_enclosures`, relaciones y medios |
-| Fotografías | `photos` | `photos` | `visitor_photos` + Storage |
-| Documentos | `documents` | `documents` | `discount_requests` + Storage |
-| Reclamaciones | `claims` | `claims` | `consumer_claims` y Resend condicionado |
-| Tarifas | `tariffs` | `tariffs` | `tariff_overrides` |
-| Identidad | `auth` | `core/auth` (transversal) | Supabase Auth + membresía `photo_admins` |
+| Catálogo, especies y recintos | `src/modules/catalog` | `server/modules/catalog` | `zoo_species`, `zoo_enclosures`, `zoo_species_enclosures`, `species-media`. |
+| Fotografías | `src/modules/photos` | `server/modules/photos` | `visitor_photos`, `visitor-photos`. |
+| Mesa de Partes | `src/modules/documents` | `server/modules/documents` | `discount_requests`, `request-documents`. |
+| Reclamaciones | `src/modules/claims` | `server/modules/claims` | `consumer_claims`, correo opcional. |
+| Tarifas | `src/modules/tariffs` | `server/modules/tariffs` | `tariff_overrides`. |
+| Identidad y roles | `src/modules/auth` | `server/core/auth` (transversal) | Supabase Auth y `photo_admins`. |
 
-## Estructura de implementación
+Todas esas tablas pertenecen a **una base PostgreSQL**; los tres buckets de Storage son contenedores de objetos, no bases SQL.
+
+## Estructura real
 
 ```text
 src/
+  app/router.tsx
   modules/
-    catalog/ photos/ documents/ claims/ tariffs/ auth/
-      presentation/           # pantallas React y componentes por funcionalidad
-      application/            # hooks, acciones y contratos ofrecidos a la UI
-      domain/                 # reglas puras, datos y tipos
-      infrastructure/         # gateways HTTP, SDK público y transformación de archivos
-      index.ts                # API pública de cada módulo
-  pages/ features/ components/ # entradas y adaptadores de compatibilidad, + pantallas transversales
+    catalog/  photos/  documents/
+    claims/   tariffs/ auth/
+      presentation/         # vistas y componentes
+      application/          # hooks y API para UI
+      domain/               # tipos y reglas puras trasladadas
+      infrastructure/       # parte de adaptadores
+  features/                 # stores activos y rutas de compatibilidad
+  pages/ components/        # páginas transversales y reexportaciones
+api/
+  index.mjs                 # única entrada Node
 server/
-  app/                        # bootstrap y router
+  app/bootstrap.mjs
+  app/router.mjs
   modules/
     catalog/ photos/ documents/ claims/ tariffs/
-      presentation/ application/ domain/ infrastructure/
-api/index.mjs                 # única entrada backend
-supabase/migrations/          # PostgreSQL, políticas RLS y RPC
+      presentation/
+      application/
+      domain/
+      infrastructure/
+  core/auth/ core/database/ core/http/
+supabase/migrations/        # SQL, RLS, RPC y Storage
 ```
 
-El backend mantiene **una unidad de ejecución** y una **base de datos PostgreSQL compartida**. Las carpetas `src/modules` no son servicios desplegados de forma independiente.
+## Equivalencia con Clean Architecture
 
-## Compatibilidad y verificación
+| Tres capas (estilo) | Cuatro responsabilidades internas (enfoque) |
+|---|---|
+| Presentación | Presentación. |
+| Lógica de negocio | Aplicación + Dominio. |
+| Datos | Infraestructura y repositorios. |
 
-- Las antiguas importaciones de `src/pages`, `src/features` y `src/components` se preservan mediante reexportaciones, sin alterar URLs ni la interfaz visual.
-- No se cambiaron endpoints `/api/*`, esquemas SQL, credenciales, políticas, índices ni despliegue de backend.
-- La versión inicial de frontend en capas mantiene algunos **stores heredados** en `src/features` para evitar regresiones en sesión y persistencia. No afirmar Clean Architecture estricta completa en esos stores.
-- `tests/frontend-module-boundaries.test.mjs` comprueba la estructura y ausencia de dependencias prohibidas básicas. `tests/architecture.test.mjs` protege las capas del backend. `npm run build`, `npm run lint` y `npm test` deben ejecutarse para validar la migración.
-- Disponibilidad, escalabilidad y éxito de correo requieren ensayos/operación; no se infieren de diagramas.
+En el backend la inversión de dependencias se verifica por pruebas de arquitectura; en frontend hay **organización en carpetas de cuatro capas**, pero parte de la lógica sigue en stores de transición. Evitar presentar la separación Clean como completa sin comprobar cada dependencia.
 
-## Justificación breve para exponer
+## Evidencia, límites y verificación
 
-**Estilo:** se eligió **monolito modular por capas** porque una sola solución agrupa módulos cohesionados que comparten datos y permisos sin necesidad de distribuir procesos. Las capas facilitan organizar el cambio de cada funcionalidad.
-
-**Enfoque:** se eligió **Clean Architecture** porque las reglas de catálogo, reclamaciones, documentos y moderación deben ser comprobables sin depender directamente de React, HTTP o Supabase. Su aplicación es más estricta en el backend; el frontend utiliza una separación modular y capas con adaptadores de compatibilidad.
+- Código modular: `src/modules/`, `server/modules/`, `api/index.mjs`, `vercel.json`.
+- Pruebas: `npm run build`, `npm run lint`, `npm test`, además de `tests/architecture.test.mjs` y `tests/frontend-module-boundaries.test.mjs`.
+- Backend protegido: JWT, membresía, RLS y RPC. Parte de la SPA accede directamente a la Data API con el SDK público.
+- Vercel es la plataforma de despliegue; Resend es un **adaptador condicional**, no una notificación garantizada.
+- No se implementa pasarela de pagos, Redis en producción ni bus de eventos; no incluirlos en diagramas actuales.
