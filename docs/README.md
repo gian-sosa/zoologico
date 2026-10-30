@@ -1,96 +1,57 @@
-# Documentación técnica y arquitectónica — Zoológico La Totorilla
+# Documentación de análisis y arquitectura · Zoológico La Totorilla
 
-Esta documentación explica el sistema **a partir del código del repositorio**. Conserva la organización temática del [proyecto de referencia](https://github.com/devlizbethjaico/Marketplace-arquitSoft-02/tree/bf0dd8ddb9affd43d60bd9578f08c25c3e83ec69/docs), pero los actores, requisitos, decisiones, tablas y diagramas corresponden al zoológico.
+[Volver al README principal](../README.md)
 
-> **Estilo arquitectónico:** cliente-servidor. **Enfoque de diseño:** modular por funcionalidades, con separación de responsabilidades. **Despliegue:** SPA y funciones serverless en Vercel, con Supabase como BaaS.
+La fuente de verdad es el **código actual del repositorio**. Esta colección corresponde al **backend monolítico modular por capas** implementado con una entrada Node y cinco módulos, con separación inspirada en **Clean Architecture**. El frontend es una SPA y Supabase sigue siendo una plataforma gestionada externa.
 
-## 1. Cómo leer los documentos
+## Guía de lectura
 
-| Área | Pregunta principal | Contenido |
+| Sección | Pregunta | Documentos |
 |---|---|---|
-| [01 · Análisis del sistema](01-analisis-de-sistema/01-actores.md) | ¿Quién lo necesita y qué debe resolver? | Actores, historias, requisitos, calidad, restricciones, drivers, decisiones y escenarios medibles. |
-| [02 · Arquitectura de software](02-arquitectura-software/arquitectura-inicial.md) | ¿Cómo se distribuyen las responsabilidades? | Vista global, estilo, enfoque y catálogo de componentes. |
-| [03 · Diseño de software](03-diseño-de-software/diseño-interno/diseño-interno-de-modulos.md) | ¿Cómo está construido por dentro? | Diseño de módulos, contratos, estados, principios y patrones realmente observables. |
-| [04 · Modelo C4](04-modelo-c4/Nivel1-DiagramadeContextodelSistema.md) | ¿Cómo explicarlo a diferentes niveles de detalle? | Contexto, contenedores, componentes y código. |
+| **01. Análisis** | ¿Quién usa el sistema y qué exige? | [Actores](01-analisis-de-sistema/01-actores.md) · [Historias](01-analisis-de-sistema/02-historias-del-usuario.md) · [Requisitos](01-analisis-de-sistema/03-requisitos-funcionales.md) · [Calidad](01-analisis-de-sistema/04-atributos-de-calidad.md) · [Restricciones](01-analisis-de-sistema/05-restricciones.md) · [Drivers](01-analisis-de-sistema/06-driver-arquitectonicos.md) · [ADR](01-analisis-de-sistema/07-decisiones-arquitectonicas.md) · [Escenarios](01-analisis-de-sistema/08-escenarios-atributos-calidad.md) |
+| **02. Arquitectura** | ¿Qué estilo y enfoque se implementaron? | [Vista global](02-arquitectura-software/arquitectura-inicial.md) · [Componentes](02-arquitectura-software/componentes-arquitectonicos.md) · [Estilo y por qué](02-arquitectura-software/estilo-arquitectonico.md) · [Enfoque y por qué](02-arquitectura-software/enfoque-aquitectonico.md) |
+| **03. Diseño** | ¿Cómo se distribuyen reglas y responsabilidades? | [Diseño de módulos](03-diseño-de-software/diseño-interno/diseño-interno-de-modulos.md) · [Patrones](03-diseño-de-software/diseño-interno/patrones-de-diseño.md) · [Principios](03-diseño-de-software/diseño-interno/principios-de-diseño.md) |
+| **04. C4** | ¿Cómo se explica el sistema por niveles? | [C1 · Contexto](04-modelo-c4/Nivel1-DiagramadeContextodelSistema.md) · [C2 · Contenedores](04-modelo-c4/Nivel2-DiagramadeContenedores.md) · [C3 · Componentes](04-modelo-c4/Nivel3-Diagrama-de-Componentes.md) · [C4 · Código](04-modelo-c4/Nivel4-DiagramadeCodigo.md) |
 
-## 2. Índice completo
+## Arquitectura resumida
 
-### Análisis del sistema
-
-1. [Actores](01-analisis-de-sistema/01-actores.md)
-2. [Historias de usuario](01-analisis-de-sistema/02-historias-del-usuario.md)
-3. [Requisitos funcionales y trazabilidad](01-analisis-de-sistema/03-requisitos-funcionales.md)
-4. [Atributos de calidad](01-analisis-de-sistema/04-atributos-de-calidad.md)
-5. [Restricciones](01-analisis-de-sistema/05-restricciones.md)
-6. [Drivers arquitectónicos](01-analisis-de-sistema/06-driver-arquitectonicos.md)
-7. [Decisiones arquitectónicas](01-analisis-de-sistema/07-decisiones-arquitectonicas.md)
-8. [Escenarios de atributos de calidad](01-analisis-de-sistema/08-escenarios-atributos-calidad.md)
-
-### Arquitectura de software
-
-1. [Arquitectura global](02-arquitectura-software/arquitectura-inicial.md)
-2. [Componentes arquitectónicos](02-arquitectura-software/componentes-arquitectonicos.md)
-3. [Enfoque de diseño](02-arquitectura-software/enfoque-aquitectonico.md)
-4. [Estilo arquitectónico](02-arquitectura-software/estilo-arquitectonico.md)
-
-### Diseño de software
-
-1. [Diseño interno de módulos](03-diseño-de-software/diseño-interno/diseño-interno-de-modulos.md)
-2. [Patrones de diseño](03-diseño-de-software/diseño-interno/patrones-de-diseño.md)
-3. [Principios de diseño](03-diseño-de-software/diseño-interno/principios-de-diseño.md)
-
-### Modelo C4
-
-1. [Nivel 1 · Contexto](04-modelo-c4/Nivel1-DiagramadeContextodelSistema.md)
-2. [Nivel 2 · Contenedores](04-modelo-c4/Nivel2-DiagramadeContenedores.md)
-3. [Nivel 3 · Componentes](04-modelo-c4/Nivel3-Diagrama-de-Componentes.md)
-4. [Nivel 4 · Código](04-modelo-c4/Nivel4-DiagramadeCodigo.md)
-
-## 3. Convenciones y límites de las afirmaciones
-
-| Etiqueta | Significado |
-|---|---|
-| **Implementado** | Existe código o SQL que realiza la operación. No certifica que esté configurada y disponible en producción. |
-| **Dependiente de configuración** | Requiere secretos de servidor, proveedores, permisos, datos legales o URLs de redirección. |
-| **Propuesto / por validar** | Meta o mejora de diseño, no comportamiento demostrado ni compromiso operativo aprobado. |
-| **Fuera de alcance actual** | No existe funcionalidad equivalente en el código revisado. |
-
-Todos los diagramas se incluyen como **imágenes PNG almacenadas en [`img/`](img/)** y enlazadas desde el documento correspondiente, sin bloques de código de diagramas ni dependencia de un visor especial. Las cajas de código del nivel 4 representan funciones, módulos y tipos TypeScript; **no implican que existan clases o repositorios orientados a objetos**. Las flechas de dependencias de código no son conexiones HTTP.
-
-La imagen [cliente-servidor en PNG](img/arquitectura-cliente-servidor.png) y su [versión SVG](img/arquitectura-cliente-servidor.svg) también están disponibles en esa carpeta. Se conservan los archivos originales de la raíz de `docs/`.
-
-## 4. Fuentes de evidencia
-
-| Fuente | Qué permite comprobar |
-|---|---|
-| [`src/app/router.tsx`](../src/app/router.tsx) | Rutas, redirecciones y protección del panel. |
-| [`src/features/`](../src/features/) | Funcionalidades, servicios, validaciones, hooks y datos locales. |
-| [`api/`](../api/) y [`server/`](../server/) | Handlers HTTP, procesamiento seguro, correo y scripts operativos. |
-| [`supabase/migrations/`](../supabase/migrations/) | Tablas, restricciones, grants, políticas y cuotas. |
-| [`tests/photos.test.mjs`](../tests/photos.test.mjs) y [`supabase/tests/security.sql`](../supabase/tests/security.sql) | Pruebas automatizadas; sus límites se explican en los escenarios de calidad. |
-| [`vercel.json`](../vercel.json), [`vite.config.ts`](../vite.config.ts) y [`package.json`](../package.json) | Despliegue, construcción y ejecución local. |
-
-No se han copiado los módulos de compras, pagos, vendedores, ERP o Redis del ejemplo. Tampoco se exponen credenciales, tokens ni datos personales reales en esta documentación.
-
-## 5. Diagramas para presentaciones
-
-Los 25 diagramas de análisis, arquitectura, diseño y C4 están generados en PNG, con una versión SVG adicional, dentro de `docs/img/`. Cada Markdown importa la imagen que le corresponde. El SVG es vectorial; el PNG permite insertarlo directamente en diapositivas. Si cambia un diagrama, deben actualizarse ambas imágenes.
-
-Las imágenes siguen el estilo de la arquitectura cliente-servidor original: fondo crema, tarjetas blancas, verde para cliente/datos, azul para operaciones del servidor y ámbar para correo o recuperación. Los PNG tienen 2880 px de ancho; los diagramas de secuencia usan un lienzo vertical para mantener las etiquetas legibles.
-
-La [fuente de generación](img/fuentes/generar-diagramas.mjs) dibuja directamente los SVG y exporta los PNG con Chrome, sin motores de diagramación. Para regenerarlos desde la raíz del proyecto:
-
-```bash
-node docs/img/fuentes/generar-diagramas.mjs
+```mermaid
+flowchart TB
+    A["Necesidades, actores, HU y RF"] --> B["Decisiones: monolito modular por capas"]
+    B --> C["Enfoque Clean Architecture"]
+    C --> D["Modelo C4"]
+    D --> E["C1: contexto"]
+    D --> F["C2: SPA + backend único + Supabase"]
+    D --> G["C3: módulos internos de backend"]
+    D --> H["C4: funciones y contratos reales"]
 ```
 
-En equipos con Chrome en otra ubicación, definir `CHROME_PATH` con la ruta al ejecutable. La exportación comprueba que el texto no salga del lienzo ni de sus tarjetas.
+## Criterios de evidencia
 
-| Vista | Imagen | Vector |
-|---|---|---|
-| Nivel 1 · Contexto | [PNG](img/nivel1-contexto.png) | [SVG](img/nivel1-contexto.svg) |
-| Nivel 2 · Contenedores | [PNG](img/nivel2-contenedores.png) | [SVG](img/nivel2-contenedores.svg) |
-| Nivel 3 · Componentes | [PNG](img/nivel3-componentes.png) | [SVG](img/nivel3-componentes.svg) |
-| Nivel 4 · Contratos | [PNG](img/nivel4-contratos.png) | [SVG](img/nivel4-contratos.svg) |
-| Nivel 4 · Dependencias | [PNG](img/nivel4-dependencias.png) | [SVG](img/nivel4-dependencias.svg) |
-| Nivel 4 · Secuencia | [PNG](img/nivel4-secuencia.png) | [SVG](img/nivel4-secuencia.svg) |
+- **Implementado en código:** existe la ruta, módulo o SQL. No equivale a un despliegue productivo verificado.
+- **Configuración requerida:** depende de variables de entorno, OAuth, políticas instaladas o proveedor externo. Especialmente Resend.
+- **Meta de calidad propuesta:** debe medirse con herramientas y condiciones acordadas; no se informa como resultado.
+- **No implementado / cobertura pendiente:** pagos, reservas, una QR física comprobada para *cada* especie, Redis, colas o cron garantizados.
+- **Base de datos:** una instancia PostgreSQL gestionada por Supabase, con tablas de varios módulos; los buckets de Storage no son otras bases PostgreSQL.
+
+Los diagramas integrados utilizan **`mermaid`** para que GitHub los renderice sin generar archivos de imagen. Las imágenes PNG/SVG existentes en `docs/img/` se consideran material anterior y **no** son la fuente principal de esta revisión: pueden representar una arquitectura previa.
+
+## Evidencia comprobable
+
+| Código | Qué acredita |
+|---|---|
+| [`api/index.mjs`](../api/index.mjs), [`server/app/bootstrap.mjs`](../server/app/bootstrap.mjs), [`server/app/router.mjs`](../server/app/router.mjs) | Entrada única, composición de módulos y enrutamiento. |
+| [`server/modules/`](../server/modules/) | Catálogo, fotos, documentos, reclamaciones y tarifas con cuatro capas. |
+| [`server/core/`](../server/core/) y [`shared/`](../shared/) | Autenticación, utilidades HTTP y validadores puros. |
+| [`src/app/router.tsx`](../src/app/router.tsx), [`src/features/`](../src/features/) | SPA, fichas, mapa, comunidad y administración. |
+| [`supabase/migrations/`](../supabase/migrations/) | Tablas, relaciones, RPC, grants, RLS, Storage y cuotas. |
+| [`tests/architecture.test.mjs`](../tests/architecture.test.mjs), [`tests/api-contract.test.mjs`](../tests/api-contract.test.mjs) | Límites de dependencias y compatibilidad HTTP comprobables localmente. |
+| [`vercel.json`](../vercel.json) | Reescrituras de rutas antiguas a `/api/index`. |
+
+## Para la exposición
+
+- **6. Estilo arquitectónico:** **monolito modular por capas** en el backend; convive con cliente-servidor como relación global y serverless como forma de despliegue. [Justificación detallada](02-arquitectura-software/estilo-arquitectonico.md).
+- **7. Enfoque arquitectónico:** **Clean Architecture pragmática** aplicada a las capas del backend, con inversión de dependencias a través de puertos/adaptadores. [Justificación detallada](02-arquitectura-software/enfoque-aquitectonico.md).
+- **C4:** nivel 1 personas y sistemas; nivel 2 unidades desplegables y datos; nivel 3 módulos del backend; nivel 4 funciones reales de un caso de uso.
+
+**Fecha de corte del análisis:** 30 de octubre de 2026. El documento no sustituye pruebas de producción ni revisión de credenciales y políticas del entorno.

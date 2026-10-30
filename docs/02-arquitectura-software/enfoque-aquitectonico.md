@@ -1,68 +1,62 @@
-# Enfoque de diseño arquitectónico
+# Enfoque arquitectónico · Clean Architecture
 
-[Índice general](../README.md) · [Estilo](estilo-arquitectonico.md) · [Diseño interno](../03-diseño-de-software/diseño-interno/diseño-interno-de-modulos.md)
+[Índice](../README.md) · [Estilo](estilo-arquitectonico.md) · [Diseño interno](../03-diseño-de-software/diseño-interno/diseño-interno-de-modulos.md)
 
-## 1. Enfoque seleccionado
+## Enfoque elegido: Clean Architecture (pragmático)
 
-**Diseño modular por funcionalidades, con separación en capas lógicas.** Se conserva el nombre del archivo de referencia (`enfoque-aquitectonico.md`) para facilitar la correspondencia entre documentos.
+En el **backend actual**, Clean Architecture organiza las responsabilidades de **cada módulo de negocio** en cuatro capas:
 
-| Elemento | Aplicación al zoológico |
-|---|---|
-| Objetivo | Facilitar que cada cambio se localice en la funcionalidad responsable y que la seguridad no dependa de la UI. |
-| Unidad de organización | Funcionalidades: animales, Auth, comunidad, tarifas, solicitudes, reclamaciones e información del zoológico. |
-| Responsabilidades lógicas | Presentación; estado/validación/coordinación; acceso a servicios; procesamiento confiable; persistencia y permisos. |
-| Dependencias reales | Hooks importan React; servicios importan el SDK Supabase; handlers conocen HTTP, SDK y helpers. |
-| Beneficio | Menos capas artificiales y lectura directa del flujo, con reutilización donde existe una necesidad concreta. |
-| Coste aceptado | Acoplamiento tecnológico explícito a React y Supabase, y algunas validaciones duplicadas. |
+1. **Dominio (`domain/`):** reglas e invariantes independientes de React, HTTP y Supabase.
+2. **Aplicación (`application/`):** casos de uso y coordinación mediante contratos/puertos.
+3. **Infraestructura (`infrastructure/`):** adaptadores concretos Supabase, Sharp y correo.
+4. **Presentación (`presentation/`):** controladores HTTP que traducen peticiones/respuestas y autorización.
 
-## 2. Distribución por carpetas
+No es solo una recomendación teórica: las carpetas y fábricas de módulos existen bajo `server/modules/`, y `server/app/bootstrap.mjs` compone sus dependencias.
 
-```text
-src/
-  app/          router, layout, RequireAdmin, ScrollManager
-  components/   piezas visuales reutilizables
-  pages/        pantallas asociadas a rutas
-  features/     datos, servicios, validaciones y hooks por tema
-  shared/       cliente público Supabase y utilidades
-api/            entrada HTTP de fotos, documentos y reclamos
-server/         procesamiento, correo y mantenimiento
-shared/         validación de reclamos compartida entre runtimes
-supabase/       esquema, permisos, cuotas y pruebas SQL
+## Diagrama de capas y dependencias
+
+```mermaid
+flowchart TB
+    HTTP["Presentación<br/>controller HTTP"] --> UC["Aplicación<br/>casos de uso"]
+    UC --> DOM["Dominio<br/>reglas puras"]
+    INF["Infraestructura<br/>repositorios y adaptadores"] --> DOM
+    INF -. "Implementa los puertos usados" .-> UC
+    COMP["Composition root<br/>module/index.mjs + bootstrap"] --> HTTP
+    COMP --> UC
+    COMP --> INF
+    INF --> SQL[("Supabase PostgreSQL / Storage")]
+    INF -. "Opcional" .-> EMAIL["Resend"]
 ```
 
-## 3. Dependencias lógicas observables
+**Advertencia de lectura:** las flechas desde el adaptador a aplicación/dominio representan **dependencias de implementación** y composición. En tiempo de ejecución, el caso de uso *invoca* el repositorio recibido, pero no necesita importar su módulo Supabase. El bootstrap está en la capa externa y conoce ambas implementaciones.
 
-![Dependencias del diseño modular por funcionalidades](../img/enfoque-aquitectonico-1.png)
+## ¿Por qué se eligió Clean Architecture para La Totorilla?
 
-Las flechas sin etiqueta HTTP representan imports/uso. `features/` reúne funciones relacionadas para que el proyecto siga siendo fácil de entender.
+**1. Reglas que deben permanecer confiables.** Validar especies y recintos, comprobar estados de fotos, evitar reclamaciones duplicadas y proteger escrituras de tarifas no debe depender de lo que dibuje la UI.
 
-## 4. Colaboración entre módulos y entornos
+**2. Independencia de la persistencia en la lógica central.** `createCatalog({ repository, images, newId })` y `createPhotos({ repository, membership, images, newId, now })` reciben dependencias. Los casos de uso no tienen que crear clientes Supabase ni saber la tabla concreta.
 
-| Responsabilidad | Implementación | Criterio de separación |
+**3. Pruebas más precisas.** Es posible probar reglas y flujos con dobles de repositorio sin tener que conectarse a servicios remotos. `tests/architecture.test.mjs` inspecciona imports y rechaza dependencias prohibidas.
+
+**4. Evolución localizada.** Un cambio de formato de imagen o en políticas SQL puede tratarse en adaptadores/controles sin reescribir las reglas del dominio, siempre que se conserve el contrato interno.
+
+**5. Integración ordenada dentro de un monolito.** Los cinco módulos comparten un despliegue, pero no deberían acceder de forma arbitraria a las carpetas internas de los demás. Las colaboraciones se ofrecen por `index.mjs`.
+
+## Ejemplo real: cambiar catálogo
+
+| Etapa | Archivo | Acción |
 |---|---|---|
-| Presentación | Páginas y componentes React. | Mostrar información y recoger acciones del usuario. |
-| Coordinación del navegador | Hooks y servicios de cada funcionalidad. | Gestionar estado, consultas y peticiones sin duplicar detalles en cada página. |
-| Procesamiento confiable | Handlers de `api/` y helpers de `server/`. | Comprobar entradas y permisos antes de ejecutar operaciones privilegiadas. |
-| Reglas reutilizables | Funciones puras como `shared/claims.mjs`. | Compartir validaciones entre navegador y servidor sin importar componentes visuales. |
-| Persistencia y autorización | Supabase, migraciones y políticas. | Conservar datos y aplicar integridad, cuotas y acceso según la operación. |
+| HTTP | `catalog/presentation/catalog.mjs` | Lee JSON, verifica administrador, traduce errores. |
+| Caso de uso | `catalog/application/catalog.mjs` | Invoca `catalogChange` y el contrato de repositorio. |
+| Dominio | `catalog/domain/change.mjs` | Valida acción, versión y registro usando reglas compartidas. |
+| Adaptador | `catalog/infrastructure/repository.mjs` | Llama a RPC `zoo_catalog_change` y `zoo_catalog_read`. |
+| Composición | `catalog/index.mjs` y `bootstrap.mjs` | Conecta controlador, caso de uso y repositorio. |
 
-La separación responde a responsabilidades reales del sistema cliente-servidor. Los servicios usan `getSupabase` o `createClient` en el entorno correspondiente; las credenciales privadas permanecen en el servidor.
+## ¿Qué parte sigue siendo pragmática y no estricta?
 
-## 5. Reglas de mantenimiento
+- El frontend no está reorganizado universalmente en estas cuatro capas: sus hooks/stores conocen React o Supabase; esto no invalida la arquitectura del **backend**.
+- Algunos controladores interactúan con `core/auth` y `core/http`, como corresponde al borde HTTP, y la autorización final depende también de PostgreSQL/RLS.
+- El código utiliza fábricas de funciones en JavaScript ESM, no clases e interfaces TypeScript impuestas artificialmente.
+- Compartir la misma base relacional requiere disciplina de esquemas y permisos: el enfoque no produce automáticamente aislamiento de datos por módulo.
 
-| Regla | Aplicación práctica | Excepción o límite |
-|---|---|---|
-| Los componentes no deberían dispersar consultas SQL/SDK. | Mantener acceso a datos en servicios de la funcionalidad. | Hooks y formularios siguen coordinando estado de UI. |
-| Una funcionalidad no usa el cliente privado de otra. | Tarifas usa `src/shared/supabase.ts`, no `photosClient`. | El cliente común es compartido deliberadamente. |
-| Lo reutilizable debe tener un uso real. | `shared/claims.mjs` evita divergencias entre validación web y API. | Mesa de Partes aún tiene validación duplicada que debe revisarse al cambiar reglas. |
-| Las API nunca importan componentes de UI. | Los handlers usan Node, helpers y contratos de datos. | Reutilizar validadores puros no implica importar React. |
-| No crear nuevas capas sin necesidad. | Mantener `app/`, `components/`, `pages/`, `features/` y `shared/` sencillos. | Extraer un módulo si crece o requiere pruebas/uso independiente. |
-| La autorización se comprueba donde se realiza la operación. | Verificación en API y políticas SQL, no solo `RequireAdmin`. | El cliente privilegiado omite RLS: el handler conserva responsabilidad. |
-
-## 6. Ejemplo de un cambio localizado
-
-Para modificar la compresión de fotos se revisan `image.ts`, `photo-image.mjs`, límites de API/bucket y tests. No se modifican el router, las fichas ni las tarifas salvo necesidad concreta. Si cambia un límite, deben alinearse interfaz, servidor, SQL y documentación.
-
-## 7. Criterio para evolucionar
-
-Cuando crezca una funcionalidad, se pueden extraer validadores, coordinadores o servicios más pequeños. La extracción debe responder a responsabilidades repetidas o pruebas difíciles, manteniendo la organización modular y los límites entre navegador, API y servicios gestionados.
+**Conclusión:** se eligió Clean Architecture porque el valor del proyecto reside en reglas de negocio verificables y en procesos con privacidad/integridad, y porque hace posible ampliar funcionalidades sin mezclar esas reglas con herramientas externas.

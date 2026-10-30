@@ -1,71 +1,71 @@
-# Arquitectura global del sistema
+# Arquitectura global del sistema · estado actual
 
-[Índice general](../README.md) · [Estilo](estilo-arquitectonico.md) · [Enfoque](enfoque-aquitectonico.md) · [Componentes](componentes-arquitectonicos.md)
+[Índice](../README.md) · [Estilo y justificación](estilo-arquitectonico.md) · [Enfoque](enfoque-aquitectonico.md) · [C4](../04-modelo-c4/Nivel1-DiagramadeContextodelSistema.md)
 
-## 1. Propósito y alcance
+## Diagnóstico de la implementación
 
-Esta vista muestra la solución **actual**, no una arquitectura histórica o un backend hipotético. Se conserva el nombre `arquitectura-inicial.md` para mantener la organización del proyecto de referencia.
+La plataforma es **cliente-servidor** en su funcionamiento global: el navegador ejecuta una SPA React y se comunica por HTTPS con servicios propios y externos. **El estilo elegido para el backend** es **monolito modular por capas**: existe una entrada Node `api/index.mjs` que carga `server/app/bootstrap.mjs`, compone cinco módulos e invoca `server/app/router.mjs`. **El enfoque interno del backend** sigue principios de **Clean Architecture** mediante capas de dominio, aplicación, infraestructura y presentación.
 
-La Totorilla es una aplicación web cliente-servidor con frontend React, funciones Node serverless en Vercel y servicios Supabase. El contenido educativo estático y las operaciones persistentes tienen caminos distintos. La publicación de fotos, recepción de documentos y reclamaciones necesitan ejecutar lógica confiable fuera del navegador.
+El despliegue está **configurado para Vercel serverless**. Supabase presta Auth, PostgreSQL/Data API y Storage como servicios gestionados. Esto **no** representa cinco microservicios, cinco despliegues ni una BD por módulo.
 
-## 2. Diagrama global
+## Vista lógica y de despliegue
 
-![Arquitectura global de La Totorilla](../img/arquitectura-inicial-1.png)
+```mermaid
+flowchart TB
+    U["Visitante / personal<br/>navegador y móvil"] --> SPA["SPA React + TypeScript<br/>React Router · Vite · Tailwind"]
+    SPA -->|"HTTPS /api/*"| E["api/index.mjs<br/>entrada serverless única"]
+    E --> R["server/app/router.mjs"]
+    R --> B["server/app/bootstrap.mjs<br/>cinco módulos por capas"]
+    B --> C["Catálogo"]
+    B --> F["Fotografías"]
+    B --> D["Documentos"]
+    B --> L["Reclamaciones"]
+    B --> T["Tarifas"]
+    subgraph SUP["Supabase, servicio externo"]
+       A["Auth"]
+       DB[("PostgreSQL<br/>RLS · RPC")]
+       ST["Storage<br/>buckets por recurso"]
+    end
+    C & F & D & L & T --> DB
+    C & F & D --> ST
+    B --> A
+    SPA -->|"SDK público + RLS"| DB
+    SPA -->|"Sesión"| A
+    L -. "Correo si habilitado" .-> MAIL["Resend"]
+```
 
-También se conserva la [imagen de presentación](../img/arquitectura-cliente-servidor.png), con [versión SVG](../img/arquitectura-cliente-servidor.svg).
+## Dos caminos de lectura/escritura
 
-## 3. Responsabilidades y límites
-
-| Parte | Responsabilidad | Qué no debe hacer |
+| Flujo | Camino real | Control principal |
 |---|---|---|
-| Navegador | Mostrar páginas, gestionar interacción, validar para ayudar al usuario y comprimir fotos. | Guardar claves privilegiadas o decidir de forma definitiva quién puede administrar. |
-| API Node | Validar entrada no confiable, verificar identidad/permisos y coordinar escrituras privilegiadas. | Confiar en `owner_id` enviado por el usuario o simular un éxito de persistencia. |
-| PostgreSQL / Data API | Persistir, aplicar constraints, grants, RLS y cuotas. | Servir públicamente datos personales por tener una clave pública válida. |
-| Storage | Guardar objetos privados y emitir accesos temporales autorizados. | Publicar automáticamente todo lo subido. |
-| Auth | Gestionar identidades y tokens. | Convertir automáticamente un correo institucional en miembro del personal. |
-| Resend | Aceptar solicitudes de envío de copias. | Determinar si existe una hoja ni garantizar que el consumidor la leyó. |
+| Consultar catálogo de fauna administrable | SPA → `GET /api/fauna` → módulo catálogo → RPC `zoo_catalog_read`. | Publicación y lectura administrativa según actor. |
+| Editar especie o recinto | SPA → `POST /api/fauna` → validación y RPC `zoo_catalog_change`. | Admin, versión y transacción SQL. |
+| Modificar tarifas | SPA → `POST /api/tariffs` → módulo tarifas → tabla `tariff_overrides`. | JWT del actor, membresía y RLS. |
+| Leer tarifas | SPA → SDK público Supabase → tabla `tariff_overrides`. | Grants/RLS; fallback local al fallar. |
+| Fotografías | Lectura visible por SDK; escritura/moderación por `/api/photos`. | Sesión, estados, RLS, Sharp y Storage. |
+| Solicitudes | Escritura/borrado por `/api/documents`, bandeja privada por SDK. | Sesión, membresía y RLS. |
+| Reclamaciones | Alta por `/api/claims`; lectura de bandeja por SDK. | Idempotencia y permisos de consulta. |
+| Información estática y mapa | SPA, recursos locales y datos integrados; catálogo si aplica. | Publicación y rutas de frontend. |
 
-## 4. Dos caminos de acceso a datos
+## Responsabilidades y límites de confianza
 
-| Caso | Camino real | Protección |
+| Unidad | Responsabilidad | Restricción |
 |---|---|---|
-| Consultar especies y mapa | React → datos TypeScript y archivos estáticos. | Información pública; no requiere BD. |
-| Consultar/modificar tarifas | React → SDK Supabase → Data API. | Lectura pública; modificaciones con RLS y membresía. |
-| Listar muro y pedir URL firmadas | React → Data API / Storage. | Filtro de publicadas y políticas por objeto. |
-| Subir/moderar foto | React → `/api/photos` → Auth, Sharp, BD y Storage. | Token verificado y permiso administrativo para moderación. |
-| Presentar documento | React → `/api/documents` → Auth, BD y Storage. | Sesión válida, validación y cuota. |
-| Registrar reclamación | React → `/api/claims` → validación, BD y correo. | Sin login obligatorio; configuración, clave de envío y hash. |
-| Consultar bandejas del personal | React → Data API y Storage. | RLS y permisos de membresía. |
+| SPA | Navegación, formularios, accesibilidad, sesión pública y lecturas autorizadas. | Nunca guarda `service_role`. |
+| Entrada API | Enrutar a controladores de módulos; mantener contratos HTTP. | No implementa cinco backends independientes. |
+| Módulos backend | Reglas, casos de uso, repositorios, permisos y procesamiento de archivos. | Deben mantener dependencias hacia el núcleo y límites de módulo. |
+| Supabase | Identidad, consistencia SQL, RLS y archivos. | La API privilegiada no debe omitir autorización explícita. |
+| Resend | Solicitar copia por correo si las variables permiten habilitar el libro. | Aceptación de envío ≠ entrega ni respuesta al reclamo. |
 
-**No es una arquitectura de tres capas estrictamente atravesadas por todas las peticiones.** Hay acceso directo controlado a un BaaS. La separación de responsabilidades es lógica, y la API no media todas las lecturas ni todas las escrituras.
+## Organización real
 
-## 5. Estructura de implementación
+- `api/index.mjs`: exporta `backend.handle` y desactiva body parser automático.
+- `server/app/bootstrap.mjs`: construye `catalogModule`, `photosModule`, `documentsModule`, `claimsModule` y `tariffsModule`.
+- `server/core/`: identidad, cliente de base, utilidades HTTP y manejo de errores.
+- `server/modules/<nombre>/{domain,application,infrastructure,presentation}`: capas internas del negocio.
+- `server/vite-api.mjs`: adaptador para ejecutar el mismo backend en `npm run dev`.
+- `src/features/`: módulos del frontend; `shared/`: reglas puras compartidas; `supabase/`: migraciones y pruebas.
 
-| Ruta | Contenido |
-|---|---|
-| `src/app/` | Router, layout, guard del panel y navegación por anclas. |
-| `src/pages/`, `src/components/` | Presentación. |
-| `src/features/` | Servicios, hooks, validaciones y datos por funcionalidad. |
-| `src/shared/` | Cliente público Supabase y utilidades comunes. |
-| `api/` | Tres puntos de entrada HTTP de negocio. |
-| `server/` | Sharp, correo, adaptador de desarrollo, tests y mantenimiento. |
-| `shared/` en la raíz | Validación de reclamaciones reutilizada entre navegador y servidor. No confundir con `src/shared/`. |
-| `supabase/` | Migraciones y pruebas de seguridad. |
+## Estado y riesgos
 
-## 6. Ejecución y despliegue
-
-1. Vite compila la SPA; Vercel entrega esos archivos mediante CDN.
-2. React Router resuelve rutas de interfaz, incluidas fichas que pueden ser destinos de QR.
-3. `/api/*` no se reescribe a `index.html`; Vercel ejecuta el handler correspondiente.
-4. El servidor obtiene sus secretos de variables de entorno privadas, distintas de `VITE_*`.
-5. En desarrollo, `server/vite-api.mjs` adapta los mismos handlers al middleware de Vite. `preview` solo sirve archivos estáticos.
-
-## 7. Riesgos reconocidos
-
-| Riesgo | Tratamiento actual | Qué queda por operar o mejorar |
-|---|---|---|
-| Falta de configuración en el host | Respuestas controladas de no disponibilidad. | Verificar variables del despliegue activo y redesplegar. |
-| Fallo entre SQL y Storage | Reserva persistida y estados intermedios. | Conciliación y limpieza supervisada; no hay transacción distribuida. |
-| Fallo de correo | Hoja conservada y estado pendiente. | Programar reintentos y seguimiento de entrega. |
-| Abuso de sesiones anónimas | Cuotas por identidad y límites de archivo. | CAPTCHA/rate limiting del entorno; no son cuotas infalibles por persona. |
-| Dependencia de proveedor | Servicios de acceso localizados. | Cambiar Supabase exige adaptar código, políticas y pruebas. |
+La reestructuración está **en el código actual**; las pruebas arquitectónicas y HTTP existen, pero este documento no certifica que CI, staging y producción hayan sido ejecutados satisfactoriamente. SQL y Storage no comparten transacción distribuida: una subida puede permanecer incompleta. La disponibilidad, capacidad de 500 concurrentes y las entregas de correo requieren mediciones o configuración, no afirmaciones inferidas.

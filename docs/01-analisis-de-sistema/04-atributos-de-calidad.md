@@ -1,47 +1,36 @@
-# Atributos de calidad
+# 04 · Atributos de calidad
 
-[Índice general](../README.md) · [Escenarios medibles](08-escenarios-atributos-calidad.md)
+[Índice](../README.md) · [Escenarios y medición](08-escenarios-atributos-calidad.md)
 
-## 1. Propósito
+Los atributos no son nuevas funcionalidades: miden **cómo** responde el sistema. Se priorizan **seguridad, rendimiento, disponibilidad, usabilidad, escalabilidad e integridad**. Los valores indicados a continuación son **metas propuestas, no resultados verificados**.
 
-Los atributos de calidad describen **cómo debe funcionar** el sistema, no nuevas funciones de negocio. Deben conectarse con decisiones técnicas, riesgos y verificaciones. Su presencia en el diseño no certifica por sí sola que se cumplan bajo cualquier carga.
-
-## 2. Catálogo y evidencia
-
-| ID | Atributo | Necesidad del zoológico | Mecanismos observables | Límites y verificación |
+| ID | Atributo | Escenario principal | Herramienta / evidencia | Meta orientativa |
 |---|---|---|---|---|
-| AC01 | Rendimiento | Consultar especies, mapa y tarifas desde un móvil durante la visita. | Rutas lazy, archivos estáticos, carga diferida de imágenes, WebP de fotos, estado/caché local de tarifas. | No hay Redis ni SLA demostrado; medir red, tamaño de recursos y tiempos reales. |
-| AC02 | Disponibilidad y resiliencia | Seguir informando aunque falle un servicio externo. | Catálogo/mapa estáticos y tarifas base; errores controlados de API; hoja de reclamación no se pierde por fallo de correo. | Subidas y consultas protegidas dependen de servicios remotos. No es una PWA offline. |
-| AC03 | Seguridad y privacidad | Evitar acceso a documentos, reclamos y decisiones administrativas de terceros. | Token verificado en API, membresía, RLS, grants mínimos, buckets privados, validación de imágenes y secretos de servidor. | La clave privilegiada omite RLS: cada API debe comprobar permisos; una ruta protegida visual no basta. |
-| AC04 | Mantenibilidad | Cambiar una funcionalidad sin reorganizar toda la aplicación. | `features/` por tema, utilidades comunes, funciones de validación y servicios separados de páginas. | Hay acoplamiento a React/Supabase y duplicación de algunas validaciones; no afirmar independencia tecnológica total. |
-| AC05 | Escalabilidad y eficiencia de coste | Atender aumentos de visitas sin administrar una infraestructura compleja. | CDN, funciones bajo demanda y servicios gestionados; límites de archivos y cuotas por identidad. | Los planes, cold starts y límites de proveedores siguen existiendo. Requiere prueba de carga antes de prometer cifras. |
-| AC06 | Integridad y consistencia | Evitar publicaciones indebidas, duplicación de hojas y reservas concurrentes sin control. | Restricciones SQL, clave única, hash, contadores atómicos y actualizaciones condicionales. | PostgreSQL y Storage no comparten una transacción distribuida; pueden quedar operaciones incompletas. |
-| AC07 | Usabilidad y accesibilidad | Poder usar formularios, mapa y recursos educativos desde distintos dispositivos y con teclado. | Tailwind responsive, semántica, foco visible, mensajes de error, `aria-*`, diálogo nativo y movimiento reducido. | No equivale a una certificación WCAG. Revisar teclado, zoom, lector de pantalla y contraste. |
-| AC08 | Verificabilidad y operación | Diagnosticar errores sin exponer secretos y detectar regresiones. | Tests Node, pruebas SQL con rollback, estados/códigos HTTP y scripts de mantenimiento. | No hay una suite E2E completa ni cron configurado en `vercel.json`; ejecutar y registrar la evidencia. |
+| AC01 | **Seguridad** | Un visitante no puede modificar fauna, aprobar fotos, cambiar tarifas ni consultar documentos privados. | OWASP ZAP, pruebas HTTP negativas, `supabase/tests/security.sql` y `fauna_security.sql`. | 0 fallos críticos de autorización en escenarios definidos. |
+| AC02 | **Rendimiento** | Fichas, mapa y tarifas cargan con latencia aceptable en móvil. | Lighthouse, PageSpeed Insights, Vercel Speed Insights. | LCP ≤ 2,5 s; INP ≤ 200 ms; CLS ≤ 0,1, como objetivos de experiencia. |
+| AC03 | **Disponibilidad** | La consulta pública permanece accesible durante operación normal. | UptimeRobot o Better Stack, sondas HTTP, registros de Vercel. | Uptime mensual ≥ 99,5 % (propuesto, no SLA). |
+| AC04 | **Usabilidad** | Una persona completa recorridos en móvil/teclado y comprende los errores. | Lighthouse, axe DevTools y prueba con usuarios. | Accesibilidad Lighthouse ≥ 90 y tareas definidas completadas. |
+| AC05 | **Escalabilidad** | Aumenta el número de usuarios y las consultas no se degradan excesivamente. | **k6 o Apache JMeter**; Grafana/telemetría, latencias p95 y tasa de errores. | **500 usuarios concurrentes**, p95 < 2 s y errores técnicos < 1 % durante prueba acordada. |
+| AC06 | **Integridad** | Reintentar reclamación no crea otra hoja; actualizar catálogo detecta conflictos. | Node Test Runner, pruebas API, PostgreSQL/RLS y simulación de reintentos. | 0 duplicados en casos de prueba, 409 ante versión/clave conflictiva. |
 
-## 3. Priorización razonada
+**Escalabilidad ≠ rendimiento:** rendimiento evalúa velocidad a una carga dada; escalabilidad evalúa qué sucede al aumentar esa carga y, cuando corresponde, la capacidad disponible. Las cifras de usuarios no han sido verificadas en producción.
 
-| Prioridad | Atributos | Por qué |
-|---|---|---|
-| Alta | AC03, AC06 | Manejo de datos personales, permisos y evidencia de reclamaciones. Un fallo tiene consecuencias mayores que una demora visual. |
-| Alta | AC07 | El producto se usa en móviles y por público diverso. La información debe ser alcanzable. |
-| Media-alta | AC01, AC02 | La consulta durante la visita debe ser rápida y tolerar fallos parciales. |
-| Media | AC04, AC05, AC08 | Permiten evolucionar y operar el proyecto con recursos limitados. La prioridad aumenta al entrar en operación institucional. |
+## Respuesta técnica de la arquitectura
 
-La priorización es una propuesta técnica, no una aprobación formal del negocio.
+```mermaid
+flowchart LR
+    S["Seguridad e integridad"] --> AUT["Auth + membresía + RLS<br/>RPC y validación"]
+    P["Rendimiento y disponibilidad"] --> CDN["SPA compilada + recursos diferidos<br/>servicios gestionados"]
+    E["Escalabilidad"] --> L["Función serverless + Supabase<br/>medir límites y cuellos"]
+    U["Usabilidad"] --> UX["Responsive + formularios<br/>pruebas con teclado"]
+```
 
-## 4. Relación entre mecanismos y calidad
+## Consideraciones de medición
 
-![Atributos de calidad y mecanismos de verificación](../img/04-atributos-de-calidad-1.png)
+1. Ejecutar pruebas de carga **solo en un entorno autorizado** con datos de prueba y cuotas conocidas.
+2. Registrar escenario, número de usuarios virtuales, duración, percentiles, error esperado/no esperado y costes.
+3. Para disponibilidad, monitorear al menos la página pública y un endpoint representativo, separando fallo de configuración de caída.
+4. Evaluar seguridad del backend y RLS, no solo ocultamiento de botones.
+5. Guardar fecha y evidencia: las metas del documento no deben declararse resultados antes de ejecutarlas.
 
-## 5. Compromisos de diseño
-
-| Decisión | Atributo favorecido | Coste o riesgo introducido |
-|---|---|---|
-| Usar Supabase desde el navegador con RLS. | Menos backend y menor complejidad. | Hay que revisar todas las políticas; la autorización no puede quedar en React. |
-| Comprimir antes y después del envío. | Transferencia reducida y validación real del servidor. | CPU del dispositivo y de la función; algunos archivos se rechazan. |
-| Mantener fauna estática. | Disponibilidad y simplicidad. | Editar contenido exige commit y despliegue. |
-| Guardar Auth en `sessionStorage`. | Sesión limitada al contexto del navegador. | Se puede perder la identidad anónima; no garantiza cuota por persona. |
-| Mantener scripts operativos explícitos. | Simplicidad y control. | Sin programación externa no se ejecutan automáticamente. |
-
-Las medidas propuestas y sus condiciones están en los escenarios de calidad. No se han inventado porcentajes de disponibilidad ni resultados de concurrencia como hechos del sistema.
+La mantenibilidad es un **beneficio** de la modularidad y de Clean Architecture, pero no sustituye aquí al AC prioritario de **escalabilidad**.

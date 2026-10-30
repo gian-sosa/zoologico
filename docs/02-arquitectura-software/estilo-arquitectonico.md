@@ -1,52 +1,65 @@
-# Estilo arquitectónico: cliente-servidor
+# Estilo arquitectónico · Monolito modular por capas
 
-[Índice general](../README.md) · [Arquitectura global](arquitectura-inicial.md) · [Enfoque de diseño](enfoque-aquitectonico.md)
+[Índice](../README.md) · [Vista global](arquitectura-inicial.md) · [Enfoque Clean Architecture](enfoque-aquitectonico.md)
 
-## 1. Nombre y justificación
+## Estilo elegido y estado
 
-El estilo principal es **cliente-servidor**: la SPA se ejecuta en el navegador y solicita servicios remotos. Las responsabilidades confiables se ejecutan en las funciones de Vercel y en los servicios gestionados de Supabase.
+El **backend actual** del Zoológico La Totorilla implementa un **monolito modular por capas**: un único punto de entrada desplegable (`api/index.mjs`), un router central (`server/app/router.mjs`) y una composición común (`server/app/bootstrap.mjs`) que integra cinco módulos internos de negocio (`catalog`, `photos`, `documents`, `claims` y `tariffs`).
 
-La organización del código es modular y el despliegue utiliza serverless/BaaS. Estos conceptos complementan el estilo, pero no lo sustituyen ni significan que haya microservicios independientes por cada carpeta.
+**Monolito** describe la unidad de ejecución/despliegue lógico; **modular** describe los límites internos entre capacidades; **por capas** describe la distribución de responsabilidades dentro de cada módulo. **Cliente-servidor** sigue siendo la relación global entre SPA y servicios; **serverless** es la forma de alojamiento en Vercel. Pueden coexistir sin contradicción.
 
-| Concepto | Cómo se aplica aquí | Qué no significa |
-|---|---|---|
-| Cliente-servidor | React consume API y servicios de Auth/datos/archivos por HTTPS. | Que todo lo que se muestra se consulte en una BD. |
-| SPA | React Router cambia vistas en el navegador; recursos compilados en CDN. | Que se pueda ejecutar código privado en el cliente. |
-| Modularidad | `features/` agrupa funciones del mismo tema. | Que cada módulo tenga su propio servidor o base de datos. |
-| Serverless | Vercel administra la infraestructura de las funciones Node. | Ausencia de servidores, límites o configuración. |
-| BaaS | Supabase ofrece Auth, PostgreSQL/Data API y Storage. | Acceso irrestricto ni autorización resuelta por ocultar botones. |
-| Capas lógicas | Se separan presentación, coordinación y acceso/persistencia. | Pipeline rígido donde toda llamada pasa por un backend único. |
+## Diagrama de estilo
 
-## 2. Diagrama del estilo
+```mermaid
+flowchart LR
+    U["Navegador web / móvil<br/>visitantes y personal"] --> FE["Frontend SPA<br/>React + TypeScript"]
+    FE -->|"HTTPS /api/*"| MONO
+    subgraph MONO["Backend monolítico modular · entrada única"]
+      ENTRY["api/index.mjs<br/>router + bootstrap"] --> MOD["Módulos de negocio"]
+      MOD --> CAT["Catálogo"]
+      MOD --> PH["Fotos"]
+      MOD --> DOC["Documentos"]
+      MOD --> CL["Reclamaciones"]
+      MOD --> TAR["Tarifas"]
+      CAT & PH & DOC & CL & TAR --> CAP["Capas por módulo:<br/>presentación · aplicación<br/>dominio · infraestructura"]
+    end
+    CAP --> PG[("Una base PostgreSQL<br/>Supabase")]
+    CAP --> STO["Storage<br/>3 buckets con políticas"]
+    CAP --> AUTH["Supabase Auth"]
+    CL -. "Si se configura" .-> MAIL["Resend"]
+    FE -->|"Lecturas con SDK público + RLS"| PG
+```
 
-![Arquitectura cliente-servidor de La Totorilla](../img/arquitectura-cliente-servidor.png)
+**Aclaración:** las cajas de módulos no son funciones desplegadas por separado. El diagrama simplifica las conexiones por claridad; cada adaptador llama solo a los recursos que su caso de uso necesita. La base de datos es **una** instancia relacional con varias tablas, no «BD de reclamos» y «BD de especies» independientes.
 
-[Versión vectorial en SVG](../img/arquitectura-cliente-servidor.svg).
+## ¿Por qué se eligió este estilo para el proyecto?
 
-![Relaciones del estilo cliente-servidor](../img/estilo-arquitectonico-1.png)
+**1. Cohesión funcional.** El zoológico combina un catálogo administrable, recintos, fotografías, documentos, reclamaciones y tarifas. Cada proceso mantiene sus propias reglas, pero todos pertenecen al mismo producto y comparten capacidades transversales de identidad y persistencia.
 
-## 3. Por qué es adecuado para el zoológico
+**2. Menor complejidad operativa.** Un backend con una entrada facilita despliegues coordinados, configuración y diagnóstico frente a una red de microservicios; no exige brokers ni bases por servicio sin necesidad demostrada.
 
-| Necesidad | Respuesta del estilo | Beneficio |
-|---|---|---|
-| Consulta pública desde teléfonos y QR. | Interfaz web con rutas de especie accesibles por URL. | No exige instalar una aplicación. |
-| Fotos no confiables y moderación. | Procesamiento y decisiones del personal en servidor. | No se confía en archivos o permisos declarados por el cliente. |
-| Documentos y reclamos privados. | Persistencia con reglas centralizadas y acceso autorizado. | Protección independiente de la interfaz visual. |
-| Equipo y operación acotados. | Servicios gestionados y despliegue del mismo proyecto. | Menos administración que servidores completos o microservicios. |
-| Cambios frecuentes de interfaz/contenido. | SPA y módulos de funcionalidad. | Evolución localizada sin multiplicar servicios. |
+**3. Cambios localizados y escalabilidad razonable.** Las capas y los límites de módulo reducen los efectos de cambios. La ejecución serverless puede absorber parte de la variación de solicitudes, aunque la capacidad final depende de los límites de Vercel/Supabase y debe medirse; no se garantizan 500 concurrentes solo por adoptar el estilo.
 
-## 4. Comparación con alternativas
+**4. Compartición controlada de datos.** Un PostgreSQL centralizado con constraints, RLS y RPC permite mantener asociaciones especie–recinto y la integridad de reclamaciones y fotos sin introducir consistencia distribuida entre bases de distintos servicios.
 
-| Alternativa | Ventaja posible | Por qué no describe o no conviene al estado actual |
-|---|---|---|
-| Sitio puramente estático | Muy simple para información pública. | No basta para secretos, archivos, permisos ni registros persistentes. |
-| Backend completo con páginas renderizadas | Centraliza reglas y renderizado. | No es lo construido; añadirlo no resuelve por sí solo una necesidad actual. |
-| Microservicios | Despliegue y escalado independientes. | No hay demanda demostrada que compense contratos distribuidos, observabilidad y operación adicional. |
-| Arquitectura dirigida por eventos | Desacopla procesos asíncronos. | No existen broker, bus ni consumidores; los scripts de reintento no forman un sistema event-driven. |
-| Capas estrictas con backend obligatorio | Frontera de API uniforme. | La aplicación usa directamente Data API/Storage con RLS; imponerlo a todo añadiría código. |
+**5. Adecuación académica y técnica.** La organización es visible y verificable en archivos y pruebas de arquitectura, facilitando justificar módulos, capas y relaciones en un modelo C4.
 
-## 5. Compromisos y frase para exposición
+## Comparación con alternativas
 
-La sencillez exige mantener bien los permisos, las variables de entorno y los límites de proveedores. La arquitectura no garantiza por sí sola disponibilidad, escalabilidad ilimitada ni cumplimiento normativo.
+| Alternativa | Por qué no es preferible aquí |
+|---|---|
+| **Monolito sin modularidad** | Multiplica acoplamientos; no aislaría las reglas de cada área del zoológico. |
+| **Microservicios** | Requieren límites de despliegue y contratos remotos, observabilidad y recuperación distribuidas no justificadas actualmente. |
+| **Solo SPA estática** | No permite procesar de forma confiable archivos no confiables ni proteger operaciones con secretos privados. |
+| **Event-driven con broker** | No hay bus, colas ni consumidores permanentes implementados; sería complejidad adicional. |
 
-> «Usamos cliente-servidor: React presenta la información y consume servicios remotos. Las funciones serverless ejecutan operaciones sensibles y Supabase gestiona identidad, datos y archivos. Organizamos la aplicación por funcionalidades para mantenerla sencilla y modificable.»
+## Qué demuestra el código y qué debe validarse
+
+- `api/` contiene `index.mjs` como única entrada y `vercel.json` reescribe los endpoints a esa entrada.
+- `server/modules/` contiene módulos con `domain`, `application`, `infrastructure`, `presentation`.
+- `tests/architecture.test.mjs` comprueba rutas de importación, ausencia de ciclos y la entrada desplegable única.
+- `tests/api-contract.test.mjs` comprueba métodos y cuerpos de error HTTP sin requerir proveedores reales.
+
+**Pendiente de validación externa:** que el despliegue Vercel vigente use efectivamente esa versión, pase pruebas, tenga políticas/migraciones aplicadas y cumpla objetivos de calidad.
+
+> **Frase para exposición:** «Elegimos un monolito modular por capas porque el backend reúne varias funcionalidades relacionadas en una sola aplicación desplegable, pero cada módulo tiene sus propias reglas y responsabilidades; así reducimos la complejidad de operación y mantenemos cambios localizados, utilizando PostgreSQL compartido y una entrada única.»

@@ -1,52 +1,47 @@
-# Restricciones del sistema
+# 05 · Restricciones del sistema
 
-[Índice general](../README.md) · [Drivers](06-driver-arquitectonicos.md)
+[Índice](../README.md) · [Drivers](06-driver-arquitectonicos.md)
 
-## 1. Qué se considera una restricción
+## Restricciones observables
 
-Una restricción limita las alternativas de diseño: una tecnología existente, un requisito de seguridad o una condición de operación. Las restricciones observadas se distinguen de sugerencias de mejora. No se asume una infraestructura o proveedor que no aparezca en el código.
-
-## 2. Restricciones técnicas y operativas
-
-| ID | Restricción | Evidencia / condición | Consecuencia arquitectónica |
-|---|---|---|---|
-| RC01 | Aplicación web React + TypeScript. | `src/main.tsx`, componentes funcionales y dependencias. | Interfaz ejecutada en navegador y estado gestionado con hooks. |
-| RC02 | Construcción con Vite y estilos Tailwind CSS v4. | `vite.config.ts`, `src/index.css`, dependencias. | Recursos estáticos compilados; no hay renderizado de páginas por Next.js. |
-| RC03 | Despliegue actual preparado para Vercel. | Handlers `api/*.mjs` y rewrites en `vercel.json`. | La SPA y los handlers tienen entornos de ejecución distintos. Los scripts Wrangler de `package.json` no demuestran un despliegue Cloudflare funcional. |
-| RC04 | Supabase como proveedor de Auth, datos y archivos. | SDK compartido, consultas y migraciones. | Autorización mediante grants/RLS y SDK sobre HTTPS. |
-| RC05 | Claves privilegiadas solo en servidor. | `SUPABASE_SERVICE_ROLE_KEY` en handlers; frontend usa clave pública. | Ningún secreto puede llevar prefijo `VITE_` ni incluirse en el bundle. |
-| RC06 | Acceso administrativo institucional y explícito. | Filtro de dominio y `photo_admins`. | No hay alta automática por correo ni rol editable desde el navegador. |
-| RC07 | Solo fotos raster permitidas en Comunidad. | JPG/PNG/WebP; 10 MiB original, 40 MP, seis por selección; archivo final hasta 300 KiB. | Validación y conversión en cliente más recodificación con Sharp en servidor. |
-| RC08 | Adjuntos de Mesa de Partes limitados a PDF. | Un PDF opcional de hasta 3 MiB, validado en cliente y servidor. | Bucket privado separado y control de acceso del personal. |
-| RC09 | Persistencia histórica compatible. | Nombre `discount_requests`, campo `createdAt` y servicios existentes. | No renombrar tablas/campos sin migración y actualización de consumidores. |
-| RC10 | Libro condicionado a configuración legal y correo. | `settings()` en `api/claims.mjs`. | Si no hay configuración válida, el endpoint informa no disponibilidad y no simula un registro. |
-| RC11 | Recursos educativos estáticos. | `animals.data.ts`, mapa y archivos de `public/`. | No existe CMS de especies ni progreso educativo persistido. |
-| RC12 | Operaciones accesibles y responsive. | Diseño Tailwind, foco y movimiento reducido. | Mantener teclado y semántica al modificar controles o formularios. |
-
-## 3. Límites numéricos implementados
-
-| Operación | Límite observado | Dónde se aplica |
+| ID | Restricción | Evidencia / efecto |
 |---|---|---|
-| Original de fotografía | 10 × 1024 × 1024 bytes; la interfaz lo llama 10 MB. | `fileToCompressedWebP`. |
-| Imagen decodificada | 40 millones de píxeles. | Conversión del cliente y Sharp. |
-| WebP enviado / almacenado | 300 × 1024 bytes. | Navegador, API y bucket. |
-| PDF | 3 × 1024 × 1024 bytes. | Formulario, API y bucket. |
-| Reservas de fotos | 12 por identidad/día de Lima. | Trigger SQL; no por IP ni persona. |
-| Reservas de documentos | 10 por identidad/día de Lima. | Trigger SQL. |
-| Cuerpo de reclamación | 64 KiB. | `api/claims.mjs`. |
-| Páginas de fotos / reclamaciones | 100 fotos / 50 hojas. | Servicios de consulta del navegador. |
+| RC01 | La interfaz es una SPA React + TypeScript construida con Vite. | `src/` y `vite.config.ts`; no hay renderizador Next.js. |
+| RC02 | El backend está unificado en una entrada Node ESM. | `api/index.mjs`, `server/app/bootstrap.mjs`, `router.mjs`. |
+| RC03 | Se implementan cinco módulos por capas. | `catalog`, `photos`, `documents`, `claims`, `tariffs` en `server/modules/`. |
+| RC04 | Se conserva PostgreSQL compartido en Supabase. | Tablas de fauna, fotos, documentos, reclamos, tarifas y membresía. |
+| RC05 | La autorización no depende de la UI. | Tokens, filtro institucional, membresía, RLS y comprobaciones en API. |
+| RC06 | Ninguna clave `service_role` se entrega al navegador. | Variables privadas de Node; configuración pública `VITE_*`. |
+| RC07 | Las rutas `/api/*` deben seguir funcionando tras el enrutamiento único. | Rewrites `vercel.json` y pruebas de contrato. |
+| RC08 | Comunidad recodifica WebP antes de almacenarlo. | Sharp, tamaño final ≤ 300 KiB; cuotas SQL. |
+| RC09 | Mesa de Partes admite PDF opcional de hasta 3 MiB. | `document.mjs` y controles HTTP. |
+| RC10 | El libro requiere datos legales y configuración de Resend para habilitar el registro. | `claims/infrastructure/settings.mjs`. |
+| RC11 | El catálogo SQL usa versionado optimista y estado de publicación. | `zoo_catalog_change` y migraciones. |
+| RC12 | El frontend también lee algunos datos desde Supabase con RLS. | `prices.store.ts`, `photos.store.ts`, bandejas del personal. |
+| RC13 | Los campos/tablas históricos conservan compatibilidad. | `discount_requests`, `createdAt` y rutas existentes. |
+| RC14 | Operación web responsive y rutas públicas por especie. | `src/app/router.tsx` y estilos. |
 
-## 4. Fronteras que no deben confundirse
+## Límite de almacenamiento y datos
 
-![Separación de configuración pública y privada](../img/05-restricciones-1.png)
+```mermaid
+flowchart LR
+    B["Navegador"] -->|"SDK público + JWT/RLS"| P[("PostgreSQL compartido")]
+    B -->|"HTTPS"| API["Backend único"]
+    API -->|"Acceso autorizado y RPC"| P
+    API -->|"WebP, PDF, medios"| ST["Supabase Storage"]
+    API -->|"Validación de token"| AUTH["Supabase Auth"]
+```
 
-La `service_role` no debe enviarse al navegador para «arreglar» un error de permisos. La configuración local tampoco se transfiere automáticamente a Vercel: las variables deben existir en el entorno del despliegue activo.
+**Una sola base relacional** no significa una sola tabla ni impide módulos independientes. Storage es un servicio de objetos, no una segunda base SQL.
 
-## 5. Condiciones pendientes de aprobación o despliegue
+## Límites relevantes
 
-| Condición | Estado documental |
+| Flujo | Control |
 |---|---|
-| Dominio institucional definitivo y redirecciones OAuth. | Deben ser confirmados por el responsable; el valor por defecto del código es `unsch.edu.pe`. |
-| Política legal de conservación y atención de reclamos. | La aplicación no acredita por sí sola cumplimiento legal ni respuesta dentro del plazo. |
-| Planes, presupuesto, SLA y carga esperada. | No hay cifras de contratación demostradas por el repositorio. |
-| Programación de mantenimiento y monitoreo. | Existen scripts, pero no una garantía de ejecución periódica. |
+| Foto | 10 MiB original en cliente (según procesador), hasta 300 KiB procesada, sanitización Sharp; cuota SQL por identidad. |
+| PDF | Hasta 3 MiB, reconocimiento básico de firma y fin de documento; **no equivale a antivirus**. |
+| Reclamación | Cuerpo máximo 64 KiB; idempotencia por UUID + hash; servicio condicionado a configuración. |
+| Fauna | Validación por dominio, permisos administrativos, control de versión y conflictos. |
+| Tarifas | IDs y rangos permitidos; escritura por API con token y RLS. |
+
+Las cuotas, límites del plan de Supabase, límites de funciones serverless y disponibilidad real deben comprobarse en el entorno. Los scripts `wrangler` de `package.json` **no prueban un despliegue Cloudflare activo**; Redis no aparece como dependencia implementada.
