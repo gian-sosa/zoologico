@@ -1,12 +1,3 @@
-import { VISIT_STATES } from '../../../shared/fauna.mjs'
-import type { VisitState } from './catalog.types'
-
-export default function VisitStatus({status}:{status:VisitState}) {
-  return <span className={`visit-status visit-status--${status}`}><span aria-hidden="true" className="visit-status__dot" />{VISIT_STATES[status]}</span>
-}
-export function VisitLegend() {
-  return <div className="visit-legend" aria-label="Leyenda de disponibilidad">
-    <strong>Estado de la visita</strong>
-    {(['available','unavailable','maintenance'] as const).map(status=><VisitStatus key={status} status={status}/>)}
-  </div>
-}
+// Compatibilidad: la presentación vive ahora en el módulo funcional.
+export * from '../../modules/catalog/presentation/VisitStatus'
+export { default } from '../../modules/catalog/presentation/VisitStatus'

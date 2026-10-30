@@ -13,6 +13,8 @@ La fuente de verdad es el **código actual del repositorio**. Esta colección co
 | **03. Diseño** | ¿Cómo se distribuyen reglas y responsabilidades? | [Diseño de módulos](03-diseño-de-software/diseño-interno/diseño-interno-de-modulos.md) · [Patrones](03-diseño-de-software/diseño-interno/patrones-de-diseño.md) · [Principios](03-diseño-de-software/diseño-interno/principios-de-diseño.md) |
 | **04. C4** | ¿Cómo se explica el sistema por niveles? | [C1 · Contexto](04-modelo-c4/Nivel1-DiagramadeContextodelSistema.md) · [C2 · Contenedores](04-modelo-c4/Nivel2-DiagramadeContenedores.md) · [C3 · Componentes](04-modelo-c4/Nivel3-Diagrama-de-Componentes.md) · [C4 · Código](04-modelo-c4/Nivel4-DiagramadeCodigo.md) |
 
+**Actualización de frontend:** la aplicación web también distribuye sus vistas y reglas por módulos `src/modules/` con capas `presentation`, `application`, `domain` e `infrastructure`, preservando importaciones antiguas mediante fachadas. [Ver arquitectura de extremo a extremo](02-arquitectura-software/modulos-fullstack.md).
+
 ## Arquitectura resumida
 
 ```mermaid

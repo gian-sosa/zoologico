@@ -71,6 +71,14 @@ flowchart LR
 
 **Lectura del diagrama:** las cinco cajas son **módulos de un mismo backend**, no cinco microservicios; PostgreSQL es **una base compartida**. Vercel hospeda frontend y entrada backend; Supabase es un proveedor externo.
 
+## Modularidad de la aplicación completa
+
+La aplicación está organizada **de extremo a extremo por capacidades de negocio**. Las vistas React se han ubicado en `src/modules/<modulo>/presentation/` y sus interfaces de aplicación, dominio e infraestructura en las carpetas homónimas. Los módulos del backend permanecen bajo `server/modules/<modulo>/`, con Clean Architecture e inyección de dependencias. **Son módulos lógicos de una sola solución**, no microservicios ni despliegues separados.
+
+Las rutas históricas de `src/pages/`, `src/components/` y `src/features/` que fueron trasladadas siguen disponibles como reexportaciones de compatibilidad. Se mantienen también algunas implementaciones de stores/hook existentes como adaptadores de transición para no modificar sus contratos ni introducir regresiones; la separación Clean más estricta sigue garantizada en el backend.
+
+[Ver organización full-stack por módulos y capas](docs/02-arquitectura-software/modulos-fullstack.md).
+
 ## Módulos y capas
 
 ```text

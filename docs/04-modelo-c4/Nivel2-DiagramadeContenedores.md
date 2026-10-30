@@ -32,6 +32,8 @@ flowchart LR
     API -. "Correo configurado" .-> MAIL["Resend"]
 ```
 
+Las vistas web de este contenedor se organizan adicionalmente por **módulos de presentación** (`src/modules/catalog|photos|documents|claims|tariffs|auth/presentation`). El backend conserva la entrada única con sus módulos por capas. Estos módulos de frontend no constituyen contenedores C4 adicionales, pues todos se ejecutan en la misma SPA.
+
 ## Inventario
 
 | Contenedor o servicio | Tecnología | Responsabilidad |

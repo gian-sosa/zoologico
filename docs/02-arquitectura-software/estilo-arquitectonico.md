@@ -8,6 +8,12 @@ El **backend actual** del Zoológico La Totorilla implementa un **monolito modul
 
 **Monolito** describe la unidad de ejecución/despliegue lógico; **modular** describe los límites internos entre capacidades; **por capas** describe la distribución de responsabilidades dentro de cada módulo. **Cliente-servidor** sigue siendo la relación global entre SPA y servicios; **serverless** es la forma de alojamiento en Vercel. Pueden coexistir sin contradicción.
 
+## Alcance de toda la aplicación
+
+La **solución completa** mantiene una estructura modular alineada: el frontend agrupa vistas, reglas y contratos bajo `src/modules/<módulo>/`; el backend agrupa las mismas capacidades bajo `server/modules/<módulo>/`. El despliegue contiene la SPA estática y **una unidad backend monolítica**. React no se ejecuta dentro del proceso Node, por lo que «todo el proyecto es un único proceso» sería incorrecto; los módulos son organizativos a través de las capas de ambos runtimes.
+
+[Diagrama del estilo modular para toda la aplicación](modulos-fullstack.md).
+
 ## Diagrama de estilo
 
 ```mermaid
