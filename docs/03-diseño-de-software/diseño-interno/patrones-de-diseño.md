@@ -25,10 +25,10 @@ flowchart TB
     HTTP["catalogController · Presentación"] --> UC["createCatalog.change · Caso de uso"]
     UC --> DOM["catalogChange · Dominio"]
     UC --> PORT["Puerto: repository.change/read"]
-    INF["catalogRepository(db) · Infraestructura"] -. "Implementa" .-> PORT
+    INF["catalogRepository(db) · Infraestructura"] -. Implementa .-> PORT
     INF --> DB[("PostgreSQL · RPC")]
-    ROOT["catalogModule(...) · Composición"] -. "Inyecta contratos"| UC
-    ROOT -. "Construye adaptador"| INF
+    ROOT["catalogModule(...) · Composición"] -. Inyecta contratos .->  UC
+    ROOT -. Construye adaptador .->  INF
 ```
 
 El puerto es un **contrato estructural de objeto JavaScript**, no una clase inventada. En ejecución el caso de uso invoca la función del repositorio que recibió; en dependencias estáticas **no importa** el adaptador concreto.
@@ -39,11 +39,11 @@ El puerto es un **contrato estructural de objeto JavaScript**, no una clase inve
 flowchart LR
     FORM["Reclamación con UUID"] --> HASH["Normalizar y obtener hash"]
     HASH --> SAVE{"¿Clave ya registrada?"}
-    SAVE -->|"No"| NEW["Insertar hoja"]
-    SAVE -->|"Sí, igual contenido"| SAME["Recuperar misma hoja"]
-    SAVE -->|"Sí, distinto contenido"| CON["409 Conflicto"]
-    NEW -. "Si está configurado" .-> MAIL["Intentar correo Resend"]
-    SAME -. "Reintento controlado" .-> MAIL
+    SAVE -->|No| NEW["Insertar hoja"]
+    SAVE -->|Sí, igual contenido| SAME["Recuperar misma hoja"]
+    SAVE -->|Sí, distinto contenido| CON["409 Conflicto"]
+    NEW -. Si está configurado .-> MAIL["Intentar correo Resend"]
+    SAME -. Reintento controlado .-> MAIL
 ```
 
 La idempotencia de **persistencia** no implica garantía de entrega única del mensaje por el proveedor de correo.

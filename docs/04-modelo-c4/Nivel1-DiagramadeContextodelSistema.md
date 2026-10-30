@@ -21,12 +21,12 @@ flowchart LR
     GOOG["Google<br/>Proveedor OAuth institucional"]
     RES["Resend<br/>Copia por correo, si está configurado"]
   end
-  VIS -->|"Consulta información / participa"| SYS
-  ADM -->|"Administra y modera"| SYS
-  PER -->|"Realiza funciones autorizadas"| SYS
-  SYS <-->|"Sesiones, datos y archivos"| SUP
-  SYS <-->|"Inicio de sesión con Google"| GOOG
-  SYS -. "Correo opcional" .-> RES
+  VIS -->|Consulta información / participa| SYS
+  ADM -->|Administra y modera| SYS
+  PER -->|Realiza funciones autorizadas| SYS
+  SYS <-->|Sesiones, datos y archivos| SUP
+  SYS <-->|Inicio de sesión con Google| GOOG
+  SYS -. Correo opcional .-> RES
   classDef main fill:#dbeafe,stroke:#2563eb,stroke-width:2px,color:#1e3a8a
   classDef ext fill:#f3e8ff,stroke:#8b5cf6,color:#581c87
   class SYS main

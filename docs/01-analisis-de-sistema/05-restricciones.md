@@ -30,12 +30,12 @@ Las tres capas son **lógicas** y la comunicación frontend–backend cruza una 
 
 ```mermaid
 flowchart LR
-    B["SPA React<br/>Presentación"] -->|"HTTPS /api/*"| API["Backend Node<br/>Controladores y negocio"]
-    API -->|"Repositorios / RPC"| DATA["Supabase Data API"]
-    B -->|"Lecturas con SDK público y RLS"| DATA
+    B["SPA React<br/>Presentación"] -->|HTTPS /api/*| API["Backend Node<br/>Controladores y negocio"]
+    API -->|Repositorios / RPC| DATA["Supabase Data API"]
+    B -->|Lecturas con SDK público y RLS| DATA
     DATA --> PG[("PostgreSQL compartido")]
-    API -->|"Carga de objetos"| ST["Supabase Storage"]
-    B -->|"Sesión"| AUTH["Supabase Auth"]
+    API -->|Carga de objetos| ST["Supabase Storage"]
+    B -->|Sesión| AUTH["Supabase Auth"]
     classDef db fill:#dcfce7,stroke:#16a34a
     class PG db
 ```

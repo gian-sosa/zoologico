@@ -38,13 +38,13 @@ Se necesita proteger la lógica sensible ante cambios de framework, SDK y protoc
 
 ```mermaid
 flowchart LR
-    SPA["SPA React"] -->|"HTTPS /api/*"| API["Entrada única api/index"]
+    SPA["SPA React"] -->|HTTPS /api/*| API["Entrada única api/index"]
     API --> COMP["Bootstrap + módulos por capas"]
     COMP --> REPO["Repositorios Supabase"]
     REPO --> PG[("PostgreSQL compartido")]
     REPO --> STORE["Storage"]
     COMP --> ID["Auth / membresía"]
-    SPA -->|"Consultas públicas/autorizadas<br/>con RLS"| PG
+    SPA -->|Consultas públicas/autorizadas; con RLS| PG
 ```
 
 Se mantienen las rutas HTTP anteriores mediante reescrituras; `POST /api/tariffs` se incorporó para escrituras administrativas. Lecturas públicas o autorizadas pueden seguir usando SDK Supabase con RLS.

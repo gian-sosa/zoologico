@@ -28,8 +28,8 @@ flowchart LR
     R["Definir escenario<br/>y umbral"] --> P["Preparar entorno<br/>y datos sintéticos"]
     P --> E["Ejecutar herramienta<br/>y registrar evidencia"]
     E --> C{"¿Cumple la meta?"}
-    C -->|"Sí"| V["Registrar condiciones<br/>y resultado medido"]
-    C -->|"No"| A["Analizar cuello de botella<br/>o riesgo"]
+    C -->|Sí| V["Registrar condiciones<br/>y resultado medido"]
+    C -->|No| A["Analizar cuello de botella<br/>o riesgo"]
     A --> R
 ```
 

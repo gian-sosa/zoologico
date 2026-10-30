@@ -27,12 +27,12 @@ La plataforma se representa como **un único sistema** en C1. El **personal** es
 
 ```mermaid
 flowchart LR
-  V["Visitantes · Consultan especies, recintos, mapa y tarifas"] -->|"Consultas y participación"| Z["Plataforma Web del Zoológico La Totorilla"]
-  A["Administradores · Gestionan catálogo, fotos y solicitudes"] -->|"Administración autorizada"| Z
-  P["Personal · Apoya la atención y los contenidos"] -->|"Operaciones según permisos"| Z
-  Z <-->|"Sesiones, datos y archivos"| S["Supabase · Auth, PostgreSQL y Storage"]
-  Z <-->|"Inicio de sesión OAuth"| G["Google"]
-  Z -. "Correo si está habilitado" .-> R["Resend"]
+  V["Visitantes · Consultan especies, recintos, mapa y tarifas"] -->|Consultas y participación| Z["Plataforma Web del Zoológico La Totorilla"]
+  A["Administradores · Gestionan catálogo, fotos y solicitudes"] -->|Administración autorizada| Z
+  P["Personal · Apoya la atención y los contenidos"] -->|Operaciones según permisos| Z
+  Z <-->|Sesiones, datos y archivos| S["Supabase · Auth, PostgreSQL y Storage"]
+  Z <-->|Inicio de sesión OAuth| G["Google"]
+  Z -. Correo si está habilitado .-> R["Resend"]
 ```
 
 ## Servicios tecnológicos (no son actores humanos)

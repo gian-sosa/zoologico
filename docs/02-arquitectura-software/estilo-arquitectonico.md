@@ -37,15 +37,15 @@ flowchart TB
       end
     end
     WEB --> UI
-    UI -->|"HTTPS JSON"| API
+    UI -->|HTTPS JSON| API
     API --> CAT & PH & DOC & CL & TAR
     CAT & PH & DOC & CL & TAR --> REPO
     REPO --> PG[("PostgreSQL compartido<br/>Una base SQL: fauna, fotos, solicitudes, reclamos, tarifas")]
     REPO --> ST["Storage<br/>archivos multimedia y PDF"]
-    UI -->|"Consultas permitidas por RLS"| DAPI["Supabase Data API"]
+    UI -->|Consultas permitidas por RLS| DAPI["Supabase Data API"]
     DAPI --> PG
     UI --> AUTH["Supabase Auth · identidad"]
-    CL -. "Correo si se configura" .-> MAIL["Resend · servicio externo"]
+    CL -. Correo si se configura .-> MAIL["Resend · servicio externo"]
     classDef database fill:#ecfdf5,stroke:#059669,stroke-width:2px,color:#064e3b
     class PG database
 ```

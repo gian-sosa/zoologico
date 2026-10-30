@@ -23,21 +23,21 @@ flowchart TB
         CL["Reclamaciones<br/>Alta idempotente y copia"]
         TAR["Tarifas<br/>Precios y overrides"]
       end
-      BOOT -->|"Crea y configura"| ROUTER
-      BOOT -. "Inyecta dependencias" .-> CORE
-      BOOT -. "Construye" .-> CAT & PH & DOC & CL & TAR
-      ROUTER -->|"GET/POST /api/fauna<br/>POST /api/fauna-media"| CAT
-      ROUTER -->|"POST/PATCH /api/photos"| PH
-      ROUTER -->|"POST/DELETE /api/documents"| DOC
-      ROUTER -->|"GET/POST /api/claims"| CL
-      ROUTER -->|"POST /api/tariffs"| TAR
+      BOOT -->|Crea y configura| ROUTER
+      BOOT -. Inyecta dependencias .-> CORE
+      BOOT -. Construye .-> CAT & PH & DOC & CL & TAR
+      ROUTER -->|GET/POST /api/fauna; POST /api/fauna-media| CAT
+      ROUTER -->|POST/PATCH /api/photos| PH
+      ROUTER -->|POST/DELETE /api/documents| DOC
+      ROUTER -->|GET/POST /api/claims| CL
+      ROUTER -->|POST /api/tariffs| TAR
     end
     ENTRY --> ROUTER
     CAT & PH & DOC & CL & TAR --> ADAPTER["Repositorios / adaptadores por módulo"]
     ADAPTER --> PG[("Supabase PostgreSQL<br/>RPC · RLS")]
     ADAPTER --> ST["Supabase Storage"]
     CORE --> AUTH["Supabase Auth"]
-    CL -. "Correo si habilitado" .-> MAIL["Resend"]
+    CL -. Correo si habilitado .-> MAIL["Resend"]
     classDef own fill:#e0f2fe,stroke:#0284c7,color:#0c4a6e
     classDef data fill:#dcfce7,stroke:#16a34a,color:#14532d
     class CAT,PH,DOC,CL,TAR own
@@ -66,7 +66,7 @@ flowchart TB
 flowchart LR
   HTTP["1. PRESENTACIÓN<br/>presentation/controller.mjs"] --> USE["2. NEGOCIO<br/>application + domain"]
   USE --> PORT["Contrato de repositorio"]
-  REPO["3. DATOS<br/>infrastructure/repository.mjs"] -. "Implementa" .-> PORT
+  REPO["3. DATOS<br/>infrastructure/repository.mjs"] -. Implementa .-> PORT
   REPO --> PG[("Una PostgreSQL compartida")]
 ```
 

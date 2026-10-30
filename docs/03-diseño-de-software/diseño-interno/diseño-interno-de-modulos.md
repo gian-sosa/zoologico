@@ -65,7 +65,7 @@ flowchart TB
      DAT["3. Datos<br/>catalogRepository"]
      CTRL --> NEG --> DAT
    end
-   UI -->|"POST /api/fauna · JWT"| CTRL
+   UI -->|POST /api/fauna · JWT| CTRL
    DAT --> PG[("PostgreSQL<br/>zoo_catalog_change")]
    classDef db fill:#dcfce7,stroke:#16a34a,color:#14532d
    class PG db

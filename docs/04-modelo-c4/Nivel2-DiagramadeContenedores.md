@@ -26,16 +26,16 @@ flowchart LR
   end
   MAIL["Resend<br/>Copia de reclamación, opcional"]
   OBS["Vercel Analytics + Speed Insights<br/>Métricas y experiencia"]
-  USR -->|"HTTPS"| SPA
-  SPA <-->|"HTTPS /api/* · JSON / archivos"| BE
-  SPA <-->|"Sesión OAuth / JWT"| AUTH
-  SPA -->|"Lecturas habilitadas por RLS"| DATA
-  SPA -->|"Descargas autorizadas"| ST
-  BE -->|"Verificar usuario"| AUTH
-  BE -->|"RPC y operaciones de datos"| DATA
-  BE -->|"Subir / eliminar objetos"| ST
-  BE -. "Envío si configurado" .-> MAIL
-  SPA -. "Telemetría" .-> OBS
+  USR -->|HTTPS| SPA
+  SPA <-->|HTTPS /api/* · JSON / archivos| BE
+  SPA <-->|Sesión OAuth / JWT| AUTH
+  SPA -->|Lecturas habilitadas por RLS| DATA
+  SPA -->|Descargas autorizadas| ST
+  BE -->|Verificar usuario| AUTH
+  BE -->|RPC y operaciones de datos| DATA
+  BE -->|Subir / eliminar objetos| ST
+  BE -. Envío si configurado .-> MAIL
+  SPA -. Telemetría .-> OBS
   classDef own fill:#dbeafe,stroke:#2563eb,color:#1e3a8a
   classDef db fill:#dcfce7,stroke:#16a34a,stroke-width:2px,color:#14532d
   classDef ext fill:#f5f3ff,stroke:#8b5cf6,color:#581c87

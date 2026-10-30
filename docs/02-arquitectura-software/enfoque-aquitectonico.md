@@ -27,17 +27,17 @@ flowchart TB
      APP["APLICACIÓN<br/>Casos de uso y contratos (puertos)"]
      DOM["DOMINIO<br/>Entidades, reglas e invariantes"]
    end
-   PRES -->|"Depende de casos de uso"| APP
-   APP -->|"Depende de reglas"| DOM
-   INF -. "Implementa contratos"| APP
-   INF -->|"Depende de modelos"| DOM
-   ROOT["Composition root<br/>bootstrap.mjs + module/index.mjs"] -. "Construye y conecta" .-> PRES
-   ROOT -. "Inyecta"| APP
-   ROOT -. "Inyecta"| INF
+   PRES -->|Depende de casos de uso| APP
+   APP -->|Depende de reglas| DOM
+   INF -. Implementa contratos .->  APP
+   INF -->|Depende de modelos| DOM
+   ROOT["Composition root<br/>bootstrap.mjs + module/index.mjs"] -. Construye y conecta .-> PRES
+   ROOT -. Inyecta .->  APP
+   ROOT -. Inyecta .->  INF
    INF --> SQL[("PostgreSQL compartido<br/>RLS · RPC")]
    INF --> OBJ["Supabase Storage<br/>Archivos"]
    INF --> AUTH["Supabase Auth<br/>Sesión y permisos"]
-   INF -. "Si está configurado" .-> MAIL["Resend<br/>Correo"]
+   INF -. Si está configurado .-> MAIL["Resend<br/>Correo"]
    classDef core fill:#fff3ce,stroke:#d97706,color:#713f12
    class DOM core
 ```

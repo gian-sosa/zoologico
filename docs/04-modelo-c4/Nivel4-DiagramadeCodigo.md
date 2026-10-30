@@ -10,17 +10,17 @@ Ampliamos el **componente Catálogo del C3** con **funciones existentes**: edici
 
 ```mermaid
 flowchart LR
-    UI["FaunaManager.tsx<br/>Pantalla administrativa"] -->|"saveCatalogChange<br/>POST /api/fauna + JWT"| CTRL["catalogController(resolve)<br/>presentation/catalog.mjs"]
-    CTRL -->|"Verifica token y membresía"| ID["identity.catalogAdmin(...)<br/>core/auth/identity.mjs"]
-    CTRL -->|"change(body, actor)"| UC["createCatalog(...).change<br/>application/catalog.mjs"]
-    UC -->|"Valida y normaliza"| DOM["catalogChange(body)<br/>domain/change.mjs"]
+    UI["FaunaManager.tsx<br/>Pantalla administrativa"] -->|saveCatalogChange; POST /api/fauna + JWT| CTRL["catalogController(resolve)<br/>presentation/catalog.mjs"]
+    CTRL -->|Verifica token y membresía| ID["identity.catalogAdmin(...)<br/>core/auth/identity.mjs"]
+    CTRL -->|change(body, actor)| UC["createCatalog(...).change<br/>application/catalog.mjs"]
+    UC -->|Valida y normaliza| DOM["catalogChange(body)<br/>domain/change.mjs"]
     DOM --> RULE["validateSpecies / validateEnclosure<br/>shared/fauna.mjs"]
     UC --> PORT["Contrato repository.change/read<br/>Puerto de aplicación"]
-    INF["catalogRepository(db)<br/>infrastructure/repository.mjs"] -. "Implementa" .-> PORT
+    INF["catalogRepository(db)<br/>infrastructure/repository.mjs"] -. Implementa .-> PORT
     INF --> RPC[("PostgreSQL · RPC<br/>zoo_catalog_change / zoo_catalog_read")]
-    COMP["catalogModule(...)<br/>index.mjs · composición"] -. "Inyecta controlador, caso de uso y repositorio" .-> UC
-    COMP -. "Crea adaptador" .-> INF
-    COMP -. "Crea handler" .-> CTRL
+    COMP["catalogModule(...)<br/>index.mjs · composición"] -. Inyecta controlador, caso de uso y repositorio .-> UC
+    COMP -. Crea adaptador .-> INF
+    COMP -. Crea handler .-> CTRL
     classDef domain fill:#fff7ed,stroke:#f59e0b,color:#78350f
     classDef database fill:#dcfce7,stroke:#16a34a,color:#14532d
     class DOM,RULE domain

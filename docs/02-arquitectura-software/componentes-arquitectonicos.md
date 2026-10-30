@@ -34,7 +34,7 @@ El proyecto **no** tiene una única aplicación Node que renderice el frontend: 
 
 ```mermaid
 flowchart LR
-    WEB["Frontend React<br/>módulos de presentación"] -->|"HTTPS /api/*"| ENTRY["api/index.mjs"]
+    WEB["Frontend React<br/>módulos de presentación"] -->|HTTPS /api/*| ENTRY["api/index.mjs"]
     ENTRY --> BOOT["Bootstrap y router"]
     subgraph MOD["Backend modular, una unidad de despliegue"]
       direction TB
@@ -49,7 +49,7 @@ flowchart LR
     ADP --> PG[("PostgreSQL<br/>Una base compartida")]
     ADP --> ST["Supabase Storage"]
     BOOT --> AUTH["Supabase Auth y membresía"]
-    CL -. "Correo opcional" .-> MAIL["Resend"]
+    CL -. Correo opcional .-> MAIL["Resend"]
 ```
 
 **Simplificación:** `BOOT` **compone** los módulos y el router despacha peticiones; no existe un único repositorio común de todas las operaciones. El nodo de adaptadores agrupa implementaciones distintas.

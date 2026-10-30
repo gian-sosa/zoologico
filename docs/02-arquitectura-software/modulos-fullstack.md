@@ -30,15 +30,15 @@ flowchart TB
     end
   end
   SPA --> UI
-  UI -->|"HTTP/JSON"| HTTP
+  UI -->|HTTP/JSON| HTTP
   HTTP --> CA & FO & DO & RE & TA
   CA & FO & DO & RE & TA --> RP
   RP --> DB[("PostgreSQL compartido<br/>Supabase · RLS")]
   RP --> ST["Supabase Storage"]
-  UI -->|"Lecturas RLS"| DATA["Supabase Data API"]
+  UI -->|Lecturas RLS| DATA["Supabase Data API"]
   DATA --> DB
   UI --> AUTH["Supabase Auth"]
-  RE -. "Si está configurado" .-> EMAIL["Resend"]
+  RE -. Si está configurado .-> EMAIL["Resend"]
 ```
 
 **Convención:** las bandas L1–L3 representan responsabilidad, no tres servidores. Los cinco módulos de negocio pertenecen a **un solo backend**, pero la capa de presentación tiene implementaciones web y HTTP separadas.

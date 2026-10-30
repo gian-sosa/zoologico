@@ -37,15 +37,15 @@ flowchart TB
     end
   end
   SPA --> P1
-  P1 -->|"HTTPS /api/* · JSON"| P2
+  P1 -->|HTTPS /api/* · JSON| P2
   P2 --> C & F & D & R & T
   C & F & D & R & T --> REPO
   REPO --> DB[("Supabase PostgreSQL<br/>Una base relacional · RLS/RPC")]
   REPO --> STORE["Supabase Storage<br/>Fotos · documentos · media"]
-  P1 -->|"SDK público + RLS, en algunas lecturas"| DATAAPI["Supabase Data API"]
+  P1 -->|SDK público + RLS, en algunas lecturas| DATAAPI["Supabase Data API"]
   DATAAPI --> DB
   P1 --> AUTH["Supabase Auth<br/>Sesiones"]
-  REPO -. "Solo si habilitado" .-> MAIL["Resend<br/>Copia de reclamos"]
+  REPO -. Solo si habilitado .-> MAIL["Resend<br/>Copia de reclamos"]
 ```
 
 **Lectura precisa:** la presentación tiene componentes en **dos runtimes** (navegador y backend); los módulos de negocio del monolito son los cinco módulos Node. La «capa de datos» es acceso a persistencia, no una base independiente por módulo. PostgreSQL se dibuja como **cilindro**, Storage como almacenamiento de objetos y Auth como servicio de identidad.

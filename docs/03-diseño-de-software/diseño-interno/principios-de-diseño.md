@@ -31,10 +31,10 @@ La Totorilla utiliza **tres capas lógicas** para el estilo de la solución: pre
 flowchart TB
   PRE["Presentación · UI y controladores"] --> APP["Aplicación · casos de uso"]
   APP --> DOM["Dominio · reglas puras"]
-  INF["Infraestructura · repositorios"] -. "Cumple puertos de la aplicación" .-> APP
+  INF["Infraestructura · repositorios"] -. Cumple puertos de la aplicación .-> APP
   INF --> DOM
-  ROOT["Bootstrap / módulo index"] -. "Inyecta"| APP
-  ROOT -. "Compone"| INF
+  ROOT["Bootstrap / módulo index"] -. Inyecta .->  APP
+  ROOT -. Compone .->  INF
   INF --> PG[("PostgreSQL compartido")]
 ```
 
