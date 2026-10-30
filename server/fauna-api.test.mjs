@@ -1,8 +1,9 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { Readable } from 'node:stream'
-import handler from '../api/fauna.mjs'
-import media from '../api/fauna-media.mjs'
+import { backend } from './app/bootstrap.mjs'
+const handler = backend.routes.get('/api/fauna')
+const media = backend.routes.get('/api/fauna-media')
 import { seedCatalog } from '../src/features/catalog/catalog.seed.ts'
 import sharp from 'sharp'
 

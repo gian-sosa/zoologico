@@ -16,15 +16,23 @@ export async function refreshPrices(): Promise<void> {
   overrides = Object.fromEntries((data ?? []).map((r) => [r.id, Number(r.price)]))
 }
 export async function savePriceOverride(id: string, price: number): Promise<void> {
-  const { error } = await tariffsClient().from('tariff_overrides').upsert({ id, price })
-  if (error) throw error
+  await changeTariffs({ action: 'save', id, price })
   overrides = { ...overrides, [id]: price }
 }
 export const saveParkingOverride = savePriceOverride
 async function reset(ids: string[]): Promise<void> {
-  const { error } = await tariffsClient().from('tariff_overrides').delete().in('id', ids)
-  if (error) throw error
+  await changeTariffs({ action: 'reset', ids })
   await refreshPrices()
+}
+async function changeTariffs(body: unknown): Promise<void> {
+  const { data, error } = await tariffsClient().auth.getSession()
+  if (error) throw error
+  if (!data.session) throw new Error('La sesión expiró. Vuelve a iniciar sesión.')
+  const response = await fetch('/api/tariffs', {
+    method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${data.session.access_token}` }, body: JSON.stringify(body),
+  })
+  const result = await response.json().catch(() => null)
+  if (!response.ok || result?.ok !== true) throw new Error(result?.error ?? 'No se pudo confirmar el cambio de tarifas.')
 }
 export const resetPriceOverrides = () => reset(TICKET_TYPES.map((t) => t.id))
 export const resetParkingOverrides = () => reset(PARKING_TYPES.map((t) => t.id))

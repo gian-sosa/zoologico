@@ -1,16 +1,4 @@
-import photos from '../api/photos.mjs'
-import documents from '../api/documents.mjs'
-import claims from '../api/claims.mjs'
-import fauna from '../api/fauna.mjs'
-import faunaMedia from '../api/fauna-media.mjs'
-
-const handlers = new Map([
-  ['/api/photos', photos],
-  ['/api/documents', documents],
-  ['/api/claims', claims],
-  ['/api/fauna', fauna],
-  ['/api/fauna-media', faunaMedia],
-])
+import { backend } from './app/bootstrap.mjs'
 
 /**
  * Ejecuta las API Node existentes en desarrollo, sin añadirlas al bundle web.
@@ -44,10 +32,8 @@ export function localApiPlugin(env) {
           res.end(JSON.stringify(body))
           return res
         }
-        const handler = handlers.get(path)
-        if (!handler) return res.status(404).json({ error: 'Endpoint de API no encontrado.' })
         try {
-          await handler(req, res)
+          await backend.handle(req, res)
         } catch (error) {
           // No devolver stack traces, credenciales ni respuestas de terceros.
           console.error('Local API failed', error?.code ?? 'unknown')

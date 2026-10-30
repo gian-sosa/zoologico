@@ -42,7 +42,7 @@ test('recintos compartidos: permiten elegir sin atribuir a todos la primera espe
     if (enclosure.animalSlugs.length === 1) {
       assert.equal(enclosure.href, `/fauna/${enclosure.animalSlugs[0]}`)
     } else {
-      assert.equal(enclosure.href, `/explora?recinto=${enclosure.n}#fauna`)
+      assert.equal(enclosure.href, `/explorar?recinto=${enclosure.n}#fauna`)
       assert.deepEqual(new Set(MAP_ANIMALS.filter((animal) => matchesMapAnimal(animal, String(enclosure.n))).map(({ href }) => href)),
         new Set(enclosure.animalSlugs.map((slug) => `/fauna/${slug}`)))
     }

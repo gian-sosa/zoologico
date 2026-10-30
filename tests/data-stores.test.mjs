@@ -72,3 +72,20 @@ test('tarifas: un fallo de actualización conserva los últimos valores disponib
   await assert.rejects(prices.refreshPrices(), /Sin conexión/)
   assert.equal(prices.getTicketTypes().find(({ id }) => id === 'adulto').price, 8)
 })
+
+test('tarifas: escrituras por API con sesión; no cambia la caché tras un fallo', async () => {
+  globalThis.__auditStoreClient = { auth: { getSession: async () => ({ data: { session: { access_token: 'fixture-token' } }, error: null }) }, from: () => { throw new Error('No escribir desde el navegador') } }
+  const before = globalThis.fetch
+  const calls = []
+  globalThis.fetch = async (url, init) => { calls.push({ url, init }); return Response.json({ ok: true }) }
+  try {
+    await prices.savePriceOverride('adulto', 9)
+    assert.equal(calls[0].url, '/api/tariffs')
+    assert.equal(calls[0].init.headers.Authorization, 'Bearer fixture-token')
+    assert.deepEqual(JSON.parse(calls[0].init.body), { action: 'save', id: 'adulto', price: 9 })
+    assert.equal(prices.getTicketTypes().find(t => t.id === 'adulto').price, 9)
+    globalThis.fetch = async () => Response.json({ error: 'Rechazado' }, { status: 403 })
+    await assert.rejects(prices.savePriceOverride('adulto', 0), /Rechazado/)
+    assert.equal(prices.getTicketTypes().find(t => t.id === 'adulto').price, 9)
+  } finally { globalThis.fetch = before }
+})

@@ -1,0 +1,13 @@
+{
+  "commit": "d702f7e70b81b1d2ca5a80c76a7f1fc26a3cb38a",
+  "build": "passed",
+  "lint": "passed with pre-existing warnings",
+  "test": { "passed": 68, "failed": 2 },
+  "test:photos": { "passed": 11, "failed": 0 },
+  "test:animals": { "passed": 9, "failed": 1 },
+  "knownFailures": [
+    "tests/animals.test.mjs: expects /explora, implementation returns /explorar",
+    "tests/ui-resilience.test.mjs: stale /explora path returns not-found metadata, yielding 8 instead of 9 distinct entries"
+  ],
+  "resolution": "Both stale route expectations were changed to /explorar, matching the existing router, map links and metadata. No frontend routes or metadata were changed."
+}

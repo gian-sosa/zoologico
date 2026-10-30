@@ -29,7 +29,10 @@ test('logout: propaga errores devueltos por SDK y rechazos, permite cliente no c
 
 test('cabeceras: conserva rewrite SPA y aplica protecciones sin bloquear scripts ni conexiones', async () => {
   const config = JSON.parse(await readFile(new URL('../vercel.json', import.meta.url), 'utf8'))
-  assert.deepEqual(config.rewrites, [{ source: '/((?!api/).*)', destination: '/index.html' }])
+  assert.deepEqual(config.rewrites.at(-1), { source: '/((?!api/).*)', destination: '/index.html' })
+  for (const endpoint of ['fauna', 'fauna-media', 'photos', 'documents', 'claims', 'tariffs']) {
+    assert.deepEqual(config.rewrites.find(rule => rule.source === `/api/${endpoint}`), { source: `/api/${endpoint}`, destination: `/api/index?__route=${endpoint}` })
+  }
   assert.equal(config.headers[0].source, '/(.*)')
   const headers = new Map(config.headers[0].headers.map(({ key, value }) => [key.toLowerCase(), value]))
   assert.equal(headers.get('x-content-type-options'), 'nosniff')

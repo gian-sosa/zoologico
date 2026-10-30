@@ -2,7 +2,8 @@ import assert from 'node:assert/strict'
 import { Readable } from 'node:stream'
 import { test } from 'node:test'
 import sharp from 'sharp'
-import handler from '../api/photos.mjs'
+import { backend } from '../server/app/bootstrap.mjs'
+const handler = backend.routes.get('/api/photos')
 import { sanitizeWebp, MAX_PHOTO_BYTES } from '../server/photo-image.mjs'
 import { fileToCompressedWebP } from '../src/features/community/image.ts'
 
@@ -12,7 +13,7 @@ const PHOTO = '33333333-3333-4333-8333-333333333333'
 const createWebp = () => sharp({ create: { width: 40, height: 30, channels: 3, background: '#166534' } }).webp().toBuffer()
 
 // Todas las peticiones Supabase se simulan: no se crean cuentas ni fotos reales.
-async function request({ method = 'POST', body = Buffer.alloc(0), contentType = 'image/webp', token = true, admin = false, anonymous = !admin, action = 'approve', confirmPending = true, missingEnv = [] } = {}) {
+async function request({ method = 'POST', body = Buffer.alloc(0), contentType = 'image/webp', token = true, admin = false, anonymous = !admin, action = 'approve', confirmPending = true, missingEnv = [], storageError = false, quota = false } = {}) {
   const fetchBefore = globalThis.fetch
   const envBefore = { url: process.env.SUPABASE_URL, key: process.env.SUPABASE_SERVICE_ROLE_KEY }
   const calls = []
@@ -31,10 +32,14 @@ async function request({ method = 'POST', body = Buffer.alloc(0), contentType = 
       result = admin ? [{ user_id: ADMIN }] : []
     } else if (url.pathname === '/rest/v1/visitor_photos') {
       if (verb === 'GET') result = [{ id: PHOTO, owner_id: OWNER, object_path: `${OWNER}/${PHOTO}.webp`, status: 'pending', deletion_requested: false }]
-      else if (verb === 'POST') result = null
+      else if (verb === 'POST') {
+        if (quota) return Response.json({ code: 'P0001' }, { status: 400 })
+        result = null
+      }
       else if (verb === 'PATCH') result = confirmPending ? [{ id: PHOTO }] : []
       else throw new Error(`Unexpected photo method ${verb}`)
     } else if (url.pathname.startsWith('/storage/v1/object/visitor-photos/')) {
+      if (storageError) return Response.json({ message: 'Storage unavailable' }, { status: 400 })
       result = { Key: url.pathname }
     } else {
       throw new Error(`Unexpected external request ${url}`)
@@ -171,4 +176,15 @@ test('API: solo administrador autenticado aprueba y deja autor y fecha de revisi
   assert.equal(update.data.reviewed_by, ADMIN)
   assert.ok(Number.isFinite(Date.parse(update.data.reviewed_at)))
   assert.equal((await request({ method: 'PATCH', admin: true, action: 'constructor' })).status, 400)
+})
+
+test('API: cuota no escribe Storage y un fallo parcial conserva la reserva uploading', async () => {
+  const bytes = await createWebp()
+  const limited = await request({ body: bytes, quota: true })
+  assert.equal(limited.status, 429)
+  assert.ok(!limited.calls.some(call => call.path.startsWith('/storage/')))
+  const failed = await request({ body: bytes, storageError: true })
+  assert.equal(failed.status, 500)
+  assert.deepEqual(failed.body, { error: 'No se pudo completar la operación. Inténtalo de nuevo.' })
+  assert.ok(!failed.calls.some(call => call.method === 'PATCH'))
 })

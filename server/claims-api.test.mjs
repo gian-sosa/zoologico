@@ -2,7 +2,8 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { Readable } from 'node:stream'
 import { createHash, randomUUID } from 'node:crypto'
-import handler from '../api/claims.mjs'
+import { backend } from './app/bootstrap.mjs'
+const handler = backend.routes.get('/api/claims')
 import { emptyClaim, validateClaim } from '../shared/claims.mjs'
 
 const env = {
