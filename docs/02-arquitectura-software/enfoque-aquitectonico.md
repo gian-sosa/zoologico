@@ -13,6 +13,14 @@ En el **backend actual**, Clean Architecture organiza las responsabilidades de *
 
 No es solo una recomendación teórica: las carpetas y fábricas de módulos existen bajo `server/modules/`, y `server/app/bootstrap.mjs` compone sus dependencias.
 
+## Aplicación del enfoque en frontend y backend
+
+El enfoque de capas también se refleja en la **estructura del frontend**: `src/modules/<módulo>/presentation` contiene páginas/componentes, `application` ofrece hooks y acciones, `domain` agrupa tipos/reglas y `infrastructure` encapsula SDK, transformación de archivos o gateways. Existen reexportaciones de compatibilidad en `src/features/` para conservar los consumidores existentes.
+
+**Diferencia de rigor:** el backend impone la inversión de dependencias mediante puertos y la prueba `tests/architecture.test.mjs`; en el frontend algunos stores heredados todavía mezclan estado React y acceso a Supabase. La división del código web está realizada por módulos y capas, pero no debe afirmarse una inversión de dependencias completa en esos stores. La prueba `tests/frontend-module-boundaries.test.mjs` protege sus límites iniciales.
+
+[Vista full-stack modular por capas](modulos-fullstack.md).
+
 ## Diagrama de capas y dependencias
 
 ```mermaid

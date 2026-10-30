@@ -29,6 +29,8 @@ flowchart TB
 
 **Las conexiones muestran colaboraciones lógicas**: `bootstrap` conecta las fábricas; los casos de uso invocan contratos; los adaptadores concretos invocan Supabase. La flecha hacia `PORT` agrupa puertos diferentes, no representa un objeto global único compartido por todos los módulos.
 
+El frontend también tiene una vista de módulos por capas, enlazada en la [arquitectura full-stack](../02-arquitectura-software/modulos-fullstack.md). Este diagrama C3 continúa ampliando **solo el contenedor backend**; las páginas del navegador se documentan en un módulo separado para no mezclarlas con componentes Node.
+
 ## Componentes y responsabilidades
 
 | Componente | Ubicación | Responsabilidad |
