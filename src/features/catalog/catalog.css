@@ -2,7 +2,7 @@
 .map-number { position:absolute; display:grid; place-items:center; width:24px; height:24px; transform:translate(-50%,-50%); border:2px solid var(--visit-color,var(--site-secondary)); border-radius:50%; background:var(--site-paper); color:var(--site-ink); font-size:12px; line-height:1; font-weight:700; text-decoration:none; font-variant-numeric:tabular-nums; }
 .map-number:hover,.map-number:focus-visible,.map-number--selected { z-index:1; outline:3px solid var(--site-forest); outline-offset:3px; background:var(--site-sun); }
 .map-number--available,.visit-status--available,.visit-card--available { --visit-color:#15803d; }
-.map-number--unavailable,.visit-status--unavailable,.visit-card--unavailable { --visit-color:#b45309; }
+.map-number--unavailable,.visit-status--unavailable,.visit-card--unavailable { --visit-color:#d99a00; }
 .map-number--maintenance,.visit-status--maintenance,.visit-card--maintenance { --visit-color:#b91c1c; }
 .map-number--unknown,.visit-status--unknown,.visit-card--unknown { --visit-color:#516456; }
 .visit-status { display:inline-flex; align-items:center; gap:8px; font-size:14px; line-height:1.5; color:var(--site-ink); }
@@ -11,6 +11,11 @@
 .internal-routes .map-directory { gap:16px; }
 .internal-routes .visit-card { border:2px solid var(--visit-color); border-radius:12px; padding:20px; align-items:flex-start; }
 .fauna-editor { margin-top:24px; }
+.fauna-question > summary { display:flex; align-items:center; justify-content:space-between; gap:16px; min-height:56px; padding-block:12px; cursor:pointer; list-style:none; font-weight:600; }
+.fauna-question > summary::-webkit-details-marker { display:none; }
+.fauna-question-preview { display:block; margin-top:4px; font-size:14px; font-weight:400; color:var(--site-secondary); overflow-wrap:anywhere; }
+.fauna-question[open] > summary { margin-bottom:16px; }
+.fauna-question[open] .fauna-question-plus { display:none; }
 .fauna-toolbar { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:16px; margin:24px 0; }
 .fauna-actions { display:flex; flex-wrap:wrap; gap:12px; align-items:center; }
 .fauna-actions button,.fauna-actions a { min-height:44px; padding:8px 14px; border:1px solid var(--site-line); border-radius:12px; cursor:pointer; font-weight:600; color:var(--site-forest); }

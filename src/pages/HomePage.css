@@ -31,8 +31,6 @@
 .home-page h3 { font-size: 1.625rem; letter-spacing: -.015em; }
 .home-page h4, .home-page strong, .home-page dt, .home-page summary { font-weight: 600; }
 .home-page p { max-width: 70ch; }
-.home-arrow { width: 22px; height: 22px; flex: 0 0 auto; }
-.home-arrow--down { rotate: 90deg; }
 .home-button { display: inline-flex; min-height: 52px; justify-content: center; align-items: center; gap: 20px; padding: 13px 23px; border: 1px solid transparent; border-radius: 12px; font-weight: 650; line-height: 1.4; text-decoration: none; transition: background-color 180ms ease-out, color 180ms ease-out; }
 .home-button--sun { background: var(--home-sun); color: var(--home-ink); }
 .home-button--sun:hover { background: var(--home-sun-hover); }
@@ -107,7 +105,11 @@
 .home-history-details summary { cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 20px; min-height: 76px; padding: 18px 8px; list-style: none; font-size: 1.1875rem; }
 .home-history-details summary::-webkit-details-marker { display: none; }
 .home-history-details summary:hover { background: var(--home-soft); }
-.home-history-details details[open] summary > svg { rotate: -90deg; }
+.home-disclosure-indicator { position: relative; width: 22px; height: 22px; flex: 0 0 auto; }
+.home-disclosure-indicator::before, .home-disclosure-indicator::after { content: ''; position: absolute; background: currentColor; border-radius: 1px; }
+.home-disclosure-indicator::before { width: 16px; height: 2px; top: 10px; left: 3px; }
+.home-disclosure-indicator::after { width: 2px; height: 16px; top: 3px; left: 10px; }
+.home-history-details details[open] .home-disclosure-indicator::after { display: none; }
 .home-disclosure-content { padding: 0 8px 24px; color: var(--home-secondary); }
 .home-disclosure-content h4, .home-values dt { margin-top: 16px; color: var(--home-ink); }
 .home-disclosure-content h4:first-child { margin-top: 4px; }

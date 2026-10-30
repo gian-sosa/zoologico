@@ -1,7 +1,7 @@
 import { memo } from 'react'
 import { Link } from 'react-router-dom'
 import type { Animal } from '../features/animals/animals.data'
-import { ArrowRightIcon, PawIcon } from './icons'
+import { PawIcon } from './icons'
 
 function AnimalCard({ animal }: { animal: Animal }) {
   return (
@@ -27,7 +27,6 @@ function AnimalCard({ animal }: { animal: Animal }) {
         style={{ color: animal.accentHex }}
       >
         Ver infografía
-        <ArrowRightIcon />
       </span>
     </Link>
   )

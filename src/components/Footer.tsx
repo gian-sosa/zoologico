@@ -4,7 +4,7 @@ import { SITE } from '../shared/site'
 import './Footer.css'
 
 const footerLinks = [
-  { to: '/explora', label: 'Explora el zoológico' },
+  { to: '/explorar', label: 'Explorar el zoológico' },
   { to: '/blog', label: 'Comunidad Totorilla' },
   { to: '/mesadepartes', label: 'Mesa de Partes' },
   { to: '/libro-de-reclamaciones', label: 'Libro de Reclamaciones' },
@@ -55,7 +55,7 @@ export default function Footer() {
           </section>
 
           <nav aria-labelledby="footer-explore-heading">
-            <h2 id="footer-explore-heading" className="text-lg font-semibold">Explora Totorilla</h2>
+            <h2 id="footer-explore-heading" className="text-lg font-semibold">Explorar Totorilla</h2>
             <ul className="mt-3 space-y-1">
               {footerLinks.map((link) => (
                 <li key={link.to}>

@@ -7,7 +7,7 @@ import './Navbar.css'
 const links = [
   { to: '/', label: 'Inicio', match: (p: string) => p === '/' },
   { to: '/entradas', label: 'Entradas', match: (p: string) => p.startsWith('/entradas') },
-  { to: '/explora', label: 'Explora', match: (p: string) => p.startsWith('/explora') || p.startsWith('/mapa') || p.startsWith('/croquis') || p.startsWith('/fauna') },
+  { to: '/explorar', label: 'Explorar', match: (p: string) => p.startsWith('/explorar') || p === '/explora' || p.startsWith('/mapa') || p.startsWith('/croquis') || p.startsWith('/fauna') },
   { to: '/blog', label: 'Blog', match: (p: string) => p.startsWith('/blog') },
 ]
 

@@ -1,4 +1,4 @@
-export const VISIT_STATES = { available: 'Disponible para la visita', unavailable: 'Temporalmente no disponible', maintenance: 'Recinto en mantenimiento', unknown: 'Disponibilidad sin verificar' }
+export const VISIT_STATES = { available: 'Disponible para la visita', unavailable: 'Especie en cuarentena', maintenance: 'Recinto en mantenimiento', unknown: 'Disponibilidad sin verificar' }
 export const PUBLICATIONS = ['published', 'draft', 'archived']
 const slugPattern = /^[a-z0-9]+(?:-[a-z0-9]+)*$/
 
@@ -24,7 +24,7 @@ export function validateSpecies(raw) {
   if (!raw || typeof raw !== 'object') throw new Error('Ficha inválida.')
   const slug = text(raw.slug, 'la URL', 100, true)
   if (!slugPattern.test(slug)) throw new Error('La URL solo admite letras minúsculas, números y guiones.')
-  if (!PUBLICATIONS.includes(raw.publication) || !['available', 'unavailable'].includes(raw.visitStatus)) throw new Error('Estado inválido.')
+  if (!PUBLICATIONS.includes(raw.publication) || !['available', 'unavailable', 'maintenance'].includes(raw.visitStatus)) throw new Error('Estado inválido.')
   const profile = raw.profile
   if (!profile || profile.slug !== slug) throw new Error('La URL y la ficha no coinciden.')
   const result = { slug }
@@ -69,6 +69,7 @@ export function validateEnclosure(raw) {
 }
 export function visitState(species, enclosures, verified = true) {
   if (!verified) return 'unknown'
+  if (species.visitStatus === 'maintenance') return 'maintenance'
   const assigned = enclosures.filter(e=>species.enclosureIds.includes(e.id))
   if (assigned.length && assigned.every(e=>e.status==='maintenance')) return 'maintenance'
   if (species.visitStatus==='unavailable' || !assigned.length) return 'unavailable'

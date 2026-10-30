@@ -31,6 +31,15 @@ export function MapPinIcon({ className = 'size-5' }: IconProps) {
   )
 }
 
+export function DisclosureIcon({ expanded, className = 'size-5' }: IconProps & { expanded: boolean }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true" className={className}>
+      <path d="M5 12h14" />
+      {!expanded && <path d="M12 5v14" />}
+    </svg>
+  )
+}
+
 export function ArrowRightIcon({ className = 'size-4' }: IconProps) {
   return (
     <svg

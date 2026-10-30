@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import type { FormEvent, ReactNode } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowRightIcon, CheckIcon, LockIcon } from '../components/icons'
+import { CheckIcon, LockIcon } from '../components/icons'
 import { saveRequest } from '../features/requests/requests.store'
 import { DOCUMENT_TYPES, validateDocument } from '../features/requests/documents'
 import type { DocumentDetails, DocumentErrors } from '../features/requests/documents'
@@ -165,7 +165,7 @@ export default function MesaDePartesPage() {
               Autorizo el uso de mis datos de contacto y del documento por el personal autorizado para atender esta presentación.
             </label>
             {errors.consent && <p id="mp-consent-error" className="mt-2 text-sm text-red-700">{errors.consent}</p>}
-            <button type="submit" disabled={submitting} className={`${primaryButton} mt-6 w-full sm:w-auto`}>{submitting ? 'Enviando documento…' : 'Enviar documento'}<ArrowRightIcon className="size-4" /></button>
+            <button type="submit" disabled={submitting} className={`${primaryButton} mt-6 w-full sm:w-auto`}>{submitting ? 'Enviando documento…' : 'Enviar documento'}</button>
             <p role="status" className="mt-3 text-xs leading-relaxed text-muted-foreground">{submitting ? 'Espera a que aparezca tu código de registro. No cierres esta página.' : 'Al completar el envío obtendrás un código de registro en esta página.'}</p>
           </fieldset>
         </form>

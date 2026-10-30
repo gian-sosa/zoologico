@@ -18,12 +18,12 @@ const NotFoundPage = lazy(() => import('../pages/NotFoundPage'))
 
 function LegacyAnimalRedirect() {
   const { slug } = useParams<{ slug: string }>()
-  return <Navigate to={slug ? `/fauna/${slug}` : '/explora#fauna'} replace />
+  return <Navigate to={slug ? `/fauna/${slug}` : '/explorar#fauna'} replace />
 }
 
 function LegacyMapRedirect() {
   const { search, hash } = useLocation()
-  return <Navigate to={`/explora${search}${hash === '#directorio' ? '#fauna' : hash}`} replace />
+  return <Navigate to={`/explorar${search}${hash === '#directorio' ? '#fauna' : hash}`} replace />
 }
 
 export default function AppRouter() {
@@ -32,10 +32,11 @@ export default function AppRouter() {
       <Routes>
         <Route element={<RootLayout />}>
           <Route index element={<HomePage />} />
-          <Route path="fauna" element={<Navigate to="/explora#fauna" replace />} />
+          <Route path="fauna" element={<Navigate to="/explorar#fauna" replace />} />
           <Route path="fauna/:slug" element={<AnimalPage />} />
           <Route path="entradas" element={<TicketsPage />} />
-          <Route path="explora" element={<MapaPage />} />
+          <Route path="explorar" element={<MapaPage />} />
+          <Route path="explora" element={<LegacyMapRedirect />} />
           <Route path="mapa" element={<LegacyMapRedirect />} />
           <Route path="croquis" element={<LegacyMapRedirect />} />
           <Route path="mesadepartes" element={<MesaDePartesPage />} />
@@ -43,7 +44,7 @@ export default function AppRouter() {
           <Route path="libro-de-reclamaciones" element={<ClaimsPage />} />
           <Route path="blog" element={<CommunityPage />} />
           {/* Redirecciones desde rutas anteriores */}
-          <Route path="animales" element={<Navigate to="/explora#fauna" replace />} />
+          <Route path="animales" element={<Navigate to="/explorar#fauna" replace />} />
           <Route path="animales/:slug" element={<LegacyAnimalRedirect />} />
           <Route path="comunidad" element={<Navigate to="/blog" replace />} />
           {/* Administración (rol administrador) */}

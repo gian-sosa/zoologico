@@ -5,7 +5,7 @@ export interface PageMetadata { title: string; description: string }
 const pages: Record<string, readonly [string, string]> = {
   '/': ['Inicio', 'Prepara tu visita al Parque Zoológico La Totorilla en Ayacucho: horarios, tarifas, mapa y fichas educativas de fauna.'],
   '/entradas': ['Entradas y tarifas', 'Consulta las tarifas de ingreso y parqueo, el horario y las recomendaciones para visitar La Totorilla.'],
-  '/explora': ['Explora el zoológico', 'Recorre el croquis de La Totorilla, busca un animal por nombre o recinto y abre su ficha educativa.'],
+  '/explorar': ['Explorar el zoológico', 'Recorre el croquis de La Totorilla, busca una especie por nombre o recinto y abre su ficha educativa.'],
   '/blog': ['Comunidad Totorilla', 'Comparte fotografías de tu visita y descubre los recuerdos de la comunidad de La Totorilla.'],
   '/mesadepartes': ['Mesa de Partes', 'Presenta solicitudes y documentos dirigidos al Parque Zoológico La Totorilla.'],
   '/libro-de-reclamaciones': ['Libro de Reclamaciones', 'Consulta el Libro de Reclamaciones de La Totorilla y registra un reclamo o queja cuando el canal esté habilitado.'],

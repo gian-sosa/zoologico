@@ -87,8 +87,13 @@ export default function FaunaManager({onEditingChange}: {onEditingChange: (value
   function confirmDelete(record: SpeciesRecord|EnclosureRecord) {setError(''); setNotice(''); setDeletion(record)}
   const normalize = (value: string) => value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
   const needle = normalize(query.trim())
-  const filteredSpecies = data.species.filter(s => normalize(`${s.profile.name} ${s.slug} ${data.enclosures.filter(e => s.enclosureIds.includes(e.id)).map(e => e.n).join(' ')}`).includes(needle))
-  const filteredEnclosures = data.enclosures.filter(e => normalize(`${e.n} ${e.name}`).includes(needle))
+  const firstEnclosure = (ids: string[]) => Math.min(...data.enclosures.filter(e => ids.includes(e.id)).map(e => e.n))
+  const filteredSpecies = data.species.filter(s => normalize(`${s.profile.name} ${s.slug} ${data.enclosures.filter(e => s.enclosureIds.includes(e.id)).map(e => e.n).join(' ')}`).includes(needle)).sort((a, b) => {
+    const firstA = firstEnclosure(a.enclosureIds)
+    const firstB = firstEnclosure(b.enclosureIds)
+    return firstA === firstB ? 0 : firstA < firstB ? -1 : 1
+  })
+  const filteredEnclosures = data.enclosures.filter(e => normalize(`${e.n} ${e.name}`).includes(needle)).sort((a, b) => a.n - b.n)
   const resultCount = view === 'species' ? filteredSpecies.length : filteredEnclosures.length
 
   return <section className="fauna-editor" aria-label="Gestión de fauna y recintos">
@@ -120,15 +125,15 @@ export default function FaunaManager({onEditingChange}: {onEditingChange: (value
         <p className="fauna-hint" role="status">{resultCount} {view === 'species' ? 'fichas' : 'recintos'} en esta vista.</p>
         <ul className="fauna-list">
           {view === 'species' ? filteredSpecies.map(s => <li key={s.slug}>
-            <div><h3 className="font-heading text-xl font-semibold">{s.profile.name}</h3><p className="fauna-hint">{publications[s.publication]} · {s.profile.quiz.length} preguntas · Recintos {data.enclosures.filter(e => s.enclosureIds.includes(e.id)).map(e => e.n).join(', ') || 'sin asignar'}</p><VisitStatus status={visitState(s, data.enclosures, ready)}/></div>
+            <div><p className="mb-1 text-sm text-muted-foreground">Recintos <strong className="text-lg font-semibold text-primary tabular-nums">{data.enclosures.filter(e => s.enclosureIds.includes(e.id)).map(e => e.n).sort((a, b) => a - b).join(', ') || 'sin asignar'}</strong></p><h3 className="font-heading text-xl font-semibold">{s.profile.name}</h3><p className="fauna-hint">{publications[s.publication]} · {s.profile.quiz.length} preguntas</p><VisitStatus status={visitState(s, data.enclosures, ready)}/></div>
             <div className="fauna-actions">
-              <button type="button" disabled={busy || loading} onClick={() => {setSpecies(s); setNotice(''); setError('')}}>Editar {s.profile.name}</button>
-              {s.publication === 'published' && <Link to={`/fauna/${s.slug}`} target="_blank" rel="noopener noreferrer">Ver ficha<span className="sr-only"> (nueva pestaña)</span></Link>}
-              <button type="button" disabled={!ready || busy || loading} onClick={() => confirmDelete(s)}>Eliminar {s.profile.name}</button>
+              {s.publication === 'published' && <Link to={`/fauna/${s.slug}`} target="_blank" rel="noopener noreferrer" aria-label={`Ver ${s.profile.name} (nueva pestaña)`}>Ver</Link>}
+              <button type="button" aria-label={`Editar ${s.profile.name}`} disabled={busy || loading} onClick={() => {setSpecies(s); setNotice(''); setError('')}}>Editar</button>
+              <button type="button" aria-label={`Eliminar ${s.profile.name}`} disabled={!ready || busy || loading} onClick={() => confirmDelete(s)}>Eliminar</button>
             </div>
           </li>) : filteredEnclosures.map(e => <li key={e.id}>
             <div><h3 className="font-heading text-xl font-semibold">{e.n}. {e.name}</h3><p className="fauna-hint">{e.status === 'open' ? 'Abierto' : 'En mantenimiento'} · {e.position ? `X ${e.position[0]}, Y ${e.position[1]}` : 'Sin punto en el mapa'}</p></div>
-            <div className="fauna-actions"><button type="button" disabled={!ready || busy || loading} onClick={() => {setEnclosure(e); setNotice(''); setError('')}}>Editar recinto {e.n}</button><button type="button" disabled={!ready || busy || loading} onClick={() => confirmDelete(e)}>Eliminar recinto {e.n}</button></div>
+            <div className="fauna-actions"><button type="button" aria-label={`Editar recinto ${e.n}`} disabled={!ready || busy || loading} onClick={() => {setEnclosure(e); setNotice(''); setError('')}}>Editar</button><button type="button" aria-label={`Eliminar recinto ${e.n}`} disabled={!ready || busy || loading} onClick={() => confirmDelete(e)}>Eliminar</button></div>
           </li>)}
         </ul>
         {!resultCount && <p className="mt-4">{query ? 'No encontramos registros con esa búsqueda.' : 'Todavía no hay registros. Crea el primero o aplica la importación inicial de las fichas existentes.'}</p>}

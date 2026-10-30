@@ -4,7 +4,7 @@ export interface SpeciesRecord {
   slug: string
   profile: Animal
   publication: 'published' | 'draft' | 'archived'
-  visitStatus: 'available' | 'unavailable'
+  visitStatus: 'available' | 'unavailable' | 'maintenance'
   publicNotice: string
   enclosureIds: string[]
   version: number

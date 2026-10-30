@@ -1,6 +1,5 @@
 import { Link } from 'react-router-dom'
 import PageHeader from '../components/PageHeader'
-import { ArrowRightIcon } from '../components/icons'
 import { useTariffs, formatTariff } from '../features/tickets/prices.store'
 import { VISITOR_RULES } from '../features/zoo/visitor-rules'
 import { SITE } from '../shared/site'
@@ -28,13 +27,13 @@ export default function TicketsPage() {
             <div><dt>Nos encuentras en</dt><dd>{SITE.address}</dd></div>
           </dl>
           <div className="visit-links">
-            <a href={directionsUrl} target="_blank" rel="noopener noreferrer" className="inner-link">Cómo llegar <ArrowRightIcon /><span className="sr-only"> (se abre en otra pestaña)</span></a>
-            <Link to="/explora" className="inner-link">Ver mapa del zoo <ArrowRightIcon /></Link>
+            <a href={directionsUrl} target="_blank" rel="noopener noreferrer" className="inner-link">Cómo llegar<span className="sr-only"> (se abre en otra pestaña)</span></a>
+            <Link to="/explorar" className="inner-link">Ver mapa del zoo</Link>
           </div>
           <div className="visit-school">
             <h3>¿Vienes con tus estudiantes?</h3>
             <p>Descuento especial para instituciones educativas públicas.</p>
-            <Link to="/mesadepartes" className="inner-link">Presentar solicitud en Mesa de Partes <ArrowRightIcon /></Link>
+            <Link to="/mesadepartes" className="inner-link">Presentar solicitud en Mesa de Partes</Link>
           </div>
         </section>
 

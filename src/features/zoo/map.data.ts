@@ -83,7 +83,7 @@ export const MAP_ENCLOSURES: MapEnclosure[] = entries.map(([n, name, position]) 
   }))]
   return {
     n, name, position, animalSlugs,
-    href: animalSlugs.length === 1 ? `/fauna/${animalSlugs[0]}` : `/explora?recinto=${n}#fauna`,
+    href: animalSlugs.length === 1 ? `/fauna/${animalSlugs[0]}` : `/explorar?recinto=${n}#fauna`,
   }
 })
 

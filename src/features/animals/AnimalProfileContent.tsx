@@ -19,7 +19,6 @@ export default function AnimalProfileContent({ animal, version = 0, children, pr
     <section className="inner-container animal-intro" aria-labelledby={`${id}-animal`}>
       <div className="animal-intro-copy">
         <Heading id={`${id}-animal`}>{animal.name || 'Ficha sin nombre'}</Heading>
-        {children}
         <p className="animal-scientific">{animal.scientificName}</p>
         <p className="animal-description">{animal.description}</p>
         {animal.identificationNote && <p className="mt-5 text-muted-foreground"><strong>Identificación por confirmar.</strong> {animal.identificationNote}</p>}
@@ -29,14 +28,12 @@ export default function AnimalProfileContent({ animal, version = 0, children, pr
       </div>
       {animal.heroImage && <figure className="animal-figure">
         <img src={animalImageSrc(animal.heroImage)} alt={animal.imageIsPlaceholder ? 'Imagen provisional de otra especie, pendiente de sustitución' : animal.imageAlt || `Representación de ${animal.name.toLowerCase()} en su entorno natural`} width={960} height={720} fetchPriority={preview ? 'auto' : 'high'} />
-        <figcaption>{animal.imageIsPlaceholder ? `Imagen provisional reutilizada. No representa a ${animal.name.toLowerCase()}.` : `${animal.name} · Imagen ilustrativa del catálogo`}</figcaption>
-      </figure>}
+        {animal.imageIsPlaceholder && <figcaption>Imagen provisional reutilizada. No representa a {animal.name.toLowerCase()}.</figcaption>}
+        {children && <div className="mt-3">{children}</div>}
+       </figure>}
+      {!animal.heroImage && children && <div>{children}</div>}
     </section>
     <div className="inner-container animal-content space-y-14">
-      {!!animal.images?.length && <section aria-labelledby={`${id}-gallery`}>
-        <h2 id={`${id}-gallery`} className="text-3xl">Galería</h2>
-        <div className="animal-gallery mt-6">{animal.images.map((image, i) => <figure key={i}><img src={image.src} alt={image.alt} loading="lazy" width={960} height={720} />{image.caption && <figcaption>{image.caption}</figcaption>}</figure>)}</div>
-      </section>}
       {!!animal.stats.length && <section aria-labelledby={`${id}-stats`}>
         <h2 id={`${id}-stats`} className="text-3xl">Datos clave</h2>
         <dl className="animal-stats mt-6 grid grid-cols-2 lg:grid-cols-4">{animal.stats.map((stat, i) => <div key={i}><dt className="text-muted-foreground">{stat.label}</dt><dd className="mt-2 font-heading text-xl font-semibold sm:text-2xl">{stat.value}</dd></div>)}</dl>

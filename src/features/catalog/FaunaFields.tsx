@@ -16,6 +16,8 @@ export function MediaField({label,value,onChange,audio=false,onBusy}:{label:stri
   const [error,setError]=useState('')
   const [busy,setBusy]=useState(false)
   const inFlight=useRef(false)
+  const fileInput=useRef<HTMLInputElement>(null)
+  const fileName=value?value.split(/[?#]/)[0].split('/').pop()||value:''
   async function upload(file:File) {
     if(inFlight.current)return
     inFlight.current=true
@@ -36,9 +38,12 @@ export function MediaField({label,value,onChange,audio=false,onBusy}:{label:stri
     } catch(cause) {setError(cause instanceof TypeError?'No se pudo conectar con el almacenamiento. Conservamos el recurso anterior.':cause instanceof Error?cause.message:'No se pudo subir el recurso.')}
     finally {inFlight.current=false;setBusy(false);onBusy(false)}
   }
-  return <div className="fauna-field--wide"><TextField label={label} value={value} onChange={onChange}/>
-    <label className="fauna-field mt-3"><span>{audio?'Subir audio MP3, OGG o WAV (hasta 3 MB)':'Subir JPG, PNG o WebP (original hasta 10 MB)'}</span><input type="file" disabled={busy} accept={audio?'.mp3,.ogg,.wav':'image/jpeg,image/png,image/webp'} onChange={e=>{const file=e.target.files?.[0];e.target.value='';if(file)void upload(file)}}/></label>
-    <p className="fauna-hint">Los recursos del catálogo son públicos. No subas datos personales ni información veterinaria privada.</p>
+  return <div className="fauna-field--wide">
+    <div className="fauna-actions"><button type="button" disabled={busy} aria-label={label} onClick={()=>fileInput.current?.click()}>{busy?'Subiendo…':audio?'Subir audio':'Subir imagen'}</button><span className="fauna-hint min-w-0 break-all">{value ? `${audio?'Audio actual':'Imagen actual'}: ${fileName}` : audio?'Sin audio':'Sin imagen'}</span></div>
+    <input ref={fileInput} type="file" hidden disabled={busy} aria-label={label} accept={audio?'.mp3,.ogg,.wav':'image/jpeg,image/png,image/webp'} onChange={e=>{const file=e.target.files?.[0];e.target.value='';if(file)void upload(file)}}/>
+    <p className="fauna-hint mt-2">{audio?'MP3, OGG o WAV · Hasta 3 MB':'JPG, PNG o WebP · Hasta 10 MB'}</p>
+    {value && (audio ? <audio key={value} src={value} controls preload="none" aria-label="Previsualizar audio actual" className="mt-3 w-full max-w-md"/> : <img src={value} alt="Vista previa de la imagen actual" className="mt-3 max-h-64 w-auto max-w-full rounded-xl object-contain"/>)}
+    {value && <div className="fauna-actions mt-3"><button type="button" disabled={busy} onClick={()=>{if(window.confirm(audio?'¿Estás seguro de que quieres eliminar el audio de esta ficha? El cambio se aplicará al guardar.':'¿Estás seguro de que quieres eliminar la imagen de esta ficha? El cambio se aplicará al guardar.'))onChange('')}}>{audio?'Eliminar audio':'Eliminar imagen'}</button></div>}
     {busy&&<p role="status">Preparando y subiendo recurso…</p>}{error&&<p role="alert" className="fauna-error">{error}</p>}
   </div>
 }

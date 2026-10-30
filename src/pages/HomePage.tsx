@@ -6,14 +6,6 @@ import { SITE } from '../shared/site'
 import './HomePage.css'
 import TariffStatus from '../components/TariffStatus'
 
-function Arrow({ down = false }: { down?: boolean }) {
-  return (
-    <svg className={`home-arrow${down ? ' home-arrow--down' : ''}`} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M4 12h15M13 5l7 7-7 7" />
-    </svg>
-  )
-}
-
 const experiencePoints = [
   { title: 'Para toda la familia', text: 'Diversión y aprendizaje para todas las edades.' },
   { title: 'Aprende jugando', text: 'Talleres, charlas y recorridos guiados.' },
@@ -33,8 +25,8 @@ export default function HomePage() {
             <h1 id="home-heading">Parque Zoológico <span>La Totorilla</span></h1>
             <div className="home-intro-copy">
               <p>Un encuentro con la vida silvestre en Ayacucho. Conservación, educación y naturaleza para toda la familia.</p>
-              <a href="#tarifas" className="home-button home-button--sun">Consulta las tarifas <Arrow down /></a>
-              <Link to="/explora" className="home-text-link">Ver mapa del zoo <Arrow /></Link>
+              <a href="#tarifas" className="home-button home-button--sun">Consulta las tarifas</a>
+              <Link to="/explorar" className="home-text-link">Ver mapa del zoo</Link>
             </div>
           </div>
         </div>
@@ -58,11 +50,11 @@ export default function HomePage() {
                   <dd>{SITE.address}</dd>
                 </div>
               </dl>
-              <a href="#como-llegar" className="home-text-link">Cómo llegar <Arrow down /></a>
+              <a href="#como-llegar" className="home-text-link">Cómo llegar</a>
               <div className="home-school-visit">
                 <h3>¿Vienes con tus estudiantes?</h3>
                 <p>Accede a un descuento especial para instituciones educativas públicas.</p>
-                <Link to="/mesadepartes" className="home-text-link">Presentar solicitud en Mesa de Partes <Arrow /></Link>
+                <Link to="/mesadepartes" className="home-text-link">Presentar solicitud en Mesa de Partes</Link>
               </div>
             </div>
 
@@ -88,7 +80,7 @@ export default function HomePage() {
               </div>
               <p className="home-payment-note">Entradas <strong>solo en boletería y en efectivo.</strong> No hay venta ni reserva online.</p>
               <TariffStatus status={status} onRetry={refresh} />
-              <a href="#antes-de-venir" className="home-text-link">Recomendaciones para tu visita <Arrow down /></a>
+              <a href="#antes-de-venir" className="home-text-link">Recomendaciones para tu visita</a>
             </div>
           </div>
         </div>
@@ -99,7 +91,7 @@ export default function HomePage() {
           <img src="/home/entrada.webp" alt="Ingreso al Parque Zoológico La Totorilla, con su fachada verde y portón azul" width="1440" height="1084" loading="lazy" className="home-entrance-image" />
           <figcaption>
             <div><strong>Te esperamos en Ayacucho</strong><span>{SITE.address}</span></div>
-            <a href={directionsUrl} target="_blank" rel="noopener noreferrer" className="home-text-link">Cómo llegar en Google Maps <Arrow /><span className="sr-only"> (se abre en otra pestaña)</span></a>
+            <a href={directionsUrl} target="_blank" rel="noopener noreferrer" className="home-text-link">Cómo llegar en Google Maps<span className="sr-only"> (se abre en otra pestaña)</span></a>
           </figcaption>
         </figure>
       </section>
@@ -125,7 +117,7 @@ export default function HomePage() {
             <dl className="home-experience-points">
               {experiencePoints.map((point) => <div key={point.title}><dt>{point.title}</dt><dd>{point.text}</dd></div>)}
             </dl>
-            <Link to="/explora#fauna" className="home-button home-button--ink">Descubre nuestra fauna <Arrow /></Link>
+            <Link to="/explorar#fauna" className="home-button home-button--ink">Descubre nuestra fauna</Link>
           </div>
           <figure className="home-fauna-figure">
             <img src="/home/monochoro.webp" alt="Representación de un mono choro entre montañas y vegetación" width="960" height="468" loading="lazy" />
@@ -147,20 +139,20 @@ export default function HomePage() {
           </div>
           <div className="home-history-details">
             <details>
-              <summary>Misión y visión <Arrow down /></summary>
+              <summary>Misión y visión <span className="home-disclosure-indicator" aria-hidden="true" /></summary>
               <div className="home-disclosure-content">
                 <h4>Misión</h4><p>{ZOO_HISTORY.mission}</p>
                 <h4>Visión</h4><p>{ZOO_HISTORY.vision}</p>
               </div>
             </details>
             <details>
-              <summary>Nuestros valores <Arrow down /></summary>
+              <summary>Nuestros valores <span className="home-disclosure-indicator" aria-hidden="true" /></summary>
               <dl className="home-disclosure-content home-values">
                 {ZOO_HISTORY.values.map((value) => <div key={value.title}><dt>{value.title}</dt><dd>{value.text}</dd></div>)}
               </dl>
             </details>
             <details>
-              <summary>Hitos del parque <Arrow down /></summary>
+              <summary>Hitos del parque <span className="home-disclosure-indicator" aria-hidden="true" /></summary>
               <ol className="home-disclosure-content home-timeline">
                 {ZOO_HISTORY.milestones.map((milestone) => <li key={milestone.year + milestone.title}><span>{milestone.year}</span><div><h4>{milestone.title}</h4><p>{milestone.text}</p></div></li>)}
               </ol>
@@ -172,7 +164,7 @@ export default function HomePage() {
       <section aria-labelledby="close-heading" className="home-close">
         <div className="home-container home-close-inner">
           <div><h2 id="close-heading">Tu próxima parada: La Totorilla.</h2><p>Ven con tu familia o amigos. Te esperamos todos los días.</p></div>
-          <a href="#visita" className="home-button home-button--ink">Planifica tu visita <Arrow /></a>
+          <a href="#visita" className="home-button home-button--ink">Planifica tu visita</a>
         </div>
       </section>
     </main>

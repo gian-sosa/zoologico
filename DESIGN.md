@@ -213,7 +213,7 @@ Superficies planas, sin sombras ni velos decorativos: el cambio de color, el esp
 
 ## Shapes
 
-Curvas suaves en acciones y fotografías; radios definidos en frontmatter, con una escala menor para móvil. Las filas y disclosures no llevan contenedores individuales. Flechas SVG de 22px y trazo consistente, no caracteres tipográficos usados como iconos.
+Curvas suaves en acciones y fotografías; radios definidos en frontmatter, con una escala menor para móvil. Las filas y disclosures no llevan contenedores individuales. Los enlaces no llevan flechas decorativas.
 
 ## Components
 
@@ -227,7 +227,7 @@ Un solo panel bosque contiene ingreso y parqueo con títulos explícitos, listas
 
 ### Disclosures
 
-`details`/`summary` nativos, divisores y cabeceras de al menos 76px. Se pueden abrir varios a la vez y operar con teclado. La flecha cambia orientación al abrir, sin esconder contenido mediante animaciones.
+`details`/`summary` nativos, divisores y cabeceras de al menos 76px. Se pueden abrir varios a la vez y operar con teclado. Un indicador «+» cambia a «−» al abrir, sin esconder contenido mediante animaciones. Las curiosidades de fauna comparten estos indicadores.
 
 ### Photography and illustration
 
