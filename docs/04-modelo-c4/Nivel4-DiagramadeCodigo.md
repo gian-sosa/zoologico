@@ -1,83 +1,98 @@
-# C4 · Nivel 4 — Código y colaboraciones
+# Modelo C4 · Nivel 4: Código del módulo Catálogo
 
-[Índice general](../README.md) · [Anterior: componentes](Nivel3-Diagrama-de-Componentes.md) · [Diseño interno de Comunidad](../03-diseño-de-software/diseño-interno/diseño-interno-de-modulos.md)
+[Índice](../README.md) · [C3 · Componentes](Nivel3-Diagrama-de-Componentes.md) · [Diseño interno](../03-diseño-de-software/diseño-interno/diseño-interno-de-modulos.md)
 
-> **Componente detallado:** Reclamaciones y correo de constancias. **Notación:** tipos UML simplificados y secuencia. **Alcance:** contratos y funciones existentes; no clases de dominio inventadas.
+## Alcance
 
-## 1. Objetivo
+Ampliamos el **componente Catálogo del C3** con **funciones existentes**: edición de una especie, comprobación del administrador, validación del cambio, caso de uso y repositorio Supabase. Los nodos representan funciones/contratos reales, no clases UML inventadas.
 
-Mostrar cómo se conectan estructuras de datos, validador, servicio del navegador, handler HTTP y helper de correo. Se elige Reclamaciones porque la idempotencia y la conservación de evidencia necesitan una explicación más precisa que un dibujo de tres cajas.
+## Diagrama C4 · Código (Mermaid)
 
-| Aspecto | Descripción |
-|---|---|
-| Pregunta | ¿Qué tipos y funciones colaboran para registrar y recuperar una hoja? |
-| Audiencia | Desarrolladores y revisores técnicos. |
-| Tipos reales | `ClaimFields`, `ClaimsProvider`, `ClaimReceipt` y `StoredClaim`. |
-| Funciones reales | `validateClaim`, `submitClaim`, `handler`, `sendClaimReceipt`. |
-| Persistencia | `consumer_claims`, clave única de envío, hash y secuencia. |
-| Qué no se representa | Una arquitectura de clases Controller/UseCase/Repository que no existe en el repositorio. |
+```mermaid
+flowchart LR
+    UI["FaunaManager.tsx<br/>Pantalla administrativa"] -->|saveCatalogChange; POST /api/fauna + JWT| CTRL["catalogController(resolve)<br/>presentation/catalog.mjs"]
+    CTRL -->|Verifica token y membresía| ID["identity.catalogAdmin(...)<br/>core/auth/identity.mjs"]
+    CTRL -->|change(body, actor)| UC["createCatalog(...).change<br/>application/catalog.mjs"]
+    UC -->|Valida y normaliza| DOM["catalogChange(body)<br/>domain/change.mjs"]
+    DOM --> RULE["validateSpecies / validateEnclosure<br/>shared/fauna.mjs"]
+    UC --> PORT["Contrato repository.change/read<br/>Puerto de aplicación"]
+    INF["catalogRepository(db)<br/>infrastructure/repository.mjs"] -. Implementa .-> PORT
+    INF --> RPC[("PostgreSQL · RPC<br/>zoo_catalog_change / zoo_catalog_read")]
+    COMP["catalogModule(...)<br/>index.mjs · composición"] -. Inyecta controlador, caso de uso y repositorio .-> UC
+    COMP -. Crea adaptador .-> INF
+    COMP -. Crea handler .-> CTRL
+    classDef domain fill:#fff7ed,stroke:#f59e0b,color:#78350f
+    classDef database fill:#dcfce7,stroke:#16a34a,color:#14532d
+    class DOM,RULE domain
+    class RPC database
+```
 
-## 2. Diagrama de estructuras de datos
+**Nota de dependencias:** `PORT` designa el **contrato de objeto funcional** que `createCatalog` consume, no una clase/archivo `interface` independiente. El flujo de ejecución hacia la persistencia y las dependencias estáticas **no son la misma cosa**: la aplicación no importa directamente el SDK.
 
-![Contratos de datos de reclamaciones](../img/nivel4-contratos.png)
+## Funciones y código fuente
 
-`ClaimFields` se muestra resumido; el contrato completo está en `shared/claims.d.mts` y los valores/validaciones en `shared/claims.mjs`. Los tipos TypeScript desaparecen al compilar: **no son clases instanciadas ni validación automática en tiempo de ejecución**. Por eso la API ejecuta `validateClaim` antes de persistir.
-
-### Notación
-
-| Símbolo | Significado en esta vista | Límite |
+| Función o contrato | Archivo | Responsabilidad |
 |---|---|---|
-| Caja `interface` / `type` | Estructura del contrato de datos. | No es una implementación orientada a objetos. |
-| Flecha con nombre de campo | Un contrato contiene un dato con ese tipo. | No implica propiedad de infraestructura ni ciclo de vida independiente. |
-| Flecha `extends` | `StoredClaim` amplía `ClaimReceipt`. | No representa herencia entre servicios o controladores. |
+| `saveCatalogChange(body)` | `src/features/catalog/catalog.store.ts`; importado por fachada `src/modules/catalog/application/index.ts`. | Invoca la API y actualiza caché. |
+| `FaunaManager` | `src/modules/catalog/presentation/FaunaManager.tsx`. | Formulario y edición con estado local. |
+| `catalogController(resolve)` | `server/modules/catalog/presentation/catalog.mjs`. | Método GET/POST, body JSON, token, respuesta HTTP. |
+| `identity.catalogAdmin(...)` | `server/core/auth/identity.mjs`. | Token, dominio y membresía `photo_admins`. |
+| `createCatalog({ repository, images, newId })` | `server/modules/catalog/application/catalog.mjs`. | Casos `read/change/upload`, coordinación por puertos. |
+| `catalogChange(body)` | `server/modules/catalog/domain/change.mjs`. | Acción, versión, especie/recinto. |
+| `validateSpecies` / `validateEnclosure` | `shared/fauna.mjs`. | Validación pura. |
+| `catalogRepository(db)` | `server/modules/catalog/infrastructure/repository.mjs`. | Implementa `read/change/upload` sobre RPC/Storage. |
+| `zoo_catalog_change` / `zoo_catalog_read` | `supabase/migrations/20261027200802_fauna_cms.sql`. | Persistencia, lectura, versión y autorización SQL. |
 
-## 3. Funciones y archivos
+## Secuencia · Guardar una especie
 
-| Unidad | Archivo real | Responsabilidad / firma resumida |
-|---|---|---|
-| `control` y `register` de la página | `src/pages/ClaimsPage.tsx`. | Construir campos, validar interacción y llamar al servicio con una clave de envío conservada. |
-| `claimsSettings()` | `src/features/claims/claims.service.ts`. | Leer identificación del proveedor y disponibilidad. |
-| `submitClaim(details, submissionKey)` | Mismo servicio. | POST JSON; transformar error/respuesta en resultado del formulario. |
-| `validateClaim(input)` | `shared/claims.mjs`. | Normalizar y devolver `{ value, errors }`. |
-| `handler(req, res)` | `api/claims.mjs`. | Validar HTTP/configuración, calcular hash, insertar/recuperar y coordinar copia. |
-| `claimEmail(details)` | `shared/claims.mjs`. | Seleccionar correo del consumidor o representante. |
-| `claimSheetEntries(details)` | Mismo módulo compartido. | Preparar etiquetas y valores para hoja/correo. |
-| `sendClaimReceipt(db, claim)` | `server/claim-mail.mjs`. | Construir HTML escapado, pedir envío y registrar aceptación; devolver pendiente ante fallo. |
-| `listClaims(page)` | Servicio del navegador. | Leer 50 hojas bajo permisos del personal. |
+```mermaid
+sequenceDiagram
+  actor A as Administrador
+  participant UI as FaunaManager React
+  participant API as catalogController
+  participant ID as identity.catalogAdmin
+  participant UC as createCatalog.change
+  participant DOM as catalogChange
+  participant R as catalogRepository
+  participant DB as PostgreSQL RPC
+  A->>UI: Editar y guardar especie
+  UI->>API: POST /api/fauna (JSON + JWT + version)
+  API->>ID: catalogAdmin(authorization)
+  ID-->>API: id de actor autorizado
+  API->>UC: change(body, actor)
+  UC->>DOM: catalogChange(body)
+  DOM-->>UC: action, record y version validados
+  UC->>R: change(change, actor)
+  R->>DB: zoo_catalog_change(p_expected=version)
+  alt Escritura confirmada
+    DB-->>R: Éxito
+    R-->>UC: Éxito
+    UC->>R: read(admin=true)
+    R->>DB: zoo_catalog_read
+    DB-->>R: Catálogo actualizado
+    R-->>UC: Catálogo
+    UC-->>API: Catálogo
+    API-->>UI: HTTP 200 JSON
+  else Versión obsoleta
+    DB-->>R: Error 40001
+    R-->>API: Error propagado
+    API-->>UI: HTTP 409 VERSION_CONFLICT
+  end
+```
 
-## 4. Dependencias de código
+## ¿Qué es «validación de entrada»?
 
-![Dependencias de código de reclamaciones](../img/nivel4-dependencias.png)
+1. **Presentación:** comprobar método HTTP, Content-Type JSON, estructura legible del cuerpo y versión entera no negativa; verificar identidad y membresía.
+2. **Dominio:** validar acción permitida, slug, entidad especie o recinto y sus campos mediante `catalogChange`, `validateSpecies` / `validateEnclosure`.
+3. **Persistencia:** aplicar constraints, RLS y RPC transaccional, incluida la versión esperada para no sobreescribir cambios concurrentes.
 
-Solo las flechas marcadas HTTP cruzan un límite remoto. El resto son imports/llamadas. El navegador y servidor comparten reglas puras, no el cliente privilegiado ni una instancia del handler.
+Las comprobaciones de interfaz mejoran la experiencia, pero **no sustituyen autorización del servidor ni integridad SQL**.
 
-## 5. Secuencia: registrar una reclamación y reintentar
+## Delimitaciones
 
-![Secuencia de registro y reintento de reclamaciones](../img/nivel4-secuencia.png)
+- El ejemplo es el **cambio de datos del catálogo**: la subida de medios utiliza otro handler (`/api/fauna-media`).
+- El código usa funciones ESM y contratos de objeto; no se presentan clases, interfaces TypeScript inventadas ni microservicios.
+- La presencia del diagrama no certifica disponibilidad o rendimiento del despliegue.
+- Este nivel corresponde al **backend del módulo Catálogo**; la UI aparece como consumidor externo al componente ampliado.
 
-El diagrama resume el camino donde existe destinatario y la copia no estaba aceptada. Si no se indicó correo, el estado es `not_requested`; si ya figura `sent`, el helper no vuelve a enviarla. El conflicto de hash finaliza antes de correo/respuesta de éxito.
-
-## 6. Reglas, errores y persistencia
-
-| Regla / condición | Implementación | Efecto observable |
-|---|---|---|
-| El registro no exige sesión. | La API de reclamos no llama `getUser` ni requiere Bearer. | Un consumidor no necesita cuenta para reclamar. |
-| Campos inválidos | `validateClaim` compartido más límites HTTP/SQL. | 400 con errores por campo. |
-| Configuración incompleta | `settings().ready`. | 503 y ningún registro simulado. |
-| Mismo envío y datos | Clave única y hash coincidente. | Se recupera la misma hoja, no otra nueva. |
-| Misma clave con otros datos | Comparación SHA-256. | 409; no se sobreescribe evidencia original. |
-| Fallo de correo | Captura controlada posterior al INSERT. | Hoja válida con copia pendiente. |
-| Correo aceptado | Guardar estado/ID/fecha de aceptación. | `sent` no significa entrega ni lectura. |
-| Numeración | Secuencia identity y código generado. | Puede haber saltos; nunca reiniciar para ocultarlos. |
-| Consulta privada | `listClaims` con RLS y grants limitados. | Solo personal autorizado obtiene las hojas. |
-
-## 7. Pruebas y limitaciones
-
-| Prueba / revisión | Qué comprueba | Qué no comprueba |
-|---|---|---|
-| `server/claims.test.mjs` | Reglas compartidas y datos normalizados. | Configuración de proveedor real. |
-| `server/claims-api.test.mjs` | Contratos y fallos del flujo mediante dobles de prueba. | Entrega al buzón y estado operacional completo. |
-| `supabase/tests/security.sql` | Privacidad, clave única y permisos con fixtures reversibles. | Cumplimiento normativo integral o ataques no modelados. |
-| Revisión de estilos de impresión | Hoja sin navegación/footer y filas protegidas de cortes según reglas. | Calidad en toda impresora o navegador. |
-
-No hay clases `ClaimRepository`, `RegistrarReclamoUseCase` ni cola de correo en el código actual. Si se proponen después, deben presentarse como evolución, no como elementos ya implementados.
+> **Para exponer:** «En C4 llegamos a funciones reales: el administrador guarda una especie, el controlador comprueba el acceso, el caso de uso valida los datos del dominio y el repositorio ejecuta una RPC en PostgreSQL, detectando conflictos de versión».

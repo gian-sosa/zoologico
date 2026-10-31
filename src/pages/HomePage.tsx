@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { useTariffs, formatTariff } from '../features/tickets/prices.store'
+import { useTariffs, formatTariff } from '../modules/tariffs/application/index'
 import { VISITOR_RULES } from '../features/zoo/visitor-rules'
 import { ZOO_HISTORY } from '../features/zoo/history.data'
 import { SITE } from '../shared/site'

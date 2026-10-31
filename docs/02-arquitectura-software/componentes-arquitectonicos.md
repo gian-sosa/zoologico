@@ -1,59 +1,68 @@
-# Componentes arquitectónicos
+# Componentes arquitectónicos de la plataforma
 
-[Índice general](../README.md) · [Arquitectura global](arquitectura-inicial.md) · [C4 nivel 3](../04-modelo-c4/Nivel3-Diagrama-de-Componentes.md)
+[Índice](../README.md) · [Vista de tres capas](estilo-arquitectonico.md) · [C3](../04-modelo-c4/Nivel3-Diagrama-de-Componentes.md)
 
-## 1. Criterio de descomposición
+## Componentes por runtime
 
-Un componente agrupa código con una responsabilidad clara y puntos de interacción reconocibles. No significa necesariamente una clase, un proceso o una carpeta con API pública formal. El catálogo siguiente distingue código del navegador, servidor y servicios gestionados.
+El proyecto **no** tiene una única aplicación Node que renderice el frontend: la SPA corre en el navegador, mientras que el backend es un **monolito modular con una entrada desplegable**. Ambos comparten capacidades de negocio en sus respectivos módulos.
 
-## 2. Componentes del navegador
-
-| ID | Componente | Responsabilidad | Archivos representativos | Dependencias |
-|---|---|---|---|---|
-| CP01 | Composición y navegación | Arrancar React, seleccionar rutas, redirigir y compartir layout. | `main.tsx`, `App.tsx`, `app/router.tsx`, `ScrollManager.tsx`. | React, React Router, Auth y componentes visuales. |
-| CP02 | Información y mapa | Consultar recintos, buscar especies y presentar normas/historia. | `features/zoo/`, `MapaPage.tsx`, `HomePage.tsx`. | Datos locales y configuración del sitio. |
-| CP03 | Contenido educativo | Resolver fichas y coordinar sonidos, tarjetas y quizzes. | `features/animals/`, `AnimalPage.tsx`, `AnimalSound`, `FlipFact`, `Quiz`. | TypeScript y recursos de `public/`. |
-| CP04 | Autenticación del personal | Mantener sesión visible y autorizar la UI del panel. | `auth.context.tsx`, `roles.ts`, `RequireAdmin.tsx`. | Supabase Auth y consulta de membresía. |
-| CP05 | Comunidad | Listar fotos, comprimir, enviar y solicitar moderación. | `useVisitorPhotos.ts`, `photos.store.ts`, `image.ts`, `PhotoWall.tsx`. | SDK, canvas y `/api/photos`. |
-| CP06 | Tarifas | Aplicar valores base/overrides y permitir cambios autorizados. | `tickets.config.ts`, `prices.store.ts`. | Data API y RLS. |
-| CP07 | Mesa de Partes | Validar formulario, enviar PDF y consultar documentos del personal. | `documents.ts`, `requests.store.ts`, `MesaDePartesPage.tsx`. | Auth, `/api/documents`, Data API y Storage. |
-| CP08 | Reclamaciones | Formulario, validación, constancia y bandeja. | `ClaimsPage.tsx`, `claims.service.ts`, `ClaimsInbox.tsx`. | Validador compartido, `/api/claims` y Data API. |
-
-## 3. Componentes del servidor
-
-| ID | Componente | Contrato / responsabilidad | Integraciones |
-|---|---|---|---|
-| CS01 | Fotos | `POST/PATCH /api/photos`; token, límites, cuotas y decisiones de revisión. | Supabase Auth, PostgreSQL, Storage y Sharp. |
-| CS02 | Documentos | `POST/DELETE /api/documents`; formulario multipart, PDF, consentimiento y borrado autorizado. | Supabase Auth, PostgreSQL y Storage. |
-| CS03 | Reclamaciones | `GET/POST /api/claims`; disponibilidad legal, validación e idempotencia. | PostgreSQL y helper de correo. |
-| CS04 | Procesamiento de fotos | `sanitizeWebp(input)` decodifica y genera un WebP nuevo sin metadatos. | Sharp. |
-| CS05 | Correo de constancias | `sendClaimReceipt(db, claim)` solicita envío y registra estado. | Resend y tabla `consumer_claims`. |
-| CS06 | Herramientas operativas | Limpieza de reservas de fotos y reintento de correos pendientes. | SQL/Storage vía SDK; ejecución supervisada. |
-| CS07 | Adaptador local | Ejecutar handlers Node desde `npm run dev` con respuesta compatible. | Middleware de Vite; no forma parte del bundle web. |
-
-## 4. Servicios y almacenes gestionados
-
-| Elemento | Papel | Datos / controles |
+| Componente | Código principal | Función |
 |---|---|---|
-| Supabase Auth | Identidad y validación de tokens. | Cuentas permanentes y anónimas, integración Google. |
-| PostgreSQL / Data API | Persistencia relacional accesible por HTTPS. | Cinco tablas públicas, contador privado, constraints, índices, grants y RLS. |
-| Storage | Persistencia de archivos privados. | Buckets `visitor-photos` y `request-documents`; URLs firmadas. |
-| Vercel CDN / Functions | Entrega y ejecución. | Recursos compilados y variables de entorno por despliegue. |
-| Resend | Servicio externo de correo. | Copias de reclamaciones; no expediente ni fuente de verdad del registro. |
+| Enrutador web / layout | `src/app/router.tsx`, `RootLayout` | Enrutamiento público y carga diferida. |
+| Catálogo React | `src/modules/catalog/` | Fichas, mapa, recinto y edición de fauna. |
+| Fotos React | `src/modules/photos/` | Galería, carga y acciones permitidas. |
+| Documentos React | `src/modules/documents/` | Formularios de Mesa de Partes y consulta autorizada. |
+| Reclamos React | `src/modules/claims/` | Hoja, comprobante y bandeja. |
+| Tarifas React | `src/modules/tariffs/` | Consulta pública y actualización administrativa. |
+| Auth React | `src/modules/auth/` y `src/features/auth/` | Inicio de sesión y contexto de UI. |
+| Entrada HTTP backend | `api/index.mjs` | Exporta `backend.handle`. |
+| Composición backend | `server/app/bootstrap.mjs` | Conecta cinco módulos y crea el router. |
+| Router HTTP | `server/app/router.mjs` | Distribuye seis rutas públicas, incluidas fauna-media. |
+| Seguridad compartida | `server/core/auth/identity.mjs` | Sesión, membresía y rol administrativo. |
 
-## 5. Relaciones principales
+## Capa de lógica de negocio · Cinco módulos backend
 
-![Relaciones entre componentes arquitectónicos](../img/componentes-arquitectonicos-1.png)
+| Módulo | Presentación HTTP | Aplicación y dominio | Infraestructura |
+|---|---|---|---|
+| Catálogo y recintos | `catalog/presentation/catalog.mjs` y `media.mjs` | `catalogChange`, `createCatalog`, reglas `shared/fauna.mjs`. | RPC `zoo_catalog_read/change` y Storage `species-media`. |
+| Fotografías | `photos/presentation/controller.mjs` | Alta, decisión de moderación, retirada. | Supabase, Sharp y Storage `visitor-photos`. |
+| Documentos | `documents/presentation/controller.mjs` | Registro, validación básica de PDF, borrado. | `discount_requests`, Storage `request-documents`. |
+| Reclamaciones | `claims/presentation/controller.mjs` | Normalización/idempotencia de hoja. | `consumer_claims`, Resend condicionado. |
+| Tarifas | `tariffs/presentation/controller.mjs` | Validación de precios, permisos. | `tariff_overrides`, JWT del actor y RLS. |
 
-## 6. Catálogo de endpoints propios
+## Vista de componentes (Mermaid)
 
-| Endpoint | Método | Sesión requerida | Resultado principal | Errores relevantes |
-|---|---|---|---|---|
-| `/api/photos` | POST | Sí, visitante o personal. | 201 con identificador; foto pendiente. | 400, 401, 413, 415, 429, 503. |
-| `/api/photos?id=…&action=…` | PATCH | Sí; propietario o administrador según acción. | 200 con acción aplicada. | 400, 401, 403, 404, 409. |
-| `/api/documents` | POST | Sí. | 201 con código UUID. | 400, 401, 413, 415, 429, 503. |
-| `/api/documents?id=…` | DELETE | Personal autorizado. | 200 con identificador. | 400, 401, 403, 404. |
-| `/api/claims` | GET | No. | Configuración pública del proveedor y `ready`. | No devuelve secretos. |
-| `/api/claims` | POST | No. | 201 con hoja registrada o recuperada idempotentemente. | 400, 409, 413, 415, 503. |
+```mermaid
+flowchart LR
+    WEB["Frontend React<br/>módulos de presentación"] -->|HTTPS /api/*| ENTRY["api/index.mjs"]
+    ENTRY --> BOOT["Bootstrap y router"]
+    subgraph MOD["Backend modular, una unidad de despliegue"]
+      direction TB
+      CAT["Catálogo"]
+      PH["Fotografías"]
+      DOC["Documentos"]
+      CL["Reclamaciones"]
+      TAR["Tarifas"]
+    end
+    BOOT --> CAT & PH & DOC & CL & TAR
+    CAT & PH & DOC & CL & TAR --> ADP["Repositorios/adaptadores<br/>por módulo"]
+    ADP --> PG[("PostgreSQL<br/>Una base compartida")]
+    ADP --> ST["Supabase Storage"]
+    BOOT --> AUTH["Supabase Auth y membresía"]
+    CL -. Correo opcional .-> MAIL["Resend"]
+```
 
-Los errores no enumerados pueden terminar en 500 controlado. No hay API propia para CRUD de especies, pagos, reservas o respuestas administrativas a reclamaciones.
+**Simplificación:** `BOOT` **compone** los módulos y el router despacha peticiones; no existe un único repositorio común de todas las operaciones. El nodo de adaptadores agrupa implementaciones distintas.
+
+## API backend y contratos
+
+| Ruta | Métodos | Responsabilidad |
+|---|---|---|
+| `/api/fauna` | GET/POST | Lectura y cambio protegido de catálogo/recintos. |
+| `/api/fauna-media` | POST | Subida de medios autorizada. |
+| `/api/photos` | POST/PATCH | Carga, moderación y solicitudes de retirada. |
+| `/api/documents` | POST/DELETE | Recepción y eliminación autorizada. |
+| `/api/claims` | GET/POST | Configuración y alta idempotente. |
+| `/api/tariffs` | POST | Cambios de tarifas bajo autorización. |
+
+La SPA consulta algunos datos mediante el **SDK público de Supabase y RLS**, sin pasar por `/api/index`. El frontend nunca recibe `SUPABASE_SERVICE_ROLE_KEY`. Ver [C2](../04-modelo-c4/Nivel2-DiagramadeContenedores.md) para la distinción correcta entre contenedores.

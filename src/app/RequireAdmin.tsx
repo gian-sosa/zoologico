@@ -1,5 +1,5 @@
 import { Navigate, useLocation } from 'react-router-dom'
-import { useAuth } from '../features/auth/auth.context'
+import { useAuth } from '../modules/auth/application/index'
 import { RouteFallback } from '../components/RouteFallback'
 
 /** Solo rol administrador (Supabase + cuenta institucional). El visitante es redirigido al login interno. */

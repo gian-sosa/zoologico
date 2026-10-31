@@ -1,6 +1,6 @@
-# Patrones y mecanismos de diseño
+# Patrones y mecanismos de diseño · Plataforma Zoológico La Totorilla
 
-[Índice general](../../README.md) · [Diseño interno](diseño-interno-de-modulos.md) · [Principios](principios-de-diseño.md)
+[Índice](../../README.md) · [Diseño interno](diseño-interno-de-modulos.md) · [Principios SOLID](principios-de-diseño.md)
 
 ## 1. Criterio de identificación
 
@@ -40,6 +40,7 @@ El catálogo necesita sanear imágenes. `bootstrap.mjs` obtiene `photoImages` de
 | Servicio de acceso funcional | `photos.store.ts`, `requests.store.ts`, `claims.service.ts`, `prices.store.ts`. | Agrupar SDK y HTTP para los consumidores de React; no son los puertos de persistencia del backend. |
 | Petición compartida y control de revisiones | `inFlight` y `revision` del catálogo; versiones de lectura en hooks. | Evitar lecturas duplicadas o que una respuesta antigua sobrescriba un estado nuevo. No son locks de base de datos. |
 | Fallback controlado | `catalog.store.ts` y `prices.store.ts`. | Conservar datos útiles sin afirmar disponibilidad verificada. El catálogo no vuelve a la semilla después de haber visto la base. |
+| Fachada modular y compatibilidad | `src/modules/*/index.ts` y reexportaciones antiguas de `src/features/`, `src/pages/` y `src/components/`. | Exponer capacidades y conservar imports durante la migración; no implica que todos los stores estén migrados. |
 
 ![Inicialización diferida del cliente compartido](../../img/patrones-de-diseno-1.png)
 
@@ -83,8 +84,58 @@ Esta separación evita que los casos de uso decidan mediante `res.status(...)`. 
 ## 7. Cómo verificar estas afirmaciones
 
 - `npm run test:architecture`: comprueba capas, interfaces públicas, ausencia de ciclos de ejecución, separación del navegador y entrada desplegable única. Las importaciones exclusivamente de tipos no se cuentan como ciclos de ejecución.
+- `tests/frontend-module-boundaries.test.mjs`: comprueba carpetas de capas frontend, restricciones básicas de imports y carga de vistas modulares sin cambiar URL públicas.
 - `tests/module-use-cases.test.mjs`: ejercita sustitutos de repositorios y servicios, conflictos, recuperación e idempotencia simulada.
 - `npm run test:api`: comprueba contratos, adaptador local y operaciones de API con servicios simulados.
 - `scripts/check-api-compatibility.mjs`: compara contratos con un commit anterior que contenga los endpoints originales; necesita ese objeto Git disponible.
 
 Estas comprobaciones no sustituyen pruebas SQL de RLS, ejecución real de OAuth, entrega de correo ni validación de una preview en Vercel.
+## 8. Vista full-stack y diagramas de colaboración
+
+| Patrón / técnica | Ejemplo verificable | Beneficio en el proyecto |
+|---|---|---|
+| **Monolito modular / Modularization** | `api/index.mjs` + `server/modules/` y `src/modules/`. | Agrupa funciones del zoológico por área de negocio; un backend desplegable. |
+| **Layered Architecture (3 capas lógicas)** | Presentación, aplicación/dominio e infraestructura. | Distingue interfaz, reglas y persistencia sin confundir procesos. |
+| **Ports & Adapters** | `createCatalog({ repository, images, newId })`. | Los casos de uso consumen contratos sin instanciar Supabase. |
+| **Repository** | `server/modules/catalog/infrastructure/repository.mjs`. | Encapsula `zoo_catalog_read/change` y Storage. |
+| **Dependency Injection** | `catalogModule(...)`, `server/app/bootstrap.mjs`. | Conecta controladores, casos de uso y dependencias concretas. |
+| **Controller/HTTP Adapter** | `server/modules/*/presentation/`. | Valida peticiones, verifica sesión y traduce resultados a HTTP. |
+| **Module Facade / Compatibility Facade** | `src/modules/*/index.ts` y reexportaciones en `src/features/`. | Mantiene importaciones antiguas durante la refactorización. |
+| **React Context / Observer** | `src/features/auth/auth.context.tsx`. | Propaga estado de sesión a la UI. |
+| **State-oriented workflow** | Estados de foto `uploading/pending/published/rejected/deleting`. | Define transiciones y recuperación; no es necesariamente la clase GoF State. |
+| **Idempotency Key** | `claims/application/claims.mjs` y `submission_key`. | Previene duplicación al reintentar una reclamación. |
+| **Optimistic Concurrency Control** | RPC `zoo_catalog_change` con versión esperada. | Evita sobrescrituras silenciosas de fichas/recintos. |
+
+## Ejemplo: inversión de dependencias
+
+```mermaid
+flowchart TB
+    HTTP["catalogController · Presentación"] --> UC["createCatalog.change · Caso de uso"]
+    UC --> DOM["catalogChange · Dominio"]
+    UC --> PORT["Puerto: repository.change/read"]
+    INF["catalogRepository(db) · Infraestructura"] -. Implementa .-> PORT
+    INF --> DB[("PostgreSQL · RPC")]
+    ROOT["catalogModule(...) · Composición"] -. Inyecta contratos .->  UC
+    ROOT -. Construye adaptador .->  INF
+```
+
+El puerto es un **contrato estructural de objeto JavaScript**, no una clase inventada. En ejecución el caso de uso invoca la función del repositorio que recibió; en dependencias estáticas **no importa** el adaptador concreto.
+
+## Ejemplo: idempotencia de reclamación
+
+```mermaid
+flowchart LR
+    FORM["Reclamación con UUID"] --> HASH["Normalizar y obtener hash"]
+    HASH --> SAVE{"¿Clave ya registrada?"}
+    SAVE -->|No| NEW["Insertar hoja"]
+    SAVE -->|Sí, igual contenido| SAME["Recuperar misma hoja"]
+    SAVE -->|Sí, distinto contenido| CON["409 Conflicto"]
+    NEW -. Si está configurado .-> MAIL["Intentar correo Resend"]
+    SAME -. Reintento controlado .-> MAIL
+```
+
+La idempotencia de **persistencia** no implica garantía de entrega única del mensaje por el proveedor de correo.
+
+### Tecnologías que no deben atribuirse al proyecto
+
+No se usa Express como dependencia del backend actual: el router es una función ESM sobre la interfaz HTTP de la plataforma. No existen microservicios, broker de eventos, cola Redis ni pasarela de pagos implementada. El uso de React Router o hooks no demuestra por sí solo MVC/MVVM completo. Clean Architecture es un **enfoque de diseño**, no un servicio externo.

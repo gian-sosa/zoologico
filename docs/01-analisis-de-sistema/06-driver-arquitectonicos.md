@@ -1,43 +1,46 @@
-# Drivers arquitectónicos
+# 06 · Drivers arquitectónicos
 
-[Índice general](../README.md) · [Decisiones](07-decisiones-arquitectonicas.md)
+[Índice](../README.md) · [Decisiones](07-decisiones-arquitectonicas.md)
 
-## 1. Definición
+Un **driver arquitectónico** es una necesidad, riesgo o restricción que condiciona decisiones estructurales, no una simple tecnología.
 
-Un driver es una necesidad con suficiente impacto para condicionar la estructura o las tecnologías del sistema. No es una lista de librerías: conecta requisitos y riesgos con decisiones justificables.
-
-## 2. Drivers identificados
-
-| ID | Driver | Origen | Impacto en la arquitectura | Respuesta observable |
-|---|---|---|---|---|
-| DA01 | Acceso público rápido a información educativa y de visita. | HU01–HU04; AC01, AC02; RC11. | Evitar depender de una consulta remota para cada ficha o recinto. | Datos estáticos, CDN y rutas lazy. |
-| DA02 | Proteger datos personales y operaciones del personal. | HU07, HU11, HU14; AC03; RC05, RC06. | Definir fronteras de confianza y autorización más allá de React. | Supabase Auth, membresía, RLS y verificación en API. |
-| DA03 | Recibir archivos no confiables sin publicarlos automáticamente. | HU05, HU09, HU10; AC03, AC06; RC07, RC08. | Procesamiento del lado servidor, almacenamiento privado y estados de revisión. | Sharp, buckets separados y flujo `uploading/pending/published`. |
-| DA04 | Mantener la evidencia de reclamaciones y tolerar reintentos. | HU12, HU13; AC06; RC10. | Registro idempotente, datos de proveedor congelados en la hoja y correo desacoplado del éxito de persistencia. | UUID único, hash y estados del correo. |
-| DA05 | Evolucionar funcionalidades con una estructura comprensible. | AC04; módulos de mapa, comunidad, documentos y reclamaciones. | Organizar por responsabilidad, no multiplicar capas vacías. | `features/`, componentes comunes y API específicas. |
-| DA06 | Reducir operación y coste de infraestructura. | AC05; RC01–RC04. | Delegar hosting, identidad y almacenamiento; no administrar servidores completos. | Vercel y Supabase gestionados. |
-| DA07 | Comunicar errores y recuperar fallos parciales. | AC02, AC08; subidas y correo externos. | No confundir un fallo de correo con un registro inexistente; prever mantenimiento de reservas. | Códigos HTTP, scripts de limpieza/reintento y claves de idempotencia. |
-| DA08 | Uso desde móviles, acceso por QR a las infografías y teclado. | HU02–HU04, HU15; RF21; AC07. | Rutas públicas estables por especie, controles accesibles y visualización responsive. | React Router, fichas públicas, mapa desplazable, foco y movimiento reducido; cobertura de QR por especie pendiente. |
-
-## 3. De la necesidad a la decisión
-
-![Trazabilidad de necesidades, drivers y decisiones](../img/06-driver-arquitectonicos-1.png)
-
-## 4. Matriz de trazabilidad arquitectónica
-
-| Driver | ADR relacionados | Evidencia principal | Qué debe verificarse |
+| ID | Driver | Origen | Decisión que lo responde |
 |---|---|---|---|
-| DA01 | ADR-001, ADR-005 | Router, datos locales, compresión y configuración Vite. | Que la consulta pública no requiera APIs privadas ni descargue todas las rutas al inicio. |
-| DA02 | ADR-003, ADR-004 | Contexto Auth, handlers y migraciones. | Que una sesión anónima no permita autoalta, consulta privada ni aprobación de fotos. |
-| DA03 | ADR-004, ADR-006 | `image.ts`, `photo-image.mjs`, API y buckets. | Rechazo de archivos falsificados y ausencia de fotos pendientes en el muro. |
-| DA04 | ADR-007 | `api/claims.mjs`, tabla y `claim-mail.mjs`. | Reintento igual recupera hoja; diferente devuelve conflicto; fallo de correo no borra hoja. |
-| DA05 | ADR-002 | Servicios por tema y `shared/supabase.ts`. | Cambios localizados y ausencia de dependencias innecesarias entre funcionalidades. |
-| DA06 | ADR-001, ADR-003 | `vercel.json`, SDK y endpoints Node. | Variables correctas por entorno y funciones operativas; no asumir recursos ilimitados. |
-| DA07 | ADR-007, ADR-008 | Scripts de `server/` y respuestas de API. | Recuperación verificable sin exponer secretos ni borrar evidencia válida. |
-| DA08 | ADR-005 | Componentes, rutas públicas, estilos y recursos multimedia. | Revisión con teclado y móviles; para HU15/RF21, escanear cada QR y verificar su infografía y señalización antes de darlo por cumplido. |
+| DA01 | Facilitar consulta pública y navegación móvil. | HU01–HU04, HU15; AC02 y AC04. | SPA, React Router, carga diferida y URLs públicas por slug. |
+| DA02 | Proteger datos personales y operaciones administrativas. | HU07, HU11, HU14; AC01. | Auth, membresía explícita, RLS y validación del token en controladores. |
+| DA03 | Procesar archivos de usuarios de forma confiable. | HU05, HU10; AC01 y AC06. | Backend Node, Sharp, cuotas, Storage privado y estados de recepción/moderación. |
+| DA04 | Asegurar consistencia de catálogo, moderación y reclamaciones. | HU09, HU12, HU16–HU17; AC06. | RPC transaccional, versión optimista, idempotencia y actualizaciones condicionales. |
+| DA05 | Mantener un sistema con varias capacidades sin multiplicar despliegues. | Funciones de catálogo, fotos, documentos, reclamos y tarifas. | Monolito modular por capas con una entrada HTTP y cinco módulos de negocio. |
+| DA06 | Facilitar pruebas de reglas y cambios localizados. | Evolución del producto, riesgo de regresiones. | Clean Architecture con dominio puro, casos de uso, repositorios inyectados y pruebas de dependencias. |
+| DA07 | Soportar mayor demanda dentro de recursos razonables. | AC03 y AC05. | Vercel serverless, Supabase administrado; validar carga con k6/JMeter. |
+| DA08 | Tolerar fallos parciales de servicios externos sin falsear resultados. | Fotos, PDF, correo. | Estados intermedios, reintentos/limpieza supervisados, errores HTTP y correo pendiente. |
+| DA09 | Que la **aplicación completa** se explique con módulos funcionales y tres capas sin duplicar servicios. | Requerimiento de exposición y refactorización del frontend. | `src/modules/` y `server/modules/`; presentación, lógica de negocio y datos; Clean Architecture interno. |
 
-## 5. Priorización y exclusiones
+## Relación entre drivers, estilo y enfoque
 
-DA02–DA04 tienen prioridad por confidencialidad e integridad. DA01 y DA08 aseguran utilidad para el visitante. DA05–DA07 permiten operar y mantener el sistema con recursos razonables.
+**Estilo:** tres capas lógicas (presentación, negocio, datos) con una **unidad Node monolítica modular**. **Enfoque:** Clean Architecture es la regla de dependencias de la implementación interna; **aplicación y dominio** componen el negocio. El frontend dispone de módulos de presentación con adaptadores heredados aún activos.
 
-El volumen real de usuarios no está medido en el código. Por tanto, «millones de usuarios», «tiempo real», «microservicios necesarios» o «alta disponibilidad garantizada» no se incorporan como drivers demostrados. Si cambian las necesidades, las decisiones deben reevaluarse con datos.
+```mermaid
+flowchart TB
+    D1["DA05 · Una aplicación<br/>y módulos cohesionados"] --> STYLE["Estilo: monolito modular por capas"]
+    D2["DA06 · Reglas comprobables<br/>y dependencias controladas"] --> CLEAN["Enfoque: Clean Architecture"]
+    D3["DA02-DA04 · Seguridad e integridad"] --> BOTH["Auth + RLS + casos de uso<br/>+ repositorios + pruebas"]
+    STYLE --> BOTH
+    CLEAN --> BOTH
+    D4["DA01 / DA07 · Web, móvil y escala"] --> DEP["React SPA + Vercel serverless<br/>+ Supabase"]
+```
+
+## Evidencia técnica
+
+- `api/index.mjs` es la **única** función de entrada propia en `api/`.
+- `server/app/bootstrap.mjs` compone cinco módulos **sin convertirlos en servicios de red independientes**.
+- `src/modules/` organiza las vistas por funcionalidad; `tests/frontend-module-boundaries.test.mjs` revisa límites iniciales.
+- `server/modules/*/domain` conserva reglas; `application` coordina; `infrastructure` integra Supabase; `presentation` atiende HTTP.
+- `tests/architecture.test.mjs` rechaza dependencias invertidas y ciclos del grafo de ejecución.
+- `tests/api-contract.test.mjs` comprueba métodos y cuerpos de error de las rutas compatibles.
+
+## Priorización
+
+**Seguridad e integridad** son críticas por datos privados y registros. **Experiencia pública** garantiza utilidad del sistema. **Modularidad, testabilidad y escalabilidad** permiten evolucionar sin desplegar microservicios prematuramente.
+
+El volumen real de usuarios, los tiempos p95 y la disponibilidad **no** están demostrados por la estructura; deben medirse y revisarse según el entorno real.

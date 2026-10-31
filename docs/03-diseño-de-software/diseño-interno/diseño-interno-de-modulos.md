@@ -1,6 +1,6 @@
-# Diseño interno de módulos
+# Diseño interno de módulos · Zoológico La Totorilla
 
-[Índice general](../../README.md) · [Patrones](patrones-de-diseño.md) · [Principios](principios-de-diseño.md)
+[Índice](../../README.md) · [Estilo de tres capas](../../02-arquitectura-software/estilo-arquitectonico.md) · [Patrones](patrones-de-diseño.md) · [C4](../../04-modelo-c4/Nivel4-DiagramadeCodigo.md)
 
 > **Proyecto:** Zoológico La Totorilla. **Backend:** monolito modular por capas, con composición funcional y una entrada HTTP común. **Alcance:** implementación del repositorio; la existencia de código no certifica su configuración en producción.
 
@@ -10,9 +10,30 @@ Describir las responsabilidades, dependencias y contratos internos de la aplicac
 
 Esto no significa que toda la aplicación sea independiente de Supabase. El frontend mantiene Auth, algunas consultas y la firma de URLs mediante el cliente público y RLS. La persistencia del servidor conserva las tablas, funciones RPC y buckets existentes; no hay microservicios ni bases de datos por módulo.
 
+### Vista full-stack y tres capas lógicas
+
+| Tres capas del estilo | Frontend · `src/` | Backend · `server/` |
+|---|---|---|
+| **Presentación** | Vistas en `src/modules/*/presentation` y rutas en `src/app/router.tsx`. | Controladores en `server/modules/*/presentation`. |
+| **Lógica de negocio** | Hooks/acciones en `application` y reglas/datos trasladados a `domain`. | Casos de uso en `application` y reglas puras en `domain`. |
+| **Datos** | Adaptadores en `infrastructure` y stores activos en `src/features/`. | Repositorios y adaptadores en `infrastructure`. |
+
+Clean Architecture distingue aplicación y dominio dentro de negocio; no añade procesos desplegables. React se ejecuta en el navegador, separado del backend Node. El frontend organiza seis módulos: catálogo, fotografías, documentos, reclamaciones, tarifas y Auth. El backend compone cinco módulos de negocio y trata identidad como una preocupación transversal en `server/core/auth`. Véase la [vista full-stack](../../02-arquitectura-software/modulos-fullstack.md).
+
 ## 2. Estructura implementada
 
 ```text
+src/
+  app/router.tsx                    rutas públicas y vistas modulares
+  modules/
+    catalog/ photos/ documents/ claims/ tariffs/ auth/
+      presentation/                 vistas y componentes del navegador
+      application/                  hooks y acciones para UI
+      domain/                       tipos, funciones y datos trasladados
+      infrastructure/               adaptadores frontend
+      index.ts                      interfaz pública frontend
+  features/                         stores activos y reexportaciones
+  pages/ components/                unidades transversales y compatibilidad
 api/
   index.mjs                         única entrada desplegable de la API
 server/
@@ -40,6 +61,8 @@ shared/
 ```
 
 Los cinco módulos contienen `domain/`, `application/`, `infrastructure/`, `presentation/` e `index.mjs`. No se crean clases ni interfaces TypeScript para cada operación: los puertos se expresan como objetos y funciones inyectados, documentados junto a las factorías de aplicación y ejercitados por pruebas.
+
+En el frontend, las rutas antiguas incluyen fachadas de compatibilidad; algunas implementaciones siguen activas en `src/features/`. Tener carpetas por capas no demuestra una migración completa a un núcleo puro.
 
 | Capa / límite | Responsabilidad | Ejemplo real | No debe asumir |
 |---|---|---|---|
@@ -85,6 +108,47 @@ El catálogo **sí dispone de CMS y persistencia** en `zoo_species`, `zoo_enclos
 4. PostgreSQL aplica la modificación, las asociaciones y la auditoría en una transacción, con control optimista de versión.
 5. El caso de uso consulta `zoo_catalog_read` y devuelve el catálogo actualizado. Un conflicto de versión se presenta como `409` y `VERSION_CONFLICT`.
 
+```mermaid
+flowchart TB
+   UI["Pantalla React · Catálogo"]
+   subgraph MONO["Backend modular · una aplicación Node"]
+     CTRL["1. Presentación: catalogController"]
+     NEG["2. Negocio: createCatalog + catalogChange"]
+     DAT["3. Datos: catalogRepository"]
+     CTRL --> NEG --> DAT
+   end
+   UI -->|POST /api/fauna con JWT| CTRL
+   DAT --> PG[("PostgreSQL: zoo_catalog_change")]
+```
+
+El diagrama representa ejecución, no imports: la aplicación recibe el puerto `repository` por inyección. La vista de edición está en `src/modules/catalog/presentation/FaunaManager.tsx`.
+
+```mermaid
+sequenceDiagram
+  actor Admin as Administrador
+  participant UI as FaunaManager
+  participant HTTP as catalogController
+  participant UC as createCatalog.change
+  participant D as catalogChange
+  participant R as catalogRepository
+  participant PG as RPC PostgreSQL
+  Admin->>UI: Guardar especie
+  UI->>HTTP: POST /api/fauna
+  HTTP->>HTTP: Comprueba JWT, dominio y membresía
+  HTTP->>UC: change(body, actor)
+  UC->>D: Validar acción, versión y entidad
+  D-->>UC: Cambio validado
+  UC->>R: change(cambio, actor)
+  R->>PG: zoo_catalog_change
+  PG-->>R: Éxito o conflicto
+  UC->>R: read(true), si se confirmó el cambio
+  R->>PG: zoo_catalog_read
+  PG-->>R: Catálogo administrativo
+  R-->>UC: Catálogo
+  UC-->>HTTP: Catálogo actualizado o error
+  HTTP-->>UI: 200 o error, incluido 409
+```
+
 `species-media` es el bucket público de recursos educativos. Las imágenes WebP se recodifican; los audios MP3, OGG y WAV se comprueban por firma. Los límites de entrada son 300 KiB para WebP y 3 MiB para audio. No se usa este bucket para documentos ni fotos privadas de visitantes.
 
 En el frontend, `catalog.store.ts` ofrece una instantánea compartida mediante `useSyncExternalStore`. Los datos locales de animales alimentan el catálogo semilla; no son la única fuente del catálogo actual. El fallback a la semilla se permite ante `CATALOG_NOT_READY` solo antes de haber obtenido datos de la base. Una caída posterior no debe resucitar fichas eliminadas. Tras una escritura administrativa, los borradores y archivados no se incorporan a la caché pública.
@@ -95,9 +159,9 @@ En el frontend, `catalog.store.ts` ofrece una instantánea compartida mediante `
 
 | Unidad | Responsabilidad y contrato |
 |---|---|
-| `src/components/PhotoWall.tsx` | Formulario y galería; consume el estado y las acciones del hook. |
-| `src/features/community/useVisitorPhotos.ts` | Carga, paginación, exclusión de mutaciones solapadas y mensajes ante resultados parciales. |
-| `src/features/community/image.ts` | Valida el original y lo comprime mediante APIs del navegador; no es una validación confiable del servidor. |
+| `src/modules/photos/presentation/PhotoWall.tsx` | Formulario y galería; consume el estado y las acciones del hook. La ruta antigua en `src/components/` conserva compatibilidad. |
+| `src/modules/photos/application/useVisitorPhotos.ts` | Carga, paginación, exclusión de mutaciones solapadas y mensajes ante resultados parciales. |
+| `src/modules/photos/infrastructure/image.ts` | Valida el original y lo comprime mediante APIs del navegador; no es una validación confiable del servidor. |
 | `src/features/community/photos.store.ts` | `listPhotos` consulta filas visibles y firma URLs; `photoRequest` obtiene sesión y envía la mutación a `/api/photos`. |
 | `server/modules/photos/presentation/controller.mjs` | Valida contrato HTTP y sesión; delega a los casos de uso. |
 | `server/modules/photos/domain/photo.mjs` | `validAuthor` y `photoDecision`: reglas puras de autor, propietario, estado y decisión. |
@@ -145,7 +209,7 @@ La cuota SQL es de 12 reservas por identidad y día de Lima. No equivale a 12 fo
 - El trigger limita a 10 envíos por identidad/día. La bandeja consulta recibidos y ofrece paginación; las URLs de descarga se firman bajo los permisos existentes.
 - La eliminación verifica membresía, retira primero el adjunto y después la fila. A diferencia de moderación de fotos y catálogo, este caso de uso no añade un filtro de dominio de correo ni una exclusión explícita de sesiones anónimas; no debe documentarse una política uniforme inexistente.
 
-La validación de experiencia de usuario en `src/features/requests/documents.ts` sigue separada de la validación confiable del backend. No existe un proceso automático equivalente a `cleanupPhotos` para conciliar documentos incompletos.
+La validación de experiencia de usuario en `src/modules/documents/domain/documents.ts`, reexportada desde `src/features/requests/documents.ts`, sigue separada de la validación confiable del backend. No existe un proceso automático equivalente a `cleanupPhotos` para conciliar documentos incompletos.
 
 ## 7. Reclamaciones: idempotencia y constancias
 
@@ -213,6 +277,7 @@ SQL y Storage no comparten una transacción distribuida. Además, la lectura de 
 | Aspecto | Evidencia ejecutable | Qué no demuestra por sí sola |
 |---|---|---|
 | Capas, imports y entrada única | [`tests/architecture.test.mjs`](../../../tests/architecture.test.mjs) | Configuración efectiva del despliegue remoto. |
+| Organización frontend y compatibilidad de rutas | [`tests/frontend-module-boundaries.test.mjs`](../../../tests/frontend-module-boundaries.test.mjs) | Migración completa de los stores o revisión visual. |
 | Contratos y desarrollo local | `tests/api-contract.test.mjs`, `tests/local-api.test.mjs`. | Navegación interactiva completa o OAuth real. |
 | Catálogo y medios | `server/fauna-api.test.mjs`, `tests/fauna-catalog.test.mjs`, `tests/catalog-store.test.mjs`. | RPC y permisos aplicados en una instancia remota. |
 | Fotos y recuperación | `tests/photos.test.mjs`, `server/photo-image.test.mjs`, `tests/module-use-cases.test.mjs`. | Cuotas y concurrencia reales de PostgreSQL bajo carga. |

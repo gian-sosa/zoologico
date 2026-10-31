@@ -35,7 +35,8 @@ for (const [path, source] of sources) {
     if (!specifier.startsWith('.')) continue
     const target = resolve(dirname(path), specifier)
     if (/\.(css|svg|png|webp)$/.test(target)) { assert.ok(allFiles.includes(target), target); continue }
-    const match = [target, ...['.ts', '.tsx', '.mjs', '/index.ts', '/index.tsx', '/index.mjs'].map(ext => target + ext)].find(candidate => sources.has(candidate))
+    const candidates = [target, ...['.ts', '.tsx', '.mjs'].map(ext => target + ext), ...['index.ts', 'index.tsx', 'index.mjs'].map(file => resolve(target, file))]
+    const match = candidates.find(candidate => sources.has(candidate))
     assert.ok(match, `Importación local no resuelta: ${name(path)} -> ${specifier}`)
     edges.push(match)
     if (runtimeImports.has(specifier)) runtimeEdges.push(match)

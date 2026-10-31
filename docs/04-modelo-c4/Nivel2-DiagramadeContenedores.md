@@ -1,65 +1,79 @@
-# C4 · Nivel 2 — Contenedores
+# Modelo C4 · Nivel 2: Diagrama de contenedores
 
-[Índice general](../README.md) · [Anterior: contexto](Nivel1-DiagramadeContextodelSistema.md) · [Siguiente: componentes](Nivel3-Diagrama-de-Componentes.md)
+[Índice](../README.md) · [C1 · Contexto](Nivel1-DiagramadeContextodelSistema.md) · [C3 · Componentes](Nivel3-Diagrama-de-Componentes.md)
 
-## 1. Objetivo
+## Propósito y definición
 
-Abrir el sistema del nivel 1 e identificar aplicaciones y almacenes que ejecutan o conservan responsabilidades distintas. **Contenedor C4 no significa contenedor Docker.** El repositorio no necesita Docker para que exista esta vista.
+En el modelo C4 un **contenedor** es una aplicación ejecutable o almacén de datos: **no implica Docker**. Este nivel representa la SPA React, el **único backend Node modular**, y los servicios gestionados de identidad, datos y archivos.
 
-| Aspecto | Descripción |
-|---|---|
-| Pregunta | ¿Dónde se ejecuta cada responsabilidad y cómo se comunica? |
-| Audiencia | Equipo de desarrollo, arquitectura y operación. |
-| Aplicaciones propias | SPA en navegador y grupo lógico de tres funciones HTTP Node. |
-| Servicios gestionados | Auth, Data API/PostgreSQL y Storage en Supabase. |
-| Advertencia | La caja de API agrupa funciones para comprenderlas; no representa un proceso Express único ni despliegues de microservicios independientes. |
+**Frontera real:** React se ejecuta en el navegador; `api/index.mjs` se ejecuta como función Node en Vercel. Ambos integran la solución, pero **no son un solo proceso**. Los cinco módulos internos se mostrarán en C3, no como cinco contenedores.
 
-## 2. Diagrama de contenedores
+## Diagrama C2 · Contenedores (Mermaid)
 
-![Contenedores de La Totorilla](../img/nivel2-contenedores.png)
+```mermaid
+flowchart LR
+  USR["Visitantes y administradores"]
+  subgraph ZOO["Plataforma propia · Despliegue Vercel"]
+    SPA["SPA web<br/>React + TypeScript · Vite · React Router · Tailwind"]
+    BE["Backend Node.js<br/>Función serverless única: api/index.mjs"]
+  end
+  subgraph EXT["Supabase · Servicios externos"]
+    AUTH["Supabase Auth<br/>OAuth, sesiones y tokens"]
+    DATA["Data API / PostgREST<br/>SDK público / RPC"]
+    PG[("PostgreSQL<br/>Una base de datos, tablas y RLS")]
+    ST["Storage<br/>visitor-photos · request-documents · species-media"]
+    DATA --> PG
+  end
+  MAIL["Resend<br/>Copia de reclamación, opcional"]
+  OBS["Vercel Analytics + Speed Insights<br/>Métricas y experiencia"]
+  USR -->|HTTPS| SPA
+  SPA <-->|HTTPS /api/* · JSON / archivos| BE
+  SPA <-->|Sesión OAuth / JWT| AUTH
+  SPA -->|Lecturas habilitadas por RLS| DATA
+  SPA -->|Descargas autorizadas| ST
+  BE -->|Verificar usuario| AUTH
+  BE -->|RPC y operaciones de datos| DATA
+  BE -->|Subir / eliminar objetos| ST
+  BE -. Envío si configurado .-> MAIL
+  SPA -. Telemetría .-> OBS
+  classDef own fill:#dbeafe,stroke:#2563eb,color:#1e3a8a
+  classDef db fill:#dcfce7,stroke:#16a34a,stroke-width:2px,color:#14532d
+  classDef ext fill:#f5f3ff,stroke:#8b5cf6,color:#581c87
+  class SPA,BE own
+  class PG db
+  class AUTH,DATA,ST,MAIL,OBS ext
+```
 
-## 3. Contenedores y servicios
+**Leyenda técnica:** el cilindro representa **PostgreSQL**, la única base relacional compartida; Storage almacena objetos y Auth administra identidades. Data API es una interfaz del mismo PostgreSQL, **no otra base de datos**. Las aristas son interacciones y se simplifican según la operación.
 
-| Elemento | Tecnología | Responsabilidad | Datos que maneja |
-|---|---|---|---|
-| SPA | React 19, TypeScript, React Router, Tailwind CSS. | Páginas, formularios, mapa, aprendizaje y panel. | Estado de UI; sesión en `sessionStorage`; contenido educativo empaquetado. |
-| API serverless | Node ESM y SDK Supabase; Sharp para imágenes. | Validación confiable, autorización y coordinación de fotos, documentos y hojas. | Cuerpos limitados y credenciales solo en memoria/entorno del servidor. No tiene BD local propia. |
-| Auth | Servicio Supabase. | Sesiones anónimas y login Google. | Usuarios y sesiones del proveedor. |
-| Data API | Servicio Supabase sobre PostgreSQL. | Publicar acceso autorizado a datos. | Peticiones SDK; no implica conexión SQL directa del navegador. |
-| PostgreSQL | Base relacional gestionada. | Persistencia, integridad, cuotas y autorización. | Tarifas, fotos, documentos, reclamos, membresías y contadores privados. |
-| Storage | Buckets privados Supabase. | Guardar y servir objetos bajo acceso temporal. | WebP procesados y PDF. |
-| Correo | API externa Resend. | Solicitar entrega de copias de hojas. | Destinatario y contenido del correo; resultado de aceptación. |
+## Inventario de contenedores y servicios
 
-## 4. Relaciones y contratos
-
-| Origen → destino | Finalidad | Formato / protocolo | Autorización |
-|---|---|---|---|
-| Navegador → CDN | Descargar aplicación y recursos. | HTTPS. | Recursos públicos. |
-| SPA → Auth | Obtener sesión, OAuth o usuario anónimo. | SDK/HTTPS. | Clave pública; configuración de Auth. |
-| SPA → Data API | Tarifas, fotos visibles y bandejas autorizadas. | SDK/HTTPS/JSON. | Token cuando corresponda + grants/RLS. |
-| SPA → Storage | Obtener enlaces y leer objetos permitidos. | HTTPS y URL firmadas. | Políticas de objeto; enlace con expiración. |
-| SPA → `/api/photos` | Enviar WebP o acción de moderación. | POST binario / PATCH con query. | Bearer verificado; rol/propiedad según acción. |
-| SPA → `/api/documents` | Presentar formulario o eliminar. | POST multipart / DELETE. | Sesión válida; personal para borrar. |
-| SPA → `/api/claims` | Configuración pública o registro de hoja. | GET / POST JSON. | Registro sin sesión obligatoria, con validación y configuración habilitada. |
-| API → Supabase | Verificar identidad y ejecutar efectos. | SDK sobre HTTPS. | Cliente privilegiado; permisos comprobados por el handler. |
-| API → Resend | Copia de reclamación. | HTTPS/JSON. | Clave privada y remitente verificado. |
-
-## 5. Seguridad entre contenedores
-
-| Frontera | Control | Límite |
+| Unidad | Tecnología y código | Función |
 |---|---|---|
-| Navegador / servidor | Variables privadas no incluidas en `VITE_*`. | Una clave secreta publicada debe rotarse; ocultar un botón no la protege. |
-| Cliente público / BD | Grants mínimos y RLS. | `authenticated` incluye sesiones anónimas; no es sinónimo de administrador. |
-| Cliente privilegiado / BD | Validación y autorización explícitas del handler. | `service_role` evita RLS, pero no los permisos SQL que se hayan revocado expresamente. |
-| Archivo / almacenamiento | Recodificación, límites y bucket privado. | PDF reconocible no equivale a PDF sin malware. |
-| Enlace firmado / usuario | Vigencia limitada. | Puede seguir funcionando hasta vencer aunque se retire un permiso. |
+| SPA | `src/app/router.tsx`, `src/modules/`, React/TS/Vite. | Fichas, mapa, fotos, formularios y administración. |
+| Backend Node | `api/index.mjs`, `bootstrap.mjs`, `router.mjs`. | Validación fiable, módulos de negocio, escritura protegida y archivos. |
+| Auth | Supabase Auth + Google OAuth. | Sesión; los roles efectivos también se comprueban con `photo_admins`. |
+| Data API + PostgreSQL | Supabase SQL, RLS y RPC. | Persistencia centralizada; tablas de fauna, comunidad, documentos, reclamos, tarifas. |
+| Storage | Buckets `visitor-photos`, `request-documents`, `species-media`. | Objetos binarios y archivos. |
+| Resend | Servicio de correo externo (configuración opcional). | Copia de reclamaciones si se habilita. |
+| Analytics / Speed Insights | Servicios de observabilidad de Vercel. | Métricas de uso y experiencia web, no lógica de negocio. |
 
-## 6. Decisiones reflejadas y operación
+## Contratos HTTP del backend
 
-La SPA y las funciones pertenecen al mismo proyecto de Vercel; Supabase y Resend se despliegan/operan como servicios externos. El modelo no promete independencia total de despliegue entre módulos internos.
+- `GET/POST /api/fauna`: consulta y edición de catálogo/recintos.
+- `POST /api/fauna-media`: medios del catálogo.
+- `POST/PATCH /api/photos`: carga, moderación, retirada.
+- `POST/DELETE /api/documents`: solicitudes y PDF.
+- `GET/POST /api/claims`: configuración y registro de reclamación.
+- `POST /api/tariffs`: escritura de tarifas autorizada.
 
-En local, Vite puede ejecutar los handlers con su adaptador. En producción, Vercel los ejecuta directamente. El middleware local no se convierte en un contenedor adicional del sistema de producción. Los scripts de limpieza/reintento son herramientas de operación y no se dibujan como workers permanentes o cron ya programados.
+`vercel.json` redirige esas rutas a **`/api/index?__route=...`**. Los módulos se cargan por `bootstrap.mjs`. Algunas lecturas públicas y bandejas usan el SDK Supabase directamente desde la SPA, bajo políticas RLS; la clave `service_role` nunca debe exponerse en el cliente.
 
-## 7. Qué no existe en esta vista
+## Qué debe quedar claro al exponer
 
-No hay Redis, broker, gateway propio, servidor Express persistente, contenedores Docker, clúster Kubernetes ni base de datos separada por módulo. Añadirlos al dibujo sin código o necesidad sería describir otro sistema.
+1. La **SPA** y la **función backend** son contenedores de ejecución distintos.
+2. El backend es un **monolito modular**, no cinco microservicios.
+3. PostgreSQL es una **única base de datos** con diferentes tablas; Auth y Storage no son otras BD relacionales.
+4. Vercel es la plataforma de despliegue; Resend es condicional y no constituye un servicio de pago.
+
+> **Para exponer:** «En C2 abrimos el sistema y vemos los ejecutables y almacenes: la SPA React, el backend Node unificado y los servicios de Supabase. Mostramos cómo viajan las solicitudes y dónde persisten los datos».

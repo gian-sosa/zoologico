@@ -6,13 +6,13 @@ import { RouteFallback } from '../components/RouteFallback'
 
 // Code-splitting por ruta: el bundle inicial solo trae Home; el resto se carga bajo demanda.
 const HomePage = lazy(() => import('../pages/HomePage'))
-const AnimalPage = lazy(() => import('../pages/AnimalPage'))
-const TicketsPage = lazy(() => import('../pages/TicketsPage'))
-const MesaDePartesPage = lazy(() => import('../pages/MesaDePartesPage'))
-const ClaimsPage = lazy(() => import('../pages/ClaimsPage'))
-const CommunityPage = lazy(() => import('../pages/CommunityPage'))
-const MapaPage = lazy(() => import('../pages/MapaPage'))
-const AdminLoginPage = lazy(() => import('../pages/AdminLoginPage'))
+const AnimalPage = lazy(() => import('../modules/catalog/presentation/AnimalPage'))
+const TicketsPage = lazy(() => import('../modules/tariffs/presentation/TicketsPage'))
+const MesaDePartesPage = lazy(() => import('../modules/documents/presentation/MesaDePartesPage'))
+const ClaimsPage = lazy(() => import('../modules/claims/presentation/ClaimsPage'))
+const CommunityPage = lazy(() => import('../modules/photos/presentation/CommunityPage'))
+const MapaPage = lazy(() => import('../modules/catalog/presentation/MapaPage'))
+const AdminLoginPage = lazy(() => import('../modules/auth/presentation/AdminLoginPage'))
 const AdminDashboardPage = lazy(() => import('../pages/AdminDashboardPage'))
 const NotFoundPage = lazy(() => import('../pages/NotFoundPage'))
 

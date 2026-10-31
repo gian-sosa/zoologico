@@ -1,52 +1,82 @@
-# Estilo arquitectónico: cliente-servidor
+# Estilo arquitectónico · Monolito modular con arquitectura en tres capas
 
-[Índice general](../README.md) · [Arquitectura global](arquitectura-inicial.md) · [Enfoque de diseño](enfoque-aquitectonico.md)
+[Índice](../README.md) · [Vista global](arquitectura-inicial.md) · [Clean Architecture](enfoque-aquitectonico.md) · [Modelo C4](../04-modelo-c4/Nivel2-DiagramadeContenedores.md)
 
-## 1. Nombre y justificación
+## Elección para el Zoológico La Totorilla
 
-El estilo principal es **cliente-servidor**: la SPA se ejecuta en el navegador y solicita servicios remotos. Las responsabilidades confiables se ejecutan en las funciones de Vercel y en los servicios gestionados de Supabase.
+**Estilo escogido:** **monolito modular con arquitectura en capas**. Para comunicar el estilo en la exposición se utilizan **tres capas**:
 
-La organización del código es modular y el despliegue utiliza serverless/BaaS. Estos conceptos complementan el estilo, pero no lo sustituyen ni significan que haya microservicios independientes por cada carpeta.
+1. **Presentación:** páginas/componentes React y controladores HTTP del backend, ubicados en runtimes diferentes.
+2. **Lógica de negocio:** casos de uso, validaciones, entidades y reglas de catálogo, fotos, documentos, reclamos y tarifas.
+3. **Datos:** repositorios/adaptadores que acceden a PostgreSQL (RLS/RPC) y Storage en Supabase.
 
-| Concepto | Cómo se aplica aquí | Qué no significa |
-|---|---|---|
-| Cliente-servidor | React consume API y servicios de Auth/datos/archivos por HTTPS. | Que todo lo que se muestra se consulte en una BD. |
-| SPA | React Router cambia vistas en el navegador; recursos compilados en CDN. | Que se pueda ejecutar código privado en el cliente. |
-| Modularidad | `features/` agrupa funciones del mismo tema. | Que cada módulo tenga su propio servidor o base de datos. |
-| Serverless | Vercel administra la infraestructura de las funciones Node. | Ausencia de servidores, límites o configuración. |
-| BaaS | Supabase ofrece Auth, PostgreSQL/Data API y Storage. | Acceso irrestricto ni autorización resuelta por ocultar botones. |
-| Capas lógicas | Se separan presentación, coordinación y acceso/persistencia. | Pipeline rígido donde toda llamada pasa por un backend único. |
+**Unidad monolítica real:** el **backend Node.js** tiene `api/index.mjs` como punto de entrada, `bootstrap.mjs` como composición y `router.mjs` como despachador. La SPA es cliente separado. El sistema **completo** comparte un diseño modular por capas, pero no es un único proceso de ejecución.
 
-## 2. Diagrama del estilo
+## Diagrama de estilo · Tres capas y módulos
 
-![Arquitectura cliente-servidor de La Totorilla](../img/arquitectura-cliente-servidor.png)
+```mermaid
+flowchart TB
+    U["Visitantes · personal autorizado"] --> WEB["Navegador web o móvil<br/>SPA React + TypeScript"]
+    subgraph SOL["Plataforma Web del Zoológico La Totorilla · solución modular"]
+      direction TB
+      subgraph CP["1. PRESENTACIÓN"]
+        direction LR
+        UI["Vistas y formularios React<br/>Fauna · mapa · comunidad · bandejas"]
+        API["Controladores HTTP<br/>Node.js · /api/*"]
+      end
+      subgraph CN["2. LÓGICA DE NEGOCIO"]
+        direction LR
+        CAT["Catálogo y recintos"]
+        PH["Fotografías"]
+        DOC["Documentos"]
+        CL["Reclamaciones"]
+        TAR["Tarifas"]
+      end
+      subgraph CD["3. DATOS"]
+        REPO["Repositorios y adaptadores<br/>Supabase SDK · RPC · Storage"]
+      end
+    end
+    WEB --> UI
+    UI -->|HTTPS JSON| API
+    API --> CAT & PH & DOC & CL & TAR
+    CAT & PH & DOC & CL & TAR --> REPO
+    REPO --> PG[("PostgreSQL compartido<br/>Una base SQL: fauna, fotos, solicitudes, reclamos, tarifas")]
+    REPO --> ST["Storage<br/>archivos multimedia y PDF"]
+    UI -->|Consultas permitidas por RLS| DAPI["Supabase Data API"]
+    DAPI --> PG
+    UI --> AUTH["Supabase Auth · identidad"]
+    CL -. Correo si se configura .-> MAIL["Resend · servicio externo"]
+    classDef database fill:#ecfdf5,stroke:#059669,stroke-width:2px,color:#064e3b
+    class PG database
+```
 
-[Versión vectorial en SVG](../img/arquitectura-cliente-servidor.svg).
+**Notas de lectura:** el marco de «solución modular» es **lógico**, no un único proceso que contenga React. Los cinco módulos del **backend** forman una unidad de despliegue; el frontend también se agrupa por funcionalidad (`src/modules/`). PostgreSQL es la **única base relacional representada**; Auth y Storage no son bases PostgreSQL adicionales. No se incluye pasarela de pagos ni Express porque no forman parte de la implementación actual.
 
-![Relaciones del estilo cliente-servidor](../img/estilo-arquitectonico-1.png)
+## ¿Por qué fue elegido?
 
-## 3. Por qué es adecuado para el zoológico
+1. **Adecuación al alcance:** el zoológico necesita capacidades interrelacionadas (especies y recintos, moderación de fotos, solicitudes PDF, reclamaciones y tarifas), no servicios autónomos con ciclos de vida independientes.
+2. **Una entrega de backend coordinada:** la entrada única y la composición de módulos reducen el número de desplegables, contratos de red y configuraciones frente a microservicios.
+3. **Separación por responsabilidades:** presentación, negocio y datos permiten ubicar cambios en el lugar correcto y explicar el diseño en términos comprensibles.
+4. **Base compartida con integridad:** relaciones especie–recinto, roles, control de versiones, idempotencia y políticas RLS se apoyan en PostgreSQL sin sincronizar múltiples bases.
+5. **Evolución gradual:** pueden añadirse fichas, nuevos recintos o reglas de moderación por módulos; los límites deben comprobarse mediante tests, no solamente carpetas.
+6. **Coste y complejidad proporcionados:** aprovecha Vercel y Supabase existentes sin administrar varios servicios Node separados.
 
-| Necesidad | Respuesta del estilo | Beneficio |
-|---|---|---|
-| Consulta pública desde teléfonos y QR. | Interfaz web con rutas de especie accesibles por URL. | No exige instalar una aplicación. |
-| Fotos no confiables y moderación. | Procesamiento y decisiones del personal en servidor. | No se confía en archivos o permisos declarados por el cliente. |
-| Documentos y reclamos privados. | Persistencia con reglas centralizadas y acceso autorizado. | Protección independiente de la interfaz visual. |
-| Equipo y operación acotados. | Servicios gestionados y despliegue del mismo proyecto. | Menos administración que servidores completos o microservicios. |
-| Cambios frecuentes de interfaz/contenido. | SPA y módulos de funcionalidad. | Evolución localizada sin multiplicar servicios. |
+## Evidencias del repositorio
 
-## 4. Comparación con alternativas
+| Elemento | Evidencia |
+|---|---|
+| Unidad Node | `api/index.mjs` + `server/app/bootstrap.mjs` + `server/app/router.mjs`. |
+| Módulos backend | `server/modules/catalog`, `photos`, `documents`, `claims` y `tariffs`. |
+| Presentación modular | `src/modules/catalog`, `photos`, `documents`, `claims`, `tariffs` y `auth`. |
+| Acceso a datos | Repositorios de `infrastructure/`, `zoo_catalog_change`, `tariff_overrides`. |
+| Despliegue | `vercel.json` reescribe las rutas antiguas hacia `/api/index`. |
+| Verificación | `tests/architecture.test.mjs`, `tests/frontend-module-boundaries.test.mjs`, `tests/api-contract.test.mjs`. |
 
-| Alternativa | Ventaja posible | Por qué no describe o no conviene al estado actual |
-|---|---|---|
-| Sitio puramente estático | Muy simple para información pública. | No basta para secretos, archivos, permisos ni registros persistentes. |
-| Backend completo con páginas renderizadas | Centraliza reglas y renderizado. | No es lo construido; añadirlo no resuelve por sí solo una necesidad actual. |
-| Microservicios | Despliegue y escalado independientes. | No hay demanda demostrada que compense contratos distribuidos, observabilidad y operación adicional. |
-| Arquitectura dirigida por eventos | Desacopla procesos asíncronos. | No existen broker, bus ni consumidores; los scripts de reintento no forman un sistema event-driven. |
-| Capas estrictas con backend obligatorio | Frontera de API uniforme. | La aplicación usa directamente Data API/Storage con RLS; imponerlo a todo añadiría código. |
+## Qué NO significa este estilo
 
-## 5. Compromisos y frase para exposición
+- No significa que todo se ejecute en el mismo proceso: **React se ejecuta en el navegador**, Node como backend y Supabase como servicio externo.
+- No equivale a microservicios, ni a una BD independiente por módulo.
+- El hosting serverless es una **táctica de despliegue**, no un estilo alternativo que impida el monolito modular.
+- No asegura por sí solo 500 usuarios concurrentes, 99,5 % de disponibilidad ni correos entregados; esos son escenarios medibles, no resultados confirmados.
 
-La sencillez exige mantener bien los permisos, las variables de entorno y los límites de proveedores. La arquitectura no garantiza por sí sola disponibilidad, escalabilidad ilimitada ni cumplimiento normativo.
-
-> «Usamos cliente-servidor: React presenta la información y consume servicios remotos. Las funciones serverless ejecutan operaciones sensibles y Supabase gestiona identidad, datos y archivos. Organizamos la aplicación por funcionalidades para mantenerla sencilla y modificable.»
+> **Para exponer:** «Elegimos el monolito modular por capas porque necesitamos varias funciones relacionadas en una sola solución, con un backend unificado y PostgreSQL compartido. Cada módulo mantiene su responsabilidad y el diseño en tres capas separa la interfaz, las reglas del negocio y la persistencia, evitando la complejidad innecesaria de microservicios».

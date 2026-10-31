@@ -1,67 +1,73 @@
-# Decisiones arquitectónicas — ADR
+# 07 · Decisiones arquitectónicas (ADR)
 
-[Índice general](../README.md) · [Drivers](06-driver-arquitectonicos.md) · [Arquitectura global](../02-arquitectura-software/arquitectura-inicial.md)
+[Índice](../README.md) · [Drivers](06-driver-arquitectonicos.md) · [Estilo](../02-arquitectura-software/estilo-arquitectonico.md) · [Enfoque](../02-arquitectura-software/enfoque-aquitectonico.md)
 
-## 1. Alcance de estos registros
+Estos registros describen **decisiones observadas en el código**, no actas institucionales. Estado *adoptada* no implica despliegue, configuraciones ni métricas comprobadas en producción.
 
-Estos ADR documentan retrospectivamente decisiones observables y sus compromisos. «Adoptada» significa que la implementación sigue esa dirección; no implica acta de aprobación institucional, SLA o ausencia de deuda técnica.
+## Resumen
 
-## 2. Resumen comparativo
+| ID | Decisión | Evidencia | Motivo y compromiso |
+|---|---|---|---|
+| ADR-001 | **Monolito modular con tres capas lógicas** para la solución y backend unificado. | `api/index.mjs`, `bootstrap.mjs`, `server/modules/`. | Solución frontend/backend organizada por responsabilidades; la única entrada Node agrupa los módulos de negocio. |
+| ADR-002 | **Clean Architecture pragmática** como enfoque interno. | `domain/application/infrastructure/presentation`, inyección por `index.mjs`. | Separar reglas de SDK/HTTP y facilitar pruebas; no todas las lecturas de la SPA pasan por backend. |
+| ADR-003 | SPA React + Node serverless + Supabase. | `src/`, `vercel.json`, `server/core/database/client.mjs`. | Evitar servidores autogestionados; asumir límites y dependencias de proveedor. |
+| ADR-004 | Autorización por identidad, membresía y RLS. | `identity.mjs`, `photo_admins`, migraciones. | No confiar en ocultar botones; el acceso privilegiado exige controles propios. |
+| ADR-005 | Backend con rutas estables y entrada única. | `router.mjs`, reescrituras y test de contratos. | Preservar `/api/*` mientras se modulariza la implementación. |
+| ADR-006 | Persistencia compartida y adaptadores por módulo. | Repositorios Supabase, RPC del catálogo. | Centralizar datos sin BD por módulo; cuidar límites de esquema y permisos. |
+| ADR-007 | Moderación/archivos con estados, validaciones e idempotencia. | `photos`, `documents`, `claims`. | Evitar publicaciones indebidas, duplicaciones y falsos éxitos; SQL/Storage no forman una transacción distribuida. |
+| ADR-008 | Pruebas de arquitectura y contrato como parte del diseño. | `tests/architecture.test.mjs`, `tests/api-contract.test.mjs`. | Detectar regresiones al evolucionar módulos; requieren ejecutarse en CI/local. |
+| ADR-009 | Organización modular del frontend coherente con el backend. | `src/modules/`, `tests/frontend-module-boundaries.test.mjs`. | Presentación y lógica de UI agrupadas por capacidad; conservar fachadas y stores heredados hasta refactorizaciones verificadas. |
 
-| ID | Decisión | Drivers | Alternativas consideradas para justificarla | Resultado / consecuencia |
-|---|---|---|---|---|
-| ADR-001 | Cliente-servidor con SPA, API serverless y BaaS. | DA01, DA06. | Servidor completo autogestionado, sitio solo estático, microservicios. | Interfaz en navegador; operaciones privilegiadas en Node; identidad/datos/archivos en Supabase. |
-| ADR-002 | Diseño modular por funcionalidades. | DA05. | Una única página con toda la lógica; organización exclusivamente por tipo de archivo. | Servicios y hooks por tema; se acepta dependencia directa de SDK/React donde simplifica. |
-| ADR-003 | Supabase con acceso directo autorizado y API privilegiadas. | DA02, DA06. | Pasar toda lectura por un backend propio; exponer una clave privilegiada al cliente. | Las consultas y tarifas usan RLS; archivos y reclamaciones usan handlers con secretos. |
-| ADR-004 | Autorización explícita y defensa en profundidad. | DA02, DA03. | Confiar solo en el dominio del correo o en ocultar botones. | Membresía, API, grants y RLS cooperan; el alta del personal es confiable y externa. |
-| ADR-005 | Contenido educativo estático, carga diferida y UI accesible. | DA01, DA08. | CMS obligatorio para todo; cargar todas las páginas al inicio. | Edición por commit; menos dependencias remotas y recursos diferidos. |
-| ADR-006 | Archivos privados, validados y publicados mediante revisión. | DA03. | Bucket público y publicación inmediata; confiar en extensión/MIME. | WebP recodificado, PDF limitado, estados y URLs firmadas. |
-| ADR-007 | Hoja de reclamación idempotente y correo con fallo independiente. | DA04, DA07. | Repetir altas en cada reintento; eliminar hoja si falla el correo. | UUID único + hash; conservar hoja y marcar correo pendiente. |
-| ADR-008 | Pruebas y mantenimiento explícito sin plataforma adicional. | DA05, DA07. | Introducir colas, workers y cron sin necesidad comprobada. | Tests Node/SQL y scripts manuales; la periodicidad operativa debe configurarse aparte. |
+## ADR-001 · ¿Por qué monolito modular con tres capas?
 
-## 3. ADR-001 — Cliente-servidor con servicios gestionados
+Las **tres capas** del estilo son: (1) **presentación**, que incluye React y controladores HTTP en runtimes diferentes; (2) **lógica de negocio**, que reúne aplicación + dominio; y (3) **datos**, que contiene repositorios, adaptadores y conexión a Supabase. Así puede explicarse **toda la solución**, sin afirmar que React se ejecuta dentro del mismo proceso Node.
 
-**Estado:** adoptada. **Contexto:** la plataforma combina información pública, operaciones de usuarios y datos privados del personal. Un sitio exclusivamente estático no puede proteger secretos ni recodificar archivos en un entorno confiable.
+El alcance del zoológico reúne capacidades de negocio bien definidas (fauna, fotos, documentos, reclamaciones y tarifas) que **comparten autenticación, autorización y PostgreSQL**, y que no requieren despliegue independiente demostrado. Por ello se eligió **un backend de entrada única** compuesto por módulos diferenciados.
 
-**Decisión:** React se entrega como SPA; Vercel ejecuta tres handlers Node; Supabase provee Auth, Data API/PostgreSQL y Storage. La aplicación se mantiene como proyecto modular, no como una red de microservicios de negocio.
+**Ventajas para este caso:** despliegue coordinado, menos gestión de infraestructura que microservicios, alta cohesión por funcionalidad y cambios internos localizables. **Compromisos:** los módulos comparten artefacto y fallo potencial de ejecución; sus límites deben defenderse con pruebas, no solo carpetas. Vercel ejecuta el punto de entrada como función serverless: *serverless describe el alojamiento, no niega la unidad del monolito*.
 
-**Beneficio:** poca administración de infraestructura y fronteras de ejecución claras. **Coste:** dependencia de proveedores, configuración por entorno, límites y posibles cold starts. Varios endpoints serverless no equivalen automáticamente a microservicios.
+## ADR-002 · ¿Por qué Clean Architecture?
 
-## 4. ADR-002 — Modularidad pragmática
+El enfoque es **distinto del estilo de tres capas**: divide internamente el negocio en aplicación y dominio, e invierte dependencias hacia reglas y contratos. No existe una contradicción entre el esquema de tres bandas y las cuatro carpetas internas.
 
-**Estado:** adoptada. **Decisión:** agrupar animales, autenticación, comunidad, solicitudes, tarifas y reclamaciones en `features/`; mantener componentes reutilizables y utilidades comunes. La API y el procesamiento Node quedan fuera de `src/`.
+Se necesita proteger la lógica sensible ante cambios de framework, SDK y protocolo. Cada módulo separa funciones puras de **dominio**, casos de **aplicación**, adaptadores de **infraestructura** y controladores de **presentación**. El bootstrap inyecta repositorios y dependencias, así los casos de uso no deben crear clientes Supabase ni recibir objetos HTTP.
 
-**Beneficio:** localizar cada funcionalidad y sus responsabilidades. **Coste:** algunos servicios conocen Supabase y los hooks conocen React; cambiar de proveedor requiere adaptar esos módulos y sus pruebas.
+**Ventajas:** mayor testabilidad, reglas de autorización y negocio localizables, dependencias controladas y adaptación de servicios externos sin rehacer la lógica central. **Compromiso:** añade piezas y contratos; se aplica pragmáticamente sin crear clases ficticias ni exigir que cada lectura pública del frontend atraviese el backend.
 
-## 5. ADR-003 y ADR-004 — Acceso y seguridad
+## ADR-003 a ADR-006 · Despliegue y datos
 
-**Estado:** adoptadas. El SDK público no tiene la `service_role`; sus operaciones están sujetas a grants y RLS. Las API verifican identidad y permisos antes de usar el cliente privilegiado. El panel filtra por cuenta institucional y membresía; el correo por sí solo no convierte a nadie en administrador.
+```mermaid
+flowchart LR
+    SPA["SPA React"] -->|HTTPS /api/*| API["Entrada única api/index"]
+    API --> COMP["Bootstrap + módulos por capas"]
+    COMP --> REPO["Repositorios Supabase"]
+    REPO --> PG[("PostgreSQL compartido")]
+    REPO --> STORE["Storage"]
+    COMP --> ID["Auth / membresía"]
+    SPA -->|Consultas públicas/autorizadas; con RLS| PG
+```
 
-**Consecuencia:** las políticas y los handlers forman parte de la arquitectura de seguridad. La `service_role` evita RLS, por lo que no se puede asumir que una política supla una comprobación omitida en el servidor.
+Se mantienen las rutas HTTP anteriores mediante reescrituras; `POST /api/tariffs` se incorporó para escrituras administrativas. Lecturas públicas o autorizadas pueden seguir usando SDK Supabase con RLS.
 
-## 6. ADR-005 y ADR-006 — Información pública y archivos
+## ADR-007 y ADR-008 · Seguridad, calidad y operación
 
-**Estado:** adoptadas. El catálogo y el mapa se leen de TypeScript; no requieren una tabla por especie. La comunidad usa un flujo distinto: originales limitados, compresión en cliente, recodificación en servidor, reserva SQL y subida privada. El muro filtra `published`.
+- La subida de fotografías realiza reserva, procesamiento y confirmación; solo `published` es visible al público.
+- Reclamaciones usan `submission_key`, hash y recuperación idempotente; el correo Resend se activa solo con configuración y no define la existencia de la hoja.
+- Catálogo aplica validación de especie/recinto y `zoo_catalog_change` con versión esperada para detectar escrituras concurrentes.
+- Existen pruebas Node y SQL, pero **no** se declara que todas hayan pasado ni que exista monitoreo continuo a partir de su mera presencia.
 
-**Costes:** el contenido educativo exige despliegue para actualizarse; una identidad anónima se puede perder; los enlaces firmados siguen siendo utilizables hasta vencer. El PDF se valida como formato, no con antivirus.
+## ADR-009 · Frontend modular sin romper contratos
 
-## 7. ADR-007 — Idempotencia y resiliencia del correo
+Las vistas se encuentran ahora en `src/modules/*/presentation`, mientras que las carpetas `application`, `domain` e `infrastructure` organizan funciones y contratos progresivamente. Se conservaron reexportaciones de `src/features`, `src/pages` y `src/components` para proteger importaciones antiguas. **No se afirma que cada store React cumpla inversión de dependencias estricta**; el backend tiene una aplicación más completa del enfoque Clean.
 
-**Estado:** adoptada. El navegador conserva una clave de envío durante el intento de registro. La API normaliza y valida los datos, calcula SHA-256 y usa una restricción única. Ante duplicado recupera la hoja solo si el hash coincide; si difiere responde 409.
+[Ver módulos de la aplicación completa](../02-arquitectura-software/modulos-fullstack.md).
 
-El correo se solicita después de persistir. Una aceptación de Resend significa «aceptado por el proveedor», no entrega al buzón. Los scripts de reintento no están programados automáticamente y la deduplicación externa puede tener una ventana temporal propia.
+## Alternativas descartadas por ahora
 
-## 8. ADR-008 — Verificación y operación
-
-**Estado:** implementada como herramientas, pendiente como disciplina operativa continua. Existen tests de fotos, validaciones y API, pruebas SQL con rollback y scripts de recuperación. No se ha inferido una suite E2E, una cola de mensajes o un SLA a partir de su existencia.
-
-![Ciclo de revisión de decisiones arquitectónicas](../img/07-decisiones-arquitectonicas-1.png)
-
-## 9. Cuándo revisar estas decisiones
-
-| Señal | Revisión sugerida, no implementación actual |
+| Alternativa | Razón |
 |---|---|
-| Personal necesita editar fichas sin despliegues. | Evaluar CMS y modelo de especies con permisos. |
-| Aumentan archivos incompletos o reintentos. | Programar conciliación, evaluar cola y observabilidad. |
-| Se requiere trazabilidad completa de atención. | Diseñar estados, auditoría y respuesta del expediente. |
-| Una función domina costes o necesita despliegue independiente. | Medir y considerar extracción; no adoptar microservicios solo por preferencia. |
+| Microservicios | No se ha acreditado necesidad de despliegues ni bases aisladas; aumentarían observabilidad y complejidad distribuida. |
+| Sitio puramente estático | No cubre operaciones protegidas, moderación ni recepción confiable de documentos. |
+| Event-driven con broker/Redis | No hay colas ni consumidores implementados; no deben dibujarse como infraestructura real. |
+
+Si cambian el volumen, equipo o requisitos, estas decisiones pueden reevaluarse con mediciones.
