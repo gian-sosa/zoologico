@@ -2,66 +2,97 @@
 
 [Índice general](../../README.md) · [Diseño interno](diseño-interno-de-modulos.md) · [Patrones](patrones-de-diseño.md)
 
-## 1. Objetivo
+## 1. Objetivo y alcance
 
-Explicar los principios aplicables a un proyecto React/TypeScript y Node basado mayormente en funciones. SOLID no obliga a usar clases; tampoco debe declararse «cumplido» sin contratos o colaboraciones que permitan demostrarlo.
+Evaluar el diseño actual de React/TypeScript y del backend Node MJS a partir de sus responsabilidades y dependencias. SOLID no obliga a usar clases y no debe presentarse como una certificación binaria. El monolito modular aplica separación por capas e inyección funcional; el frontend y los adaptadores siguen acoplados a tecnologías concretas donde corresponde.
 
-## 2. Evaluación honesta de SOLID
+## 2. Evaluación de SOLID
 
 | Principio | Evidencia real | Beneficio | Límite / deuda técnica |
 |---|---|---|---|
-| S — Responsabilidad única | `PhotoWall` presenta; `image.ts` prepara originales; `photo-image.mjs` recodifica; `claim-mail.mjs` envía copia. | Permite revisar y probar preocupaciones distintas. | Los handlers y `AdminDashboardPage` todavía concentran varias responsabilidades de coordinación/UI. |
-| O — Abierto/cerrado | Datos de especies y tipos de tarifa separados de sus vistas. | Se puede añadir contenido sin reescribir el componente de ficha. | Agregar proveedores o nuevos estados sí requiere modificar código; no hay Strategy ni plugin de dominio universal. |
-| L — Sustitución de Liskov | No hay una jerarquía de clases de negocio relevante. | Evita introducir herencia artificial solo para el documento. | No corresponde afirmar que dos proveedores cumplen Liskov cuando no existen interfaces/implementaciones alternativas. |
-| I — Segregación de interfaces | Tipos de datos y funciones concretas como `DocumentDetails`, `ClaimFields`, `VisitorPhoto`. | Contratos acotados a cada flujo y validación más clara. | Los tipos de datos no reemplazan la validación en tiempo de ejecución. |
-| D — Inversión de dependencias | Validación pura compartida de reclamos; UI llama servicios en vez de dispersar cada consulta. | Parte de las reglas es testeable sin UI. | No se aplica de forma completa: servicios y API conocen Supabase, React o HTTP directamente. |
+| **S — Responsabilidad única** | En fotografías, `photoDecision` decide; `createPhotos` coordina; `photosRepository` persiste; `photosController` traduce HTTP; `sanitizeWebp` procesa el archivo. | Cambiar transporte o procesamiento sin reunir todas las preocupaciones en un endpoint. | Los repositorios de fotos/documentos agrupan tabla y Storage por flujo; el panel React sigue concentrando coordinación visual de varias funciones. |
+| **O — Abierto/cerrado** | `createCatalog` recibe repositorio/procesador; `createClaims` recibe repositorio/hash/constancia. | Probar o adaptar una dependencia sin reescribir el caso de uso si se conserva su contrato. | Añadir una ruta requiere registrarla; un nuevo estado o regla requiere cambiar dominio y pruebas. No existe extensibilidad universal por plugins. |
+| **L — Sustitución** | Los casos de uso se ejercitan con repositorios y servicios de prueba en `tests/module-use-cases.test.mjs`. | Permite comprobar que el consumidor trabaja con las capacidades esperadas, sin infraestructura real. | No hay jerarquía de clases relevante ni interfaces compiladas para los puertos MJS. Las pruebas de sustitución no demuestran equivalencia de cualquier proveedor futuro. |
+| **I — Segregación de interfaces** | Cada caso de uso recibe capacidades acotadas: por ejemplo, reclamaciones recibe `insert`, `findSubmission`, `pending` y envío de constancia. | Evita entregar el cliente Supabase completo a la aplicación. | Los contratos son estructurales/documentados y algunos agrupan lectura, escritura y recuperación. Los tipos frontend no reemplazan validación en ejecución. |
+| **D — Inversión de dependencias** | Aplicación no importa infraestructura; cada `index.mjs` conecta puertos y adaptadores; `bootstrap.mjs` compone módulos. | Aislar reglas de HTTP/SDK y probar coordinación con sustitutos. | Parte de la aplicación reconoce códigos PostgreSQL; las lecturas frontend conservan SDK y RLS. No se afirma independencia total del proveedor en todo el sistema. |
 
-**Conclusión:** predominan separación de responsabilidades, composición y modularidad. Los principios se evalúan sobre las funciones, componentes y servicios existentes, sin introducir clases artificiales.
+**Conclusión:** la inversión de dependencias ya está implementada en los casos de uso del backend, no solo propuesta. La separación es pragmática: no exige entidades de clase, un ORM, un contenedor de DI ni repositorios genéricos.
 
-## 3. Principios prácticos que guían el proyecto
+## 3. Reglas de dependencia y límites de módulo
 
-| Principio | Aplicación | Ejemplo | Cómo comprobarlo |
-|---|---|---|---|
-| Alta cohesión | Reunir funciones y datos del mismo tema. | `features/animals/` contiene datos y consultas. | Revisar que un cambio de especie no necesite tocar autenticación. |
-| Bajo acoplamiento innecesario | Usar dependencias comunes en vez de un módulo ajeno. | Tarifas usa `shared/supabase`, no el cliente de Comunidad. | Inspeccionar imports. |
-| DRY con criterio | Compartir reglas que deben coincidir entre runtimes. | `shared/claims.mjs`. | Comparar validación de formulario y API. |
-| KISS / YAGNI | No crear capas o interfaces sin una necesidad real. | Carpetas `app/` y `shared/` planas. | Justificar cada nueva abstracción con usos/pruebas concretos. |
-| Composición sobre herencia | Construir páginas con componentes y hooks. | `AnimalPage` usa sonido, tarjetas y quiz. | No hace falta una clase base para cada especie. |
-| Mínimo privilegio | No distribuir permisos de servidor al navegador. | Clave pública + RLS; `service_role` solo en API. | Auditar bundle, grants y variables por entorno. |
-| Defensa en profundidad | Validación de UX, validación confiable y restricciones SQL. | Archivo permitido, Sharp y bucket privado. | Intentar enviar directamente un archivo o acción inválida. |
-| Fallar de forma segura | Rechazar operaciones sin configuración o permiso. | 503 si faltan variables; denegación de aprobación a visitantes. | Pruebas negativas y ausencia de efectos secundarios. |
-| Información veraz al usuario | No confundir aceptación con entrega o atención. | Correo pendiente y documento recibido, no aprobado. | Revisar mensajes y estados reales. |
+[Raíz de composición](../../../server/app/bootstrap.mjs) · [Pruebas arquitectónicas](../../../tests/architecture.test.mjs)
 
-## 4. Diagrama de separación de responsabilidades
-
-![Separación de responsabilidades de diseño](../../img/principios-de-diseno-1.png)
-
-Este diagrama ilustra responsabilidades, no impone que todas las lecturas atraviesen todos los bloques. Las tarifas y consultas autorizadas conservan acceso directo al BaaS.
-
-## 5. Ejemplos de cambio y efecto esperado
-
-| Cambio | Localización esperada | No sería aceptable |
+| Unidad | Dependencias admitidas / responsabilidad | Dependencia que debe evitarse |
 |---|---|---|
-| Ajustar una descripción de especie | `animals.data.ts`. | Copiar una nueva página completa con lógica duplicada. |
-| Cambiar el máximo de una foto | Validación cliente, API/helper, bucket/SQL si afecta salida, tests y mensajes. | Cambiar solo `accept` o el texto del formulario. |
-| Modificar una regla de reclamación | Validador compartido y sus pruebas; revisar límites SQL/contrato. | Validar distinto en navegador y servidor sin una razón. |
-| Cambiar permisos administrativos | API, membresía y RLS; UI como reflejo. | Dar permiso cambiando únicamente una variable de React. |
-| Añadir otro proveedor de correo | Evaluar extracción de un contrato si hay alternativas reales. | Afirmar que hoy es intercambiable sin adaptar la integración. |
+| Dominio | Reglas del propio dominio y reglas puras de `shared/`. | HTTP, React, SDK, acceso a variables de entorno o infraestructura. |
+| Aplicación | Dominio, errores semánticos y capacidades recibidas por parámetro. | Importar repositorios concretos, identidad Supabase o utilidades HTTP. |
+| Infraestructura | Implementar operaciones para los puertos y usar SDK/procesadores. | Importar presentación o construir respuestas HTTP. |
+| Presentación | Validar contratos de transporte y delegar casos de uso. | Consultar tablas o Storage directamente. |
+| Interfaz pública `index.mjs` | Composición del módulo y exposición de capacidades. | Importar internos de otro módulo. |
+| `server/app/` | Conectar interfaces públicas y registrar rutas. | Acoplar el router a detalles internos de persistencia. |
+| Frontend | Servicios de acceso, cliente público, HTTP y tipos compartidos. | Importar código de servidor o claves privadas. |
 
-## 6. Deuda técnica visible y prioridad
+Las flechas de importación no representan el recorrido de ejecución. Un caso de uso puede invocar un repositorio recibido sin importar su implementación. La reutilización del procesador de fotografías en catálogo se conecta mediante `photoImages`, expuesto públicamente e inyectado por la composición.
 
-| Hallazgo | Riesgo | Mejora propuesta, no implementada por esta documentación |
+## 4. Principios prácticos del proyecto
+
+| Principio | Aplicación actual | Cómo comprobarlo |
 |---|---|---|
-| Validación de Mesa de Partes repetida en cliente/API. | Divergencia de reglas. | Extraer un validador puro común cuando se revise ese flujo. |
-| Coordinación extensa en handlers/panel. | Más difícil aislar errores y pruebas. | Extraer funciones con propósito claro al crecer; no duplicar capas por anticipado. |
-| SDK concreto en servicios. | Cambiar proveedor requiere cambios internos. | Mantener el acceso localizado y probar los contratos de cada servicio. |
-| Identidad anónima ligada a sesión del navegador. | Propiedad y cuota pueden perder continuidad. | Definir política de identidad/abuso y consentimiento antes de ampliar persistencia. |
-| Mantenimiento sin programación demostrada. | Acumulación de archivos/estados incompletos. | Acordar ejecución, monitoreo, retención y responsables. |
+| Alta cohesión | Cada módulo backend reúne su dominio, casos de uso, adaptadores y controladores. | Un cambio de regla debe localizarse en el módulo correspondiente, no en `api/index.mjs`. |
+| Bajo acoplamiento | Módulos consumidos mediante `index.mjs`; el núcleo común no depende de módulos de negocio. | Revisar imports y ejecutar pruebas arquitectónicas. |
+| DRY con criterio | `shared/fauna.mjs`, `shared/claims.mjs`, `readBody`, identidad y `dataOrThrow`. | Compartir semántica realmente común sin borrar diferencias de validación o permisos. |
+| KISS / YAGNI | Factorías y puertos funcionales, un router y una base existente. | Justificar cada interfaz, clase, servicio o dependencia antes de añadirla. |
+| Composición sobre herencia | Páginas con hooks/componentes; módulos con dependencias explícitas. | No crear una clase base para cada especie o repositorio. |
+| Mínimo privilegio | Cliente público bajo RLS; secretos solo en servidor; tarifas escriben con JWT del actor. | Revisar imports, variables y contexto Authorization de persistencia. |
+| Defensa en profundidad | Validación de UX, validación confiable, Sharp/firma PDF y restricciones SQL. | Enviar directamente payloads y archivos inválidos; no confiar en controles del formulario. |
+| Fallar de forma segura | Falta de configuración o autorización produce rechazo, no una escritura optimista. | Pruebas negativas y comprobación de ausencia de efectos externos. |
+| Consistencia explícita | Catálogo transaccional, cambios optimistas de fotos, reservas antes de Storage e idempotencia de hojas. | Probar conflictos y fallos parciales, no solo el camino exitoso. |
+| Información veraz | `pending` no significa publicado; `received` no significa aprobado; correo `sent` no significa entregado. | Contrastar mensajes, campos y resultado de cada operación. |
 
-## 7. Revisión antes de integrar cambios
+## 5. Seguridad: preservar diferencias, no inventar uniformidad
 
-1. Confirmar que la responsabilidad pertenece al módulo elegido y no a otro.
-2. Revisar entradas no confiables y permisos en la operación real.
-3. Mantener alineados los contratos de cliente, servidor y SQL.
-4. Ejecutar build, lint y pruebas pertinentes; no ocultar advertencias o límites.
-5. Documentar qué se verificó realmente, sin convertir una propuesta en una garantía.
+La identidad compartida comprueba el token con `getUser` y consulta membresía en `photo_admins`. Sin embargo, **autenticación compartida no significa autorización idéntica**:
+
+- Catálogo administrativo y medios exigen sesión no anónima, dominio institucional configurado y membresía.
+- La moderación fotográfica exige membresía y usuario no anónimo; la solicitud de retirada pertenece al propietario.
+- Las altas de fotos y documentos admiten sesiones anónimas verificadas.
+- La eliminación documental y los cambios de tarifas comprueban membresía, sin añadir los filtros explícitos de dominio y anonimato del catálogo. Tarifas conserva además RLS en la escritura con el JWT del actor.
+- Registrar reclamaciones no exige sesión, pero sí configuración habilitada y validación del contenido.
+
+Las comprobaciones del panel no sustituyen las del servidor ni las políticas SQL. Tampoco se debe asumir que `service_role` queda protegido por RLS: los flujos privilegiados requieren autorización confiable antes de efectuar sus operaciones. Cualquier cambio de política debe tratarse como cambio funcional y de seguridad, con pruebas propias.
+
+## 6. Ejemplos de cambio y localización esperada
+
+| Cambio | Localización principal | Revisiones necesarias / práctica no aceptable |
+|---|---|---|
+| Editar una ficha o recinto existente | CMS y `POST /api/fauna`. | No editar la semilla para simular un cambio persistente del catálogo. |
+| Cambiar una regla de publicación o coordenadas | `shared/fauna.mjs`, dominio de catálogo y, si corresponde, SQL. | Mantener contrato y restricciones; no validar únicamente en el editor React. |
+| Ajustar el precio vigente | API de tarifas; tipos base solo para valores por defecto. | Preservar RLS, cero explícito y caché ante fallo; no restaurar escrituras SDK en el navegador. |
+| Cambiar el máximo de una foto | Preparación cliente, dominio/controlador, adaptador de imagen y límites SQL/Storage. | Alinear pruebas y mensajes; no cambiar solo `accept` del selector. |
+| Modificar una regla de reclamación | `shared/claims.mjs` y pruebas de hoja/API. | Revisar contrato SQL e impacto en hash/idempotencia de reintentos. |
+| Cambiar permisos administrativos | Identidad, políticas por caso de uso y RLS. | No conceder permisos modificando solo `AuthProvider` o un dominio de correo. |
+| Sustituir el procesamiento de imágenes | Adaptador que satisface `images.sanitize`. | Mantener formato, tamaño, dimensiones y eliminación de metadatos; no asumir equivalencia solo por la firma. |
+| Cambiar el proveedor de correo | Adaptador de constancias y composición de reclamaciones. | Conservar idempotencia, escape HTML y persistencia de la hoja aunque falle el envío. |
+
+## 7. Deuda y límites visibles
+
+| Hallazgo actual | Riesgo | Mejora propuesta, no implementada por esta documentación |
+|---|---|---|
+| Validación documental separada entre navegador y dominio backend. | Divergencia de límites o campos. | Evaluar reglas puras compartidas conservando mensajes y contratos existentes. |
+| Códigos `P0001` y `23505` reconocidos por aplicación. | Acoplamiento residual a la persistencia. | Traducir a errores semánticos desde adaptadores si se necesita sustituir el proveedor. |
+| Puertos MJS documentados, sin comprobación estática completa del backend. | Un cambio de firma puede descubrirse solo en ejecución. | Reforzar contratos/checks si su coste se justifica; mantener pruebas con sustitutos. |
+| Consultas y URLs firmadas en servicios frontend. | No todo el acceso a datos queda detrás de la API propia. | Conservar la decisión explícita y RLS; evaluar migraciones solo con necesidad y pruebas. |
+| Coordinación visual extensa en el panel. | Mayor coste de cambio y pruebas de interacción. | Extraer componentes/hooks por responsabilidad cuando se revise la UI. |
+| Identidad anónima dependiente de sesión/navegador. | Pérdida de continuidad de propiedad y cuotas por identidad. | Definir política de identidad y abuso antes de ampliar la persistencia. |
+| Scripts operativos sin programación demostrada. | Acumulación de estados u objetos incompletos. | Acordar ejecución, monitoreo, retención y responsables; documentos necesita conciliación específica. |
+| Pruebas con servicios simulados. | No detectar configuración remota incorrecta o problemas reales de concurrencia. | Ejecutar SQL de seguridad y pruebas integradas en un entorno controlado; validar preview y OAuth. |
+
+## 8. Revisión antes de integrar cambios
+
+1. Elegir el módulo y la capa por responsabilidad; usar la interfaz pública al cruzar módulos.
+2. Mantener puras las reglas y semánticos los errores de aplicación; traducirlos a HTTP en presentación.
+3. Revisar entradas no confiables y permisos efectivos por operación, no solo el rol que muestra React.
+4. Mantener compatibles cliente, API, RPC, grants, RLS y almacenamiento; probar conflictos y fallos parciales.
+5. Ejecutar `npm run test:architecture`, `npm run test:api` y las pruebas funcionales afectadas; después `npm test`, build y lint.
+6. Usar la comparación diferencial cuando exista un commit base apropiado; no confundir normalización de fixtures con pruebas reales de servicios externos.
+7. Registrar qué se ejecutó, qué falló y qué quedó pendiente. Los tests SQL, el despliegue y el correo real requieren comprobación separada; no se deducen de que el build termine correctamente.

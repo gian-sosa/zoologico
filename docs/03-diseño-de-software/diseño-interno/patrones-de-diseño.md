@@ -2,54 +2,89 @@
 
 [Índice general](../../README.md) · [Diseño interno](diseño-interno-de-modulos.md) · [Principios](principios-de-diseño.md)
 
-## 1. Objetivo y criterio de identificación
+## 1. Criterio de identificación
 
-Identificar mecanismos **presentes en el código**, distinguir patrones clásicos de convenciones funcionales y explicar sus límites. No se copian Repository, Strategy o Decorator de otro proyecto si aquí no existen sus contratos y colaboraciones.
+Se documentan colaboraciones observables en el código actual, no un catálogo de patrones deseables. El backend usa funciones y objetos compuestos; Repository, inyección de dependencias y puertos/adaptadores no requieren jerarquías de clases para ser útiles. Los servicios frontend y los repositorios del backend cumplen papeles distintos.
 
-## 2. Catálogo con evidencia
+## 2. Patrones del backend modular
 
-| Patrón / mecanismo | Dónde se usa | Problema que resuelve | Cómo se implementa | Límite de la afirmación |
-|---|---|---|---|---|
-| Instancia compartida con inicialización diferida, similar a Singleton | `src/shared/supabase.ts`. | Evitar crear un cliente público por componente. | Variable de módulo y `getSupabase()`. | No es una clase Singleton GoF; es una instancia por contexto del módulo, no una conexión global para todos los usuarios. |
-| Observación / suscripción | `auth.context.tsx`. | Actualizar la UI al cambiar la sesión. | `onAuthStateChange`, estado y cancelación de la suscripción. | Patrón de eventos del SDK, no un bus de eventos de negocio. |
-| Context + Provider | `AuthProvider` y `useAuth`. | Compartir estado de autorización de UI. | Contexto React y hook consumidor. | No sustituye RLS o verificación del token en API. |
-| Servicio de aplicación/acceso, de forma funcional | `photos.store.ts`, `claims.service.ts`, `requests.store.ts`, `prices.store.ts`. | Evitar repetir consultas y detalles HTTP en cada componente. | Funciones con entradas y resultados explícitos. | No es Repository abstracto ni dominio independiente del proveedor. |
-| Adaptación de protocolo | `server/vite-api.mjs`. | Reutilizar handlers Vercel en el middleware de Vite. | Añade `status()` y `json()` a la respuesta Node y enruta `/api/*`. | Adaptador concreto que solo participa en el entorno de desarrollo. |
-| Modelo de estados | Fotos y documentos. | Controlar qué operaciones son válidas en cada etapa. | Campos de estado y condiciones SQL/HTTP. | No hay clases GoF State ni motor de workflow. |
-| Idempotency Key | Reclamaciones. | Evitar otra hoja tras reintentar una petición. | UUID único, hash de contenido y recuperación de registro. | No vuelve idempotentes automáticamente fotos/documentos ni todos los efectos externos. |
-| Control optimista de concurrencia | Moderación y limpieza de fotos. | Detectar decisiones basadas en datos antiguos. | `UPDATE ... WHERE id/status/deletion_requested` y comprobar filas cambiadas. | No es un lock global de toda la aplicación. |
-| Reserva antes del efecto externo | Fotos y documentos. | Aplicar cuota y dejar rastro antes de Storage. | SQL primero, objeto después, estado confirmado al final. | No es transacción distribuida ni saga formal con compensaciones garantizadas. |
+| Patrón / mecanismo | Evidencia | Problema que resuelve | Límite |
+|---|---|---|---|
+| Monolito modular por capas | `server/modules/{catalog,photos,documents,claims,tariffs}/`. | Separar negocios y responsabilidades dentro de una aplicación cohesiva. | No son servicios desplegados de manera independiente ni bases de datos aisladas. |
+| Raíz de composición | `createBackend` en `server/app/bootstrap.mjs`. | Conectar módulos, proveedores y rutas en un punto explícito. | No es un contenedor de DI ni descubrimiento automático de plugins. |
+| Factorías funcionales | `catalogModule`, `photosModule`, `createPhotos`, `createClaims`. | Construir capacidades con dependencias explícitas y controlar su ciclo de vida. | No se implementa una jerarquía GoF Factory Method. |
+| Inyección de dependencias | `createPhotos({ repository, membership, images, newId, now })`. | Probar reglas y coordinación sin SDK, reloj ni Storage reales. | Los contratos son estructurales y documentados; no hay interfaces TypeScript compiladas para estos módulos MJS. |
+| Puertos y adaptadores | `createClaims` recibe `repository`, `hash` y `receipt`; `claims/index.mjs` los conecta. | Separar decisiones de aplicación de persistencia, criptografía e integración. | El ensamblado y los adaptadores sí conocen las tecnologías concretas. |
+| Repository funcional | Archivos `infrastructure/repository.mjs` de los cinco módulos. | Encapsular RPC, consultas y Storage detrás de operaciones orientadas al caso de uso. | No hay repositorio genérico para cualquier tabla; algunos contratos conservan nombres de campos y códigos de error PostgreSQL. |
+| Controladores HTTP | `presentation/` y `core/http/`. | Traducir peticiones, resultados y errores sin colocar consultas en el controlador. | No implementan un framework de routing ni middleware generalista. |
+| Interfaz pública de módulo | `index.mjs` de cada módulo. | Evitar que otro módulo o la composición dependan de archivos internos. | Es un límite de importación comprobado por pruebas, no aislamiento del proceso. |
+| Adaptación de protocolo | `server/vite-api.mjs`. | Ejecutar el mismo backend desde el middleware de Vite. | Solo adapta el entorno local; no es otro backend de negocio. |
 
-## 3. Ejemplo: instancia compartida
+### Ejemplo: puerto de catálogo y adaptador Supabase
+
+En [`createCatalog`](../../../server/modules/catalog/application/catalog.mjs), el caso de uso llama a `repository.change` y `repository.read`. No importa el SDK. [`catalogRepository`](../../../server/modules/catalog/infrastructure/repository.mjs) implementa esas operaciones con `zoo_catalog_change` y `zoo_catalog_read`. [`catalogModule`](../../../server/modules/catalog/index.mjs) ensambla ambos.
+
+La aplicación depende de las capacidades recibidas, no del constructor del adaptador. El repositorio no recibe `req` ni decide entre `200` y `409`. Esa traducción pertenece a presentación.
+
+### Ejemplo: colaboración entre módulos
+
+El catálogo necesita sanear imágenes. `bootstrap.mjs` obtiene `photoImages` de la interfaz pública de fotografías y lo inyecta en `catalogModule`. Así se reutiliza Sharp sin importar `photos/infrastructure/image.mjs` desde catálogo.
+
+## 3. Patrones y mecanismos del frontend
+
+| Mecanismo | Evidencia | Alcance real |
+|---|---|---|
+| Instancia compartida con inicialización diferida | `getSupabase()` en `src/shared/supabase.ts`. | Cliente público por contexto del módulo; no una conexión global para todos los usuarios. No es una clase Singleton GoF. |
+| Context + Provider | `AuthProvider`, `useAuth`. | Compartir sesión y estado de autorización de UI; no otorgar permisos del servidor. |
+| Observación / suscripción | `onAuthStateChange` y `useSyncExternalStore` en `catalog.store.ts`. | Reaccionar a cambios de sesión o instantánea de catálogo; no un bus de eventos de negocio. |
+| Servicio de acceso funcional | `photos.store.ts`, `requests.store.ts`, `claims.service.ts`, `prices.store.ts`. | Agrupar SDK y HTTP para los consumidores de React; no son los puertos de persistencia del backend. |
+| Petición compartida y control de revisiones | `inFlight` y `revision` del catálogo; versiones de lectura en hooks. | Evitar lecturas duplicadas o que una respuesta antigua sobrescriba un estado nuevo. No son locks de base de datos. |
+| Fallback controlado | `catalog.store.ts` y `prices.store.ts`. | Conservar datos útiles sin afirmar disponibilidad verificada. El catálogo no vuelve a la semilla después de haber visto la base. |
 
 ![Inicialización diferida del cliente compartido](../../img/patrones-de-diseno-1.png)
 
-El módulo retorna `null` si no tiene configuración. Cada consumidor decide cómo tratarlo: tarifas conserva su fallback; Auth marca que no está configurado; una operación que requiere persistencia informa el fallo. No se debe sustituir la clave pública por una privilegiada.
-
-## 4. Ejemplo: suscripción al estado de Auth
+Esta ilustración corresponde al cliente **público del navegador**. `serverClient()` tiene otro ciclo de vida: construye clientes para la petición, desactiva persistencia de sesión y refresco automático, y puede recibir Authorization del actor para tarifas. No se deben confundir ambas instancias ni intercambiar sus credenciales.
 
 ![Suscripción y actualización del estado de autenticación](../../img/patrones-de-diseno-2.png)
 
-La revisión incremental del contexto evita aplicar una respuesta antigua sobre un estado de sesión más reciente. No se afirma que todas las peticiones del sistema se actualicen por eventos: el muro se refresca con consultas, intervalo y visibilidad.
+Auth difiere consultas fuera del callback del SDK y usa revisiones para descartar respuestas obsoletas. El muro se actualiza mediante consultas, intervalo y visibilidad; no depende de un canal Realtime implementado.
 
-## 5. Idempotencia frente a concurrencia optimista
+## 4. Consistencia, concurrencia e idempotencia
 
-| Pregunta | Idempotencia de reclamos | Concurrencia de fotos |
-|---|---|---|
-| ¿Qué riesgo resuelve? | Repetir el mismo registro por timeout. | Aprobar/eliminar usando un estado que ya cambió. |
-| ¿Qué dato usa? | `submission_key` y `payload_hash`. | `id`, `status` y `deletion_requested`. |
-| ¿Qué hace ante repetición/conflicto? | Recupera hoja si coincide; si no, 409. | Actualiza solo si coinciden condiciones; si no, 409. |
-| ¿Dónde se apoya? | Restricción única y comparación de hash. | Escritura SQL condicional y conteo de filas. |
-| ¿Qué no garantiza? | Entrega del correo ni secuencia sin saltos. | Atomicidad entre SQL y Storage. |
+| Mecanismo | Datos y operación | Garantía | Lo que no garantiza |
+|---|---|---|---|
+| Transacción de catálogo | `zoo_catalog_change`, versión esperada, actor y auditoría. | Cambio coherente de registro y asociaciones, o rechazo de la transacción. | Atomicidad con una subida multimedia previa o con la lectura HTTP posterior. |
+| Control optimista de catálogo | Comparación SQL de versión; error `40001`. | Detecta un editor trabajando sobre una versión antigua; respuesta `409`. | Bloqueo de la interfaz de todos los administradores. |
+| Control optimista de fotos | `UPDATE` condicionado por `id`, `status` y, en moderación, `deletion_requested`. | Rechaza decisiones obsoletas si no hay filas modificadas. | Atomicidad conjunta entre PostgreSQL y Storage. |
+| Reserva antes del efecto externo | Fotos/documentos: insertar, subir objeto, confirmar estado. | Aplicar cuota y dejar evidencia recuperable antes de Storage. | Transacción distribuida, rollback automático del objeto o saga formal. |
+| Idempotency Key de reclamaciones | `submission_key` única y `payload_hash` del contenido normalizado. | Reutilizar la hoja ante reintento igual; conflicto si cambia el contenido. | Idempotencia automática de fotos, documentos o cualquier petición HTTP. |
+| Idempotencia de solicitud de correo | `Idempotency-Key: claim-receipt-<id>` y estado de constancia. | Permitir reintentos identificados por hoja ante el proveedor. | Entrega garantizada, retención ilimitada de la clave por el proveedor o exactamente un efecto externo en toda circunstancia. |
+| Recuperación por lotes | `cleanupPhotos`, `retryClaimEmails`. | Reintentar operaciones incompletas sin rehacer el alta de negocio. | Que los scripts estén programados o que exista un SLA operativo. |
 
-## 6. Patrones que no deben atribuirse al sistema
+`deletion_requested` es una marca, no un estado adicional. Los estados se expresan con datos y reglas puras, como `photoDecision`; no existe una implementación GoF State mediante clases.
 
-| Nombre | Situación actual | Cuándo evaluarlo |
-|---|---|---|
-| Strategy de proveedores | No hay múltiples proveedores seleccionados por contrato. | Si correo, almacenamiento o identidad necesitan alternativas reales. |
-| Decorator con Redis | No existe Redis ni repositorio decorado. | Si la medición demuestra un cuello de botella en lecturas persistentes. |
-| Event bus / CQRS / Saga | No hay infraestructura equivalente ni segregación formal de modelos. | Solo con necesidades de integración, consistencia o escala justificadas. |
+## 5. Errores semánticos y frontera de transporte
 
-## 7. Beneficio de documentar con precisión
+[`failure`](../../../server/core/errors/failure.mjs) crea errores con una categoría como `invalid`, `unauthenticated`, `forbidden`, `missing`, `conflict`, `too_large`, `unsupported` o `quota`. [`failureStatus`](../../../server/core/http/failure-status.mjs) asigna el estado HTTP en la frontera de presentación.
 
-La modularidad ya aporta valor sin etiquetar cada helper como patrón GoF. Para defender el diseño, se debe señalar la función concreta, el problema que resuelve y la limitación aceptada. Un patrón previsto se presenta como propuesta, nunca como código existente.
+Esta separación evita que los casos de uso decidan mediante `res.status(...)`. No implica una independencia total del proveedor: algunos casos de uso todavía reconocen `P0001` para cuotas o `23505` para duplicados. Es una limitación concreta de los contratos actuales, no una razón para atribuir una abstracción de persistencia perfecta.
+
+## 6. Patrones que no deben atribuirse al proyecto
+
+| Nombre | Situación actual |
+|---|---|
+| Microservicios | Una entrada HTTP, una composición backend y un proyecto Supabase compartido. |
+| Strategy multiproveedor | Hay puertos inyectados, pero no una selección de múltiples proveedores alternativos implementados. |
+| Event bus / CQRS / Event Sourcing | No existe infraestructura formal de esos patrones. Separar lectura y escritura en algunas rutas no equivale a CQRS. |
+| Saga / transacción distribuida | Existen reservas y recuperación explícita; no un coordinador distribuido con compensaciones garantizadas. |
+| Decorator con Redis | No hay Redis ni caché de servidor decorando repositorios. |
+| Singleton de cliente privilegiado | El objeto `backend` se comparte por instancia del runtime; eso no convierte los clientes de servidor en una sesión global. |
+
+## 7. Cómo verificar estas afirmaciones
+
+- `npm run test:architecture`: comprueba capas, interfaces públicas, ausencia de ciclos de ejecución, separación del navegador y entrada desplegable única. Las importaciones exclusivamente de tipos no se cuentan como ciclos de ejecución.
+- `tests/module-use-cases.test.mjs`: ejercita sustitutos de repositorios y servicios, conflictos, recuperación e idempotencia simulada.
+- `npm run test:api`: comprueba contratos, adaptador local y operaciones de API con servicios simulados.
+- `scripts/check-api-compatibility.mjs`: compara contratos con un commit anterior que contenga los endpoints originales; necesita ese objeto Git disponible.
+
+Estas comprobaciones no sustituyen pruebas SQL de RLS, ejecución real de OAuth, entrega de correo ni validación de una preview en Vercel.
