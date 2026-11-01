@@ -11,14 +11,10 @@
       "vercel": {
         "type": "remote",
         "url": "https://mcp.vercel.com"
-      }
-    },
-    "github": {
-      "type": "remote",
-      "url": "https://github.com", 
-      "oauth": false,
-      "headers": {
-        "Authorization": "Bearer {env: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}"
+      },
+      "github": {
+        "type": "remote",
+        "url": "https://api.githubcopilot.com/mcp/"
       }
     }
   }
