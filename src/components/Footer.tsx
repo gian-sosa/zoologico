@@ -59,7 +59,7 @@ export default function Footer() {
             <ul className="mt-3 space-y-1">
               {footerLinks.map((link) => (
                 <li key={link.to}>
-                  <Link to={link.to} className="site-footer__link inline-flex min-h-11 items-center rounded-md text-sm underline-offset-4 hover:underline">
+                  <Link to={link.to} className="site-footer__link inline-flex min-h-11 items-center rounded-md text-sm">
                     {link.label}
                   </Link>
                 </li>

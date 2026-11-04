@@ -3,8 +3,8 @@
 @import "./styles/palette.css";
 
 @theme {
-  --font-heading: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
-  --font-body: "Source Sans 3", ui-sans-serif, system-ui, sans-serif;
+  --font-heading: var(--site-font-sans);
+  --font-body: var(--site-font-sans);
 
   --color-primary: #166534;
   --color-primary-soft: #dcfce7;
@@ -12,14 +12,26 @@
   --color-accent: #d97706;
   --color-jungle: #0d4a2e;
   --color-jungle-deep: #083423;
-  --color-cream: #faf8f1;
+  --color-cream: #ffffff;
   --color-sun: #f5b301;
-  --color-background: #faf8f1;
+  --color-background: #ffffff;
   --color-foreground: #1c241e;
   --color-card: #ffffff;
   --color-muted: #f0f2ec;
   --color-muted-foreground: #5b675e;
   --color-border: #e4e8df;
+}
+
+/* Acciones de texto sin subrayado: énfasis y superficie sutil al interactuar. */
+@utility text-action {
+  text-decoration: none;
+  font-weight: 600;
+  border-radius: 4px;
+  transition: background-color 180ms ease-out;
+
+  &:hover:not(:disabled) {
+    background-color: color-mix(in srgb, currentColor 10%, transparent);
+  }
 }
 
 @layer base {

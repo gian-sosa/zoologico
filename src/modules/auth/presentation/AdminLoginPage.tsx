@@ -85,7 +85,7 @@ export default function AdminLoginPage() {
         )}
         {logoutError && <div role="alert" className="mt-4 text-sm text-red-700">
           <p>{logoutError}</p>
-          <button type="button" disabled={loggingOut} onClick={() => { void logout() }} className="mt-2 min-h-11 font-semibold underline">Reintentar cierre de sesión</button>
+          <button type="button" disabled={loggingOut} onClick={() => { void logout() }} className="text-action mt-2 min-h-11">Reintentar cierre de sesión</button>
         </div>}
         {loading && (
           <p role="status" className="mt-4 text-sm font-medium text-muted-foreground">

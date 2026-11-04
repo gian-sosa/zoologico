@@ -6,7 +6,7 @@ import { matchesMapAnimal } from '../domain/index'
 import type { MapAnimal } from '../domain/index'
 import { useCatalog } from '../application/index'
 import { buildCatalogMap } from '../domain/index'
-import { VisitLegend } from './VisitStatus'
+import VisitStatus, { VisitLegend } from './VisitStatus'
 import { MAP_TRAILS, trailsMarkup } from '../domain/index'
 import { VISIT_STATES } from '../../../../shared/fauna.mjs'
 import type { VisitState } from '../domain/index'
@@ -92,7 +92,7 @@ function MapaContent({ enclosureFilter }: { enclosureFilter: string }) {
 
   function renderControls(expanded = false) {
     return (
-      <div className="flex flex-wrap items-center gap-2 border-b border-border bg-card p-3 sm:px-5">
+      <div className="map-toolbar flex flex-wrap items-center gap-2 border-b border-border bg-card p-3 sm:px-5">
         <p className="mr-auto flex items-center gap-2 text-sm font-bold text-foreground">
           <MapPinIcon className="size-4 text-primary" />
           Croquis interactivo
@@ -113,8 +113,8 @@ function MapaContent({ enclosureFilter }: { enclosureFilter: string }) {
 
   function downloadMap() {
     const colors={available:'#15803d',unavailable:'#d99a00',maintenance:'#b91c1c',unknown:'#516456'}
-    const points=enclosures.filter(e=>e.position).map(e=>`<g><circle cx="${e.position![0]}" cy="${e.position![1]}" r="14" fill="#faf8f1" stroke="${colors[e.statusForVisit as keyof typeof colors]}" stroke-width="3"/><text x="${e.position![0]}" y="${e.position![1]+5}" text-anchor="middle" font-family="sans-serif" font-size="14" fill="#20382b">${e.n}</text></g>`).join('')
-    const blob=new Blob([`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080"><rect width="1920" height="1080" fill="#faf8f1"/>${trailsMarkup()}${points}<text x="160" y="1000" font-family="sans-serif" font-size="20" fill="#20382b">Verde: disponible · Ámbar: temporalmente no disponible · Rojo: mantenimiento</text></svg>`],{type:'image/svg+xml'})
+    const points=enclosures.filter(e=>e.position).map(e=>`<g><circle cx="${e.position![0]}" cy="${e.position![1]}" r="14" fill="#ffffff" stroke="${colors[e.statusForVisit as keyof typeof colors]}" stroke-width="3"/><text x="${e.position![0]}" y="${e.position![1]+5}" text-anchor="middle" font-family="system-ui, sans-serif" font-size="14" fill="#20382b">${e.n}</text></g>`).join('')
+    const blob=new Blob([`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080"><rect width="1920" height="1080" fill="#ffffff"/>${trailsMarkup()}${points}<text x="160" y="1000" font-family="system-ui, sans-serif" font-size="20" fill="#20382b">Verde: disponible · Ámbar: temporalmente no disponible · Rojo: mantenimiento</text></svg>`],{type:'image/svg+xml'})
     const url=URL.createObjectURL(blob);const link=document.createElement('a');link.href=url;link.download='mapa-totorilla.svg';link.click();window.setTimeout(()=>URL.revokeObjectURL(url),1000)
   }
 
@@ -155,15 +155,15 @@ function MapaContent({ enclosureFilter }: { enclosureFilter: string }) {
     <main className="inner-container [&_:focus-visible]:outline-3 [&_:focus-visible]:outline-offset-3">
       <PageHeader title="Explorar Totorilla" description="Sigue los senderos, encuentra tus especies favoritas y conoce la fauna del zoológico." />
 
-      <nav aria-label="Secciones del mapa" className="mt-6 flex flex-wrap gap-2">
+      <nav aria-label="Secciones del mapa" className="map-sections">
         <Link to="#croquis" className={`${mapControl} gap-2 bg-card px-5 text-sm font-semibold`}><MapPinIcon className="size-4" />Ver mapa</Link>
         <Link to="#fauna" className={`${controlBase} border-primary bg-primary px-5 text-sm font-semibold text-on-primary hover:bg-jungle-deep`}>Buscar una especie</Link>
       </nav>
 
-      <section id="croquis" aria-label="Croquis interactivo del zoológico" className="mt-6 scroll-mt-28 overflow-hidden rounded-3xl border border-border bg-card">
+      <section id="croquis" aria-label="Croquis interactivo del zoológico" className="map-panel scroll-mt-28 overflow-hidden rounded-3xl border border-border bg-card">
         {renderControls()}
         {renderMap()}
-        <p className="border-t border-border px-5 py-3 text-center text-xs text-muted-foreground">
+        <p className="map-help border-t border-border px-5 py-3 text-muted-foreground">
           El mapa mantiene una escala legible para separar sus puntos. Desliza horizontalmente o usa la búsqueda y «Ubicar en mapa» para encontrar una especie.
         </p>
       </section>
@@ -173,7 +173,7 @@ function MapaContent({ enclosureFilter }: { enclosureFilter: string }) {
       {catalog.error&&<p role="alert" className="mt-3">{catalog.error} <button type="button" onClick={()=>void catalog.refresh()} className="inner-link">Actualizar catálogo</button></p>}
 
       <section id="fauna" aria-labelledby="map-fauna-heading" className="mt-12 scroll-mt-28 sm:mt-16">
-        <div className="flex flex-col justify-between gap-5 md:flex-row md:items-end">
+        <div className="map-fauna-heading flex flex-col justify-between gap-5 md:flex-row md:items-end">
           <div>
             <h2 id="map-fauna-heading" className="font-heading text-3xl font-semibold text-foreground">Nuestras especies</h2>
             <p className="mt-2 text-sm text-muted-foreground">Cada especie, una sola vez. Los números indican sus recintos.</p>
@@ -206,15 +206,15 @@ function MapaContent({ enclosureFilter }: { enclosureFilter: string }) {
                   </p>
                   <h3 className="mt-2 font-heading text-lg leading-snug font-semibold text-foreground">
                     {animal.href ? (
-                      <Link to={animal.href} className="hover:underline after:absolute after:inset-0 after:rounded-[inherit] focus-visible:outline-none focus-visible:after:outline-3 focus-visible:after:outline-offset-4 focus-visible:after:outline-primary">{animal.name}</Link>
+                      <Link to={animal.href} className="text-action after:absolute after:inset-0 after:rounded-[inherit] focus-visible:outline-none focus-visible:after:outline-3 focus-visible:after:outline-offset-4 focus-visible:after:outline-primary">{animal.name}</Link>
                     ) : animal.name}
                   </h3>
-                  <span className="sr-only">{VISIT_STATES[animal.visitStatus]}</span>
+                  <VisitStatus status={animal.visitStatus} />
                   {animal.publicNotice&&<p className="mt-2 text-sm">{animal.publicNotice}</p>}
                   {animal.enclosures.filter(e=>e.status==='maintenance').map(e=><p key={e.id} className="mt-2 text-sm">Recinto {e.n}: {e.publicNotice||'en mantenimiento'}.</p>)}
                   <div className="mt-auto flex flex-wrap justify-end gap-x-4 pt-2">
                     {animal.enclosures.some(({ position }) => position)
-                      ? <button type="button" onClick={() => locateAnimal(animal)} aria-label={`Ubicar ${animal.name} en el mapa`} className="relative z-10 inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-lg text-sm font-semibold text-primary hover:underline"><MapPinIcon className="size-4" />Ubicar</button>
+                      ? <button type="button" onClick={() => locateAnimal(animal)} aria-label={`Ubicar ${animal.name} en el mapa`} className="text-action relative z-10 inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-lg text-sm text-primary"><MapPinIcon className="size-4" />Ubicar</button>
                       : <p className="mt-2 text-xs text-muted-foreground">Solo en la leyenda del mapa</p>}
                   </div>
                 </div>

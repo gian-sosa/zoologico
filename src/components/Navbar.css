@@ -12,7 +12,7 @@
   border-bottom: 1px solid var(--nav-line);
   background: var(--nav-green);
   color: var(--nav-paper);
-  font-family: 'Source Sans 3', sans-serif;
+  font-family: var(--site-font-sans);
   line-height: 1.4;
   user-select: text;
   -webkit-user-select: text;
@@ -55,7 +55,7 @@
 }
 
 .site-navbar__name {
-  font-family: 'Bricolage Grotesque', sans-serif;
+  font-family: var(--site-font-sans);
   font-size: 22px;
   font-weight: 600;
   line-height: 1.05;
@@ -75,19 +75,18 @@
   min-height: 48px;
   align-items: center;
   padding: 10px 12px;
+  border-radius: 8px;
   color: var(--nav-text);
   font-size: 16px;
   font-weight: 600;
   text-decoration: none;
-  text-decoration-thickness: 2px;
-  text-underline-offset: 9px;
-  transition: color 180ms ease-out;
+  transition: background-color 180ms ease-out, color 180ms ease-out;
 }
 
 .site-navbar__link:hover,
 .site-navbar__link[aria-current='page'] {
   color: var(--nav-accent);
-  text-decoration-line: underline;
+  background: var(--nav-green-hover);
 }
 
 .site-navbar__actions { display: flex; align-items: center; gap: 16px; }
@@ -115,11 +114,12 @@
   padding: 8px;
   color: var(--nav-text);
   cursor: pointer;
-  text-decoration: underline;
-  text-underline-offset: 5px;
+  border-radius: 8px;
+  text-decoration: none;
+  transition: background-color 180ms ease-out, color 180ms ease-out;
 }
 
-.site-navbar__logout:hover { color: var(--nav-accent); }
+.site-navbar__logout:hover { color: var(--nav-accent); background: var(--nav-green-hover); }
 .site-navbar__toggle, .site-navbar__mobile { display: none; }
 
 @media (max-width: 1199px) and (min-width: 1024px) {
@@ -171,6 +171,7 @@
     justify-content: space-between;
     gap: 16px;
     padding: 14px 4px;
+    border-radius: 8px;
     color: var(--nav-text);
     font-size: 18px;
     font-weight: 600;
@@ -182,8 +183,7 @@
   .site-navbar__mobile-link:hover { background: var(--nav-green-hover); }
   .site-navbar__mobile-link[aria-current='page'] {
     color: var(--nav-accent);
-    text-decoration: underline;
-    text-underline-offset: 5px;
+    background: var(--nav-green-hover);
   }
   .site-navbar__mobile-logout { font-size: 16px; cursor: pointer; }
   .site-navbar__visit--mobile { display: none; }

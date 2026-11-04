@@ -122,13 +122,13 @@ export default function MesaDePartesPage() {
             {(serverError || Object.values(errors).some(Boolean)) && <div role="alert" className="mt-6 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800">
               <p className="font-semibold">{serverError || 'Revisa los siguientes campos antes de continuar:'}</p>
               <ul className="mt-2 space-y-1">{Object.entries(errors).filter(([, value]) => value).map(([key, value]) => (
-                <li key={key}><a className="underline underline-offset-2" href={`#mp-${key}`}>{value}</a></li>
+                <li key={key}><a className="text-action" href={`#mp-${key}`}>{value}</a></li>
               ))}</ul>
             </div>}
           </div>
 
           <fieldset disabled={submitting} className="mt-8 min-w-0 space-y-5 border-t border-border pt-6 disabled:opacity-70">
-            <legend className="pr-3 text-sm font-bold text-primary">01 / Datos del remitente</legend>
+            <legend className="pr-3 text-sm font-bold text-primary">Datos del remitente</legend>
             <Field name="name" error={errors.name}><input {...fieldProps('name')} required autoComplete="name" maxLength={150} value={details.name} onChange={(e) => setDetails({ ...details, name: e.target.value })} placeholder="Escribe tus nombres y apellidos" /></Field>
             <Field name="institution" optional error={errors.institution}><input {...fieldProps('institution')} autoComplete="organization" maxLength={250} value={details.institution} onChange={(e) => setDetails({ ...details, institution: e.target.value })} placeholder="Si presentas el documento en representación de una entidad" /></Field>
             <div className="grid gap-5 sm:grid-cols-2">
@@ -138,7 +138,7 @@ export default function MesaDePartesPage() {
           </fieldset>
 
           <fieldset disabled={submitting} className="mt-8 min-w-0 space-y-5 border-t border-border pt-6 disabled:opacity-70">
-            <legend className="pr-3 text-sm font-bold text-primary">02 / Información del documento</legend>
+            <legend className="pr-3 text-sm font-bold text-primary">Información del documento</legend>
             <div className="grid gap-5 sm:grid-cols-2">
               <Field name="document_type" error={errors.document_type}><select {...fieldProps('document_type')} required value={details.document_type} onChange={(e) => setDetails({ ...details, document_type: e.target.value as DocumentDetails['document_type'] })}>{DOCUMENT_TYPES.map((type) => <option key={type}>{type}</option>)}</select></Field>
               <Field name="document_number" optional error={errors.document_number}><input {...fieldProps('document_number')} maxLength={80} value={details.document_number} onChange={(e) => setDetails({ ...details, document_number: e.target.value })} placeholder="Ej. Oficio N.° 015-2026" /></Field>
@@ -148,7 +148,7 @@ export default function MesaDePartesPage() {
           </fieldset>
 
           <fieldset disabled={submitting} className="mt-8 min-w-0 border-t border-border pt-6 disabled:opacity-70">
-            <legend className="pr-3 text-sm font-bold text-primary">03 / Adjunto y envío</legend>
+            <legend className="pr-3 text-sm font-bold text-primary">Adjunto y envío</legend>
             <label htmlFor="mp-attachment" className="block text-sm font-semibold">Documento adjunto <span className="font-normal text-muted-foreground">(opcional)</span></label>
             <p id="mp-attachment-help" className="mt-2 text-sm text-muted-foreground">Un archivo PDF de hasta 3 MB. Si tiene varias páginas, reúnelas en un solo PDF legible, sin contraseña.</p>
             <div className="mt-3 rounded-2xl border border-dashed border-border bg-background p-4">
@@ -157,7 +157,7 @@ export default function MesaDePartesPage() {
                 setAttachment(file)
                 setErrors((previous) => ({ ...previous, attachment: validateDocument(details, file).attachment }))
               }} />
-              {attachment && <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground"><span className="break-all">{attachment.name} · {(attachment.size / 1024 / 1024).toFixed(2)} MB</span><button type="button" className="min-h-11 cursor-pointer font-semibold text-primary underline" onClick={() => { setAttachment(null); setErrors((previous) => ({ ...previous, attachment: undefined })); if (fileRef.current) fileRef.current.value = '' }}>Quitar archivo</button></div>}
+              {attachment && <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground"><span className="break-all">{attachment.name} · {(attachment.size / 1024 / 1024).toFixed(2)} MB</span><button type="button" className="text-action min-h-11 cursor-pointer text-primary" onClick={() => { setAttachment(null); setErrors((previous) => ({ ...previous, attachment: undefined })); if (fileRef.current) fileRef.current.value = '' }}>Quitar archivo</button></div>}
             </div>
             {errors.attachment && <p id="mp-attachment-error" className="mt-2 text-sm text-red-700">{errors.attachment}</p>}
             <label className="mt-6 flex cursor-pointer items-start gap-3 text-sm leading-relaxed text-muted-foreground">

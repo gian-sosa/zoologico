@@ -124,10 +124,10 @@ export default function ClaimsPage() {
         <form noValidate onSubmit={register} className="document-form min-w-0 border border-border bg-card" aria-labelledby="claim-form-heading">
           <h2 id="claim-form-heading" className="font-heading text-2xl font-semibold">Hoja de Reclamación</h2>
           <p className="mt-2 text-sm leading-relaxed text-muted-foreground">La numeración correlativa y la fecha se asignan al registrar. Los campos opcionales están señalados.</p>
-          <div ref={summary} tabIndex={-1}>{(error || Object.values(errors).some(Boolean)) && <div role="alert" className="mt-5 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800"><p className="font-semibold">{error || 'Revisa los campos señalados:'}</p><ul className="mt-2 space-y-1">{Object.entries(errors).filter(([, issue]) => issue).map(([key, issue]) => <li key={key}><a href={`#claim-${key}`} className="underline">{issue}</a></li>)}</ul></div>}</div>
+          <div ref={summary} tabIndex={-1}>{(error || Object.values(errors).some(Boolean)) && <div role="alert" className="mt-5 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800"><p className="font-semibold">{error || 'Revisa los campos señalados:'}</p><ul className="mt-2 space-y-1">{Object.entries(errors).filter(([, issue]) => issue).map(([key, issue]) => <li key={key}><a href={`#claim-${key}`} className="text-action">{issue}</a></li>)}</ul></div>}</div>
 
           <fieldset disabled={sending} className="mt-8 min-w-0 space-y-5 border-t border-border pt-6">
-            <legend className="pr-3 text-sm font-bold text-primary">01 / Identificación del consumidor</legend>
+            <legend className="pr-3 text-sm font-bold text-primary">Identificación del consumidor</legend>
             {control('name')}
             <div className="grid gap-5 sm:grid-cols-2">{control('document_type', { choices: ['DNI', 'Carné de extranjería', 'Pasaporte', 'Otro'] })}{control('document_number', { max: 20 })}</div>
             {control('address', { max: 500 })}
@@ -137,7 +137,7 @@ export default function ClaimsPage() {
           </fieldset>
 
           <fieldset disabled={sending} className="mt-8 min-w-0 space-y-5 border-t border-border pt-6">
-            <legend className="pr-3 text-sm font-bold text-primary">02 / Producto o servicio contratado</legend>
+            <legend className="pr-3 text-sm font-bold text-primary">Producto o servicio contratado</legend>
             <div className="grid gap-5 sm:grid-cols-2">{control('item_type', { choices: ['Producto', 'Servicio'] })}{control('amount', { optional: true, max: 12 })}</div>
             <p className="text-xs text-muted-foreground">Indica el monto en soles con punto decimal, si corresponde. Puedes dejarlo vacío si no hay un monto determinado.</p>
             {control('item_description', { rows: 3, max: 2000 })}
@@ -145,7 +145,7 @@ export default function ClaimsPage() {
           </fieldset>
 
           <fieldset disabled={sending} className="mt-8 min-w-0 space-y-5 border-t border-border pt-6">
-            <legend className="pr-3 text-sm font-bold text-primary">03 / Detalle y pedido</legend>
+            <legend className="pr-3 text-sm font-bold text-primary">Detalle y pedido</legend>
             {control('kind', { choices: ['Reclamo', 'Queja'] })}
             <div className="rounded-xl bg-background p-4 text-xs leading-relaxed text-muted-foreground"><p><strong className="text-foreground">Reclamo:</strong> disconformidad relacionada con un producto o servicio.</p><p className="mt-2"><strong className="text-foreground">Queja:</strong> malestar respecto de la atención al público, no relacionado directamente con el producto o servicio.</p></div>
             {control('detail', { rows: 5 })}
@@ -155,7 +155,7 @@ export default function ClaimsPage() {
           </fieldset>
 
           <fieldset disabled={sending} className="mt-8 min-w-0 space-y-4 border-t border-border pt-6">
-            <legend className="pr-3 text-sm font-bold text-primary">04 / Revisión y registro</legend>
+            <legend className="pr-3 text-sm font-bold text-primary">Revisión y registro</legend>
             <p className="text-sm leading-relaxed text-muted-foreground">Revisa la información antes de registrar. {legalNote}</p>
             <label className="flex cursor-pointer items-start gap-3 text-sm leading-relaxed"><input id="claim-conformity" type="checkbox" required className="mt-1 size-5 shrink-0 accent-primary" checked={fields.conformity} aria-invalid={Boolean(errors.conformity)} aria-describedby={errors.conformity ? 'claim-conformity-error' : undefined} onChange={(event) => setFields((previous) => ({ ...previous, conformity: event.target.checked }))} />He revisado el contenido de esta hoja y expreso mi conformidad con el reclamo o queja y el pedido que registro.</label>
             {errors.conformity && <p id="claim-conformity-error" className="text-sm text-red-700">{errors.conformity}</p>}
@@ -166,8 +166,8 @@ export default function ClaimsPage() {
 
         <aside className="document-aside space-y-7 lg:sticky lg:top-28">
           <section className="rounded-2xl bg-jungle-deep p-6 text-white"><h2 className="font-heading text-xl font-semibold">15 días hábiles</h2><p className="mt-3 text-sm leading-relaxed text-white/85">Es el plazo máximo e improrrogable para atender y responder tanto reclamos como quejas. No se exige pago para su atención.</p></section>
-          <section className="rounded-2xl border border-border bg-card p-6"><h2 className="font-heading text-lg font-semibold">Base legal</h2><ul className="mt-3 space-y-3 text-sm leading-relaxed text-muted-foreground"><li>Ley N.° 29571, Código de Protección y Defensa del Consumidor.</li><li>D. S. N.° 011-2011-PCM y sus modificatorias, incluido el D. S. N.° 101-2022-PCM.</li></ul><a href="https://consumidor.gob.pe/libro-de-reclamaciones/" target="_blank" rel="noopener noreferrer" className="mt-3 inline-flex min-h-11 items-center text-sm font-semibold text-primary underline">Orientación de Indecopi<span className="sr-only"> (se abre en otra pestaña)</span></a></section>
-          <section className="rounded-2xl border border-border bg-card p-6"><h2 className="flex items-center gap-2 font-heading text-lg font-semibold"><LockIcon className="size-4 shrink-0" />Tus datos personales</h2><p className="mt-3 text-sm leading-relaxed text-muted-foreground">Se tratarán para registrar, atender y conservar tu reclamación y cumplir las obligaciones legales, no para publicidad. No se publican en el sitio.</p><p className="mt-3 whitespace-pre-wrap text-xs leading-relaxed text-muted-foreground">{settings?.provider.privacyNotice || 'El responsable debe completar su aviso de privacidad antes de habilitar este libro.'}</p>{settings?.provider.privacyContact && <p className="mt-3 break-words text-xs text-muted-foreground">Para ejercer tus derechos de acceso, rectificación, cancelación u oposición: <a className="text-primary underline" href={`mailto:${settings.provider.privacyContact}`}>{settings.provider.privacyContact}</a>.</p>}<p className="mt-3 text-xs leading-relaxed text-muted-foreground">Ley N.° 29733 y Reglamento aprobado por D. S. N.° 016-2024-JUS. La conservación mínima legal de las hojas es de 2 años.</p></section>
+          <section className="rounded-2xl border border-border bg-card p-6"><h2 className="font-heading text-lg font-semibold">Base legal</h2><ul className="mt-3 space-y-3 text-sm leading-relaxed text-muted-foreground"><li>Ley N.° 29571, Código de Protección y Defensa del Consumidor.</li><li>D. S. N.° 011-2011-PCM y sus modificatorias, incluido el D. S. N.° 101-2022-PCM.</li></ul><a href="https://consumidor.gob.pe/libro-de-reclamaciones/" target="_blank" rel="noopener noreferrer" className="text-action mt-3 inline-flex min-h-11 items-center text-sm text-primary">Orientación de Indecopi<span className="sr-only"> (se abre en otra pestaña)</span></a></section>
+          <section className="rounded-2xl border border-border bg-card p-6"><h2 className="flex items-center gap-2 font-heading text-lg font-semibold"><LockIcon className="size-4 shrink-0" />Tus datos personales</h2><p className="mt-3 text-sm leading-relaxed text-muted-foreground">Se tratarán para registrar, atender y conservar tu reclamación y cumplir las obligaciones legales, no para publicidad. No se publican en el sitio.</p><p className="mt-3 whitespace-pre-wrap text-xs leading-relaxed text-muted-foreground">{settings?.provider.privacyNotice || 'El responsable debe completar su aviso de privacidad antes de habilitar este libro.'}</p>{settings?.provider.privacyContact && <p className="mt-3 break-words text-xs text-muted-foreground">Para ejercer tus derechos de acceso, rectificación, cancelación u oposición: <a className="text-action text-primary" href={`mailto:${settings.provider.privacyContact}`}>{settings.provider.privacyContact}</a>.</p>}<p className="mt-3 text-xs leading-relaxed text-muted-foreground">Ley N.° 29733 y Reglamento aprobado por D. S. N.° 016-2024-JUS. La conservación mínima legal de las hojas es de 2 años.</p></section>
         </aside>
       </div>
     </main>

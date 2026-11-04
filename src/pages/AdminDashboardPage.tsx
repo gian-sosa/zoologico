@@ -322,7 +322,7 @@ export default function AdminDashboardPage() {
               {requestsBusy ? 'Eliminando documentos…' : confirmClearRequests ? `Confirma: eliminar ${confirmClearRequests.length} documentos` : 'Eliminar documentos de esta página'}
             </button>
           </div>
-          {confirmClearRequests && <button type="button" disabled={requestsBusy} onClick={() => setConfirmClearRequests(null)} className="mt-3 min-h-11 px-3 text-sm text-primary underline">Cancelar eliminación</button>}
+          {confirmClearRequests && <button type="button" disabled={requestsBusy} onClick={() => setConfirmClearRequests(null)} className="text-action mt-3 min-h-11 px-3 text-sm text-primary">Cancelar eliminación</button>}
           <nav aria-label="Páginas de solicitudes" className="mt-4 flex flex-wrap items-center gap-4 text-sm">
             <button type="button" disabled={requestsPage === 0 || requestsLoading || requestsBusy} onClick={() => { setConfirmClearRequests(null); changeRequestsPage(requestsPage - 1) }} className="min-h-11 text-primary disabled:opacity-40">Anterior</button>
             <button type="button" disabled={!moreRequests || requestsLoading || requestsBusy} onClick={() => { setConfirmClearRequests(null); changeRequestsPage(requestsPage + 1) }} className="min-h-11 text-primary disabled:opacity-40">Siguiente</button>
@@ -386,7 +386,7 @@ export default function AdminDashboardPage() {
               {photosBusy ? 'Procesando fotos…' : confirmClearPhotos ? `Confirma: eliminar ${confirmClearPhotos.length} fotos` : 'Eliminar fotos cargadas'}
             </button>
           </div>
-          {confirmClearPhotos && <button type="button" disabled={photosBusy} onClick={() => setConfirmClearPhotos(null)} className="mt-3 min-h-11 px-3 text-sm text-primary underline">Cancelar eliminación</button>}
+          {confirmClearPhotos && <button type="button" disabled={photosBusy} onClick={() => setConfirmClearPhotos(null)} className="text-action mt-3 min-h-11 px-3 text-sm text-primary">Cancelar eliminación</button>}
           <button type="button" disabled={photosBusy || photosLoading} onClick={() => { setConfirmClearPhotos(null); void refreshPhotos() }} className="mt-3 cursor-pointer text-sm font-semibold text-primary">Actualizar revisión</button>
           {photosError && <p role="alert" className="mt-4 text-sm text-red-600">{photosError}</p>}
           {photosNotice && <p role="status" className="mt-3 text-sm text-primary">{photosNotice}</p>}

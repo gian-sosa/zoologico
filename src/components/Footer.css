@@ -2,19 +2,19 @@
   border-top: 1px solid var(--site-line-on-forest);
   background: var(--site-forest);
   color: var(--site-white);
-  font-family: 'Source Sans 3', sans-serif;
+  font-family: var(--site-font-sans);
   user-select: text;
   -webkit-user-select: text;
 }
 
 .site-footer h2,
-.site-footer__brand { font-family: 'Bricolage Grotesque', sans-serif; }
+.site-footer__brand { font-family: var(--site-font-sans); }
 
 .site-footer__muted,
 .site-footer__link { color: var(--site-on-forest); }
 
-.site-footer__link { transition: color 180ms ease-out; }
-.site-footer__link:hover { color: var(--site-white); }
+.site-footer__link { text-decoration: none; transition: background-color 180ms ease-out, color 180ms ease-out; }
+.site-footer__link:hover { color: var(--site-white); background: var(--site-forest-hover); }
 .site-footer__bottom { border-color: var(--site-line-on-forest); }
 
 .site-footer__cta {

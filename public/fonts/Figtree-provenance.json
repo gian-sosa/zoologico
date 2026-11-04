@@ -1,0 +1,13 @@
+{
+  "family": "Figtree",
+  "style": "normal",
+  "weights": "400–700 (variable)",
+  "license": "SIL Open Font License 1.1; see Figtree-OFL.txt",
+  "source": "https://fonts.google.com/specimen/Figtree",
+  "downloaded": "2026-11-03",
+  "files": {
+    "Figtree-Latin.woff2": "https://fonts.gstatic.com/l/font?kit=_XmG-HUzqDCFdgfMsYiV_F7wfS-Bs_d_QDxV4LHMfNf0Ye72ZD46KIt9&skey=3eaac920d8b62e62&v=v9",
+    "Figtree-LatinExt.woff2": "https://fonts.gstatic.com/l/font?kit=_XmG-HUzqDCFdgfMsYiV_F7wfS-Bs_d_QDxV4LHMfNf0Ye72ZD46Jot9&skey=3eaac920d8b62e62&v=v9"
+  },
+  "usage": "Scoped to .internal-routes; home, navbar and footer keep their original system font. No third-party font request at runtime."
+}
