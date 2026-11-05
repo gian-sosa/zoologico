@@ -1,0 +1,1143 @@
+{
+  "viewports": [
+    {
+      "width": 320,
+      "height": 1000,
+      "actions": [
+        {
+          "text": "Consulta las tarifas",
+          "x": 20,
+          "y": 579.984375,
+          "width": 280,
+          "height": 52,
+          "color": "rgb(32, 56, 43)",
+          "surface": "rgb(255, 210, 100)",
+          "decoration": "none",
+          "contrast": 8.82
+        },
+        {
+          "text": "Ver mapa del zoo",
+          "x": 20,
+          "y": 643.984375,
+          "width": 280,
+          "height": 52,
+          "color": "rgb(13, 74, 46)",
+          "surface": "rgb(255, 255, 255)",
+          "decoration": "none",
+          "contrast": 10.31
+        },
+        {
+          "text": "Cómo llegar",
+          "x": 20,
+          "y": 1194.40625,
+          "width": 280,
+          "height": 52,
+          "color": "rgb(255, 255, 255)",
+          "surface": "rgb(13, 74, 46)",
+          "decoration": "none",
+          "contrast": 10.31
+        },
+        {
+          "text": "Recomendaciones para tu visita",
+          "x": 44,
+          "y": 1889.265625,
+          "width": 232,
+          "height": 72.78125,
+          "color": "rgb(255, 255, 255)",
+          "surface": "rgb(13, 74, 46)",
+          "decoration": "none",
+          "contrast": 10.31
+        },
+        {
+          "text": "Presentar solicitud en Mesa de Partes",
+          "x": 20,
+          "y": 2148.9375,
+          "width": 280,
+          "height": 72.78125,
+          "color": "rgb(13, 74, 46)",
+          "surface": "rgb(255, 255, 255)",
+          "decoration": "none",
+          "contrast": 10.31
+        },
+        {
+          "text": "Cómo llegar en Google Maps (se abre en otra pestaña)",
+          "x": 20,
+          "y": 2663.703125,
+          "width": 270.359375,
+          "height": 52,
+          "color": "rgb(13, 74, 46)",
+          "surface": "rgb(255, 255, 255)",
+          "decoration": "none",
+          "contrast": 10.31
+        },
+        {
+          "text": "Descubre nuestra fauna",
+          "x": 20,
+          "y": 4047.3125,
+          "width": 225.53125,
+          "height": 52,
+          "color": "rgb(255, 255, 255)",
+          "surface": "rgb(13, 74, 46)",
+          "decoration": "none",
+          "contrast": 10.31
+        },
+        {
+          "text": "Planifica tu visita",
+          "x": 20,
+          "y": 5859.703125,
+          "width": 176.5625,
+          "height": 52,
+          "color": "rgb(255, 255, 255)",
+          "surface": "rgb(13, 74, 46)",
+          "decoration": "none",
+          "contrast": 10.31
+        }
+      ],
+      "title": {
+        "x": 20,
+        "y": 776.984375,
+        "width": 280,
+        "height": 71.65625
+      },
+      "description": {
+        "x": 20,
+        "y": 864.640625,
+        "width": 280,
+        "height": 86.390625
+      },
+      "prices": [
+        "S/ 6.00",
+        "S/ 4.00",
+        "S/ 2.00",
+        "S/ 4.00",
+        "S/ 3.00",
+        "S/ 2.00"
+      ],
+      "missingImages": [],
+      "tariffGroups": 2,
+      "school": {
+        "x": 20,
+        "y": 2014.046875,
+        "width": 280,
+        "height": 207.671875
+      },
+      "clipping": []
+    },
+    {
+      "width": 375,
+      "height": 1000,
+      "actions": [
+        {
+          "text": "Consulta las tarifas",
+          "x": 20,
+          "y": 542.59375,
+          "width": 335,
+          "height": 52,
+          "color": "rgb(32, 56, 43)",
+          "surface": "rgb(255, 210, 100)",
+          "decoration": "none",
+          "contrast": 8.82
+        },
+        {
+          "text": "Ver mapa del zoo",
+          "x": 20,
+          "y": 606.59375,
+          "width": 335,
+          "height": 52,
+          "color": "rgb(13, 74, 46)",
+          "surface": "rgb(255, 255, 255)",
+          "decoration": "none",
+          "contrast": 10.31
+        },
+        {
+          "text": "Cómo llegar",
+          "x": 20,
+          "y": 1093.640625,
+          "width": 335,
+          "height": 52,
+          "color": "rgb(255, 255, 255)",
+          "surface": "rgb(13, 74, 46)",
+          "decoration": "none",
+          "contrast": 10.31
+        },
+        {
+          "text": "Recomendaciones para tu visita",
+          "x": 44,
+          "y": 1764.5,
+          "width": 287,
+          "height": 52,
+          "color": "rgb(255, 255, 255)",
+          "surface": "rgb(13, 74, 46)",
+          "decoration": "none",
+          "contrast": 10.31
+        },
+        {
+          "text": "Presentar solicitud en Mesa de Partes",
+          "x": 20,
+          "y": 2003.390625,
+          "width": 335,
+          "height": 52,
+          "color": "rgb(13, 74, 46)",
+          "surface": "rgb(255, 255, 255)",
+          "decoration": "none",
+          "contrast": 10.31
+        },
+        {
+          "text": "Cómo llegar en Google Maps (se abre en otra pestaña)",
+          "x": 20,
+          "y": 2497.375,
+          "width": 270.359375,
+          "height": 52,
+          "color": "rgb(13, 74, 46)",
+          "surface": "rgb(255, 255, 255)",
+          "decoration": "none",
+          "contrast": 10.31
+        },
+        {
+          "text": "Descubre nuestra fauna",
+          "x": 20,
+          "y": 3665.0625,
+          "width": 225.53125,
+          "height": 52,
+          "color": "rgb(255, 255, 255)",
+          "surface": "rgb(13, 74, 46)",
+          "decoration": "none",
+          "contrast": 10.31
+        },
+        {
+          "text": "Planifica tu visita",
+          "x": 20,
+          "y": 5370.28125,
+          "width": 176.5625,
+          "height": 52,
+          "color": "rgb(255, 255, 255)",
+          "surface": "rgb(13, 74, 46)",
+          "decoration": "none",
+          "contrast": 10.31
+        }
+      ],
+      "title": {
+        "x": 20,
+        "y": 739.59375,
+        "width": 335,
+        "height": 35.828125
+      },
+      "description": {
+        "x": 20,
+        "y": 791.421875,
+        "width": 335,
+        "height": 86.390625
+      },
+      "prices": [
+        "S/ 6.00",
+        "S/ 4.00",
+        "S/ 2.00",
+        "S/ 4.00",
+        "S/ 3.00",
+        "S/ 2.00"
+      ],
+      "missingImages": [],
+      "tariffGroups": 2,
+      "school": {
+        "x": 20,
+        "y": 1868.5,
+        "width": 335,
+        "height": 186.890625
+      },
+      "clipping": []
+    },
+    {
+      "width": 390,
+      "height": 1000,
+      "actions": [
+        {
+          "text": "Consulta las tarifas",
+          "x": 20,
+          "y": 551.6875,
+          "width": 350,
+          "height": 52,
+          "color": "rgb(32, 56, 43)",
+          "surface": "rgb(255, 210, 100)",
+          "decoration": "none",
+          "contrast": 8.82
+        },
+        {
+          "text": "Ver mapa del zoo",
+          "x": 20,
+          "y": 615.6875,
+          "width": 350,
+          "height": 52,
+          "color": "rgb(13, 74, 46)",
+          "surface": "rgb(255, 255, 255)",
+          "decoration": "none",
+          "contrast": 10.31
+        },
+        {
+          "text": "Cómo llegar",
+          "x": 20,
+          "y": 1102.734375,
+          "width": 350,
+          "height": 52,
+          "color": "rgb(255, 255, 255)",
+          "surface": "rgb(13, 74, 46)",
+          "decoration": "none",
+          "contrast": 10.31
+        },
+        {
+          "text": "Recomendaciones para tu visita",
+          "x": 44,
+          "y": 1773.59375,
+          "width": 302,
+          "height": 52,
+          "color": "rgb(255, 255, 255)",
+          "surface": "rgb(13, 74, 46)",
+          "decoration": "none",
+          "contrast": 10.31
+        },
+        {
+          "text": "Presentar solicitud en Mesa de Partes",
+          "x": 20,
+          "y": 2012.484375,
+          "width": 350,
+          "height": 52,
+          "color": "rgb(13, 74, 46)",
+          "surface": "rgb(255, 255, 255)",
+          "decoration": "none",
+          "contrast": 10.31
+        },
+        {
+          "text": "Cómo llegar en Google Maps (se abre en otra pestaña)",
+          "x": 20,
+          "y": 2506.46875,
+          "width": 270.359375,
+          "height": 52,
+          "color": "rgb(13, 74, 46)",
+          "surface": "rgb(255, 255, 255)",
+          "decoration": "none",
+          "contrast": 10.31
+        },
+        {
+          "text": "Descubre nuestra fauna",
+          "x": 20,
+          "y": 3674.15625,
+          "width": 225.53125,
+          "height": 52,
+          "color": "rgb(255, 255, 255)",
+          "surface": "rgb(13, 74, 46)",
+          "decoration": "none",
+          "contrast": 10.31
+        },
+        {
+          "text": "Planifica tu visita",
+          "x": 20,
+          "y": 5325,
+          "width": 176.5625,
+          "height": 52,
+          "color": "rgb(255, 255, 255)",
+          "surface": "rgb(13, 74, 46)",
+          "decoration": "none",
+          "contrast": 10.31
+        }
+      ],
+      "title": {
+        "x": 20,
+        "y": 748.6875,
+        "width": 350,
+        "height": 35.828125
+      },
+      "description": {
+        "x": 20,
+        "y": 800.515625,
+        "width": 350,
+        "height": 86.390625
+      },
+      "prices": [
+        "S/ 6.00",
+        "S/ 4.00",
+        "S/ 2.00",
+        "S/ 4.00",
+        "S/ 3.00",
+        "S/ 2.00"
+      ],
+      "missingImages": [],
+      "tariffGroups": 2,
+      "school": {
+        "x": 20,
+        "y": 1877.59375,
+        "width": 350,
+        "height": 186.890625
+      },
+      "clipping": []
+    },
+    {
+      "width": 768,
+      "height": 1000,
+      "actions": [
+        {
+          "text": "Consulta las tarifas",
+          "x": 24,
+          "y": 402.59375,
+          "width": 190.171875,
+          "height": 52,
+          "color": "rgb(32, 56, 43)",
+          "surface": "rgb(255, 210, 100)",
+          "decoration": "none",
+          "contrast": 8.82
+        },
+        {
+          "text": "Ver mapa del zoo",
+          "x": 24,
+          "y": 466.59375,
+          "width": 177.875,
+          "height": 52,
+          "color": "rgb(13, 74, 46)",
+          "surface": "rgb(255, 255, 255)",
+          "decoration": "none",
+          "contrast": 10.31
+        },
+        {
+          "text": "Cómo llegar",
+          "x": 400,
+          "y": 924.5625,
+          "width": 139.25,
+          "height": 52,
+          "color": "rgb(255, 255, 255)",
+          "surface": "rgb(13, 74, 46)",
+          "decoration": "none",
+          "contrast": 10.31
+        },
+        {
+          "text": "Recomendaciones para tu visita",
+          "x": 50,
+          "y": 1367.90625,
+          "width": 285.203125,
+          "height": 52,
+          "color": "rgb(255, 255, 255)",
+          "surface": "rgb(13, 74, 46)",
+          "decoration": "none",
+          "contrast": 10.31
+        },
+        {
+          "text": "Presentar solicitud en Mesa de Partes",
+          "x": 480.203125,
+          "y": 1510.90625,
+          "width": 263.796875,
+          "height": 72.78125,
+          "color": "rgb(13, 74, 46)",
+          "surface": "rgb(255, 255, 255)",
+          "decoration": "none",
+          "contrast": 10.31
+        },
+        {
+          "text": "Cómo llegar en Google Maps (se abre en otra pestaña)",
+          "x": 478.25,
+          "y": 2052.78125,
+          "width": 265.75,
+          "height": 52,
+          "color": "rgb(13, 74, 46)",
+          "surface": "rgb(255, 255, 255)",
+          "decoration": "none",
+          "contrast": 10.31
+        },
+        {
+          "text": "Descubre nuestra fauna",
+          "x": 24,
+          "y": 3099.890625,
+          "width": 225.53125,
+          "height": 52,
+          "color": "rgb(255, 255, 255)",
+          "surface": "rgb(13, 74, 46)",
+          "decoration": "none",
+          "contrast": 10.31
+        },
+        {
+          "text": "Planifica tu visita",
+          "x": 567.4375,
+          "y": 4077.953125,
+          "width": 176.5625,
+          "height": 52,
+          "color": "rgb(255, 255, 255)",
+          "surface": "rgb(13, 74, 46)",
+          "decoration": "none",
+          "contrast": 10.31
+        }
+      ],
+      "title": {
+        "x": 24,
+        "y": 698,
+        "width": 720,
+        "height": 35.828125
+      },
+      "description": {
+        "x": 24,
+        "y": 749.828125,
+        "width": 630.703125,
+        "height": 57.59375
+      },
+      "prices": [
+        "S/ 6.00",
+        "S/ 4.00",
+        "S/ 2.00",
+        "S/ 4.00",
+        "S/ 3.00",
+        "S/ 2.00"
+      ],
+      "missingImages": [],
+      "tariffGroups": 2,
+      "school": {
+        "x": 24,
+        "y": 1477.90625,
+        "width": 720,
+        "height": 118.890625
+      },
+      "clipping": []
+    },
+    {
+      "width": 936,
+      "height": 1000,
+      "actions": [
+        {
+          "text": "Consulta las tarifas",
+          "x": 24,
+          "y": 444.015625,
+          "width": 190.171875,
+          "height": 52,
+          "color": "rgb(32, 56, 43)",
+          "surface": "rgb(255, 210, 100)",
+          "decoration": "none",
+          "contrast": 8.82
+        },
+        {
+          "text": "Ver mapa del zoo",
+          "x": 226.171875,
+          "y": 444.015625,
+          "width": 177.875,
+          "height": 52,
+          "color": "rgb(13, 74, 46)",
+          "surface": "rgb(255, 255, 255)",
+          "decoration": "none",
+          "contrast": 10.31
+        },
+        {
+          "text": "Cómo llegar",
+          "x": 484,
+          "y": 924.5625,
+          "width": 139.25,
+          "height": 52,
+          "color": "rgb(255, 255, 255)",
+          "surface": "rgb(13, 74, 46)",
+          "decoration": "none",
+          "contrast": 10.31
+        },
+        {
+          "text": "Recomendaciones para tu visita",
+          "x": 50,
+          "y": 1367.90625,
+          "width": 285.203125,
+          "height": 52,
+          "color": "rgb(255, 255, 255)",
+          "surface": "rgb(13, 74, 46)",
+          "decoration": "none",
+          "contrast": 10.31
+        },
+        {
+          "text": "Presentar solicitud en Mesa de Partes",
+          "x": 546.109375,
+          "y": 1510.90625,
+          "width": 365.890625,
+          "height": 52,
+          "color": "rgb(13, 74, 46)",
+          "surface": "rgb(255, 255, 255)",
+          "decoration": "none",
+          "contrast": 10.31
+        },
+        {
+          "text": "Cómo llegar en Google Maps (se abre en otra pestaña)",
+          "x": 646.25,
+          "y": 2100.375,
+          "width": 265.75,
+          "height": 52,
+          "color": "rgb(13, 74, 46)",
+          "surface": "rgb(255, 255, 255)",
+          "decoration": "none",
+          "contrast": 10.31
+        },
+        {
+          "text": "Descubre nuestra fauna",
+          "x": 24,
+          "y": 3091.6875,
+          "width": 225.53125,
+          "height": 52,
+          "color": "rgb(255, 255, 255)",
+          "surface": "rgb(13, 74, 46)",
+          "decoration": "none",
+          "contrast": 10.31
+        },
+        {
+          "text": "Planifica tu visita",
+          "x": 735.4375,
+          "y": 3971.40625,
+          "width": 176.5625,
+          "height": 52,
+          "color": "rgb(255, 255, 255)",
+          "surface": "rgb(13, 74, 46)",
+          "decoration": "none",
+          "contrast": 10.31
+        }
+      ],
+      "title": {
+        "x": 24,
+        "y": 698,
+        "width": 888,
+        "height": 35.828125
+      },
+      "description": {
+        "x": 24,
+        "y": 749.828125,
+        "width": 630.703125,
+        "height": 57.59375
+      },
+      "prices": [
+        "S/ 6.00",
+        "S/ 4.00",
+        "S/ 2.00",
+        "S/ 4.00",
+        "S/ 3.00",
+        "S/ 2.00"
+      ],
+      "missingImages": [],
+      "tariffGroups": 2,
+      "school": {
+        "x": 24,
+        "y": 1477.90625,
+        "width": 888,
+        "height": 118.890625
+      },
+      "clipping": []
+    },
+    {
+      "width": 1024,
+      "height": 1000,
+      "actions": [
+        {
+          "text": "Consulta las tarifas",
+          "x": 40,
+          "y": 469.28125,
+          "width": 190.171875,
+          "height": 52,
+          "color": "rgb(32, 56, 43)",
+          "surface": "rgb(255, 210, 100)",
+          "decoration": "none",
+          "contrast": 8.82
+        },
+        {
+          "text": "Ver mapa del zoo",
+          "x": 242.171875,
+          "y": 469.28125,
+          "width": 177.875,
+          "height": 52,
+          "color": "rgb(13, 74, 46)",
+          "surface": "rgb(255, 255, 255)",
+          "decoration": "none",
+          "contrast": 10.31
+        },
+        {
+          "text": "Cómo llegar",
+          "x": 40,
+          "y": 1117.953125,
+          "width": 139.25,
+          "height": 52,
+          "color": "rgb(255, 255, 255)",
+          "surface": "rgb(13, 74, 46)",
+          "decoration": "none",
+          "contrast": 10.31
+        },
+        {
+          "text": "Recomendaciones para tu visita",
+          "x": 423.703125,
+          "y": 1247.921875,
+          "width": 285.203125,
+          "height": 52,
+          "color": "rgb(255, 255, 255)",
+          "surface": "rgb(13, 74, 46)",
+          "decoration": "none",
+          "contrast": 10.31
+        },
+        {
+          "text": "Presentar solicitud en Mesa de Partes",
+          "x": 655.359375,
+          "y": 1394.265625,
+          "width": 328.640625,
+          "height": 52,
+          "color": "rgb(13, 74, 46)",
+          "surface": "rgb(255, 255, 255)",
+          "decoration": "none",
+          "contrast": 10.31
+        },
+        {
+          "text": "Cómo llegar en Google Maps (se abre en otra pestaña)",
+          "x": 718.25,
+          "y": 1984,
+          "width": 265.75,
+          "height": 52,
+          "color": "rgb(13, 74, 46)",
+          "surface": "rgb(255, 255, 255)",
+          "decoration": "none",
+          "contrast": 10.31
+        },
+        {
+          "text": "Descubre nuestra fauna",
+          "x": 40,
+          "y": 2978.46875,
+          "width": 225.53125,
+          "height": 52,
+          "color": "rgb(255, 255, 255)",
+          "surface": "rgb(13, 74, 46)",
+          "decoration": "none",
+          "contrast": 10.31
+        },
+        {
+          "text": "Planifica tu visita",
+          "x": 807.4375,
+          "y": 3831.390625,
+          "width": 176.5625,
+          "height": 52,
+          "color": "rgb(255, 255, 255)",
+          "surface": "rgb(13, 74, 46)",
+          "decoration": "none",
+          "contrast": 10.31
+        }
+      ],
+      "title": {
+        "x": 40,
+        "y": 736,
+        "width": 944,
+        "height": 38.984375
+      },
+      "description": {
+        "x": 40,
+        "y": 790.984375,
+        "width": 630.703125,
+        "height": 57.59375
+      },
+      "prices": [
+        "S/ 6.00",
+        "S/ 4.00",
+        "S/ 2.00",
+        "S/ 4.00",
+        "S/ 3.00",
+        "S/ 2.00"
+      ],
+      "missingImages": [],
+      "tariffGroups": 2,
+      "school": {
+        "x": 40,
+        "y": 1357.921875,
+        "width": 944,
+        "height": 91.703125
+      },
+      "clipping": []
+    },
+    {
+      "width": 1440,
+      "height": 1000,
+      "actions": [
+        {
+          "text": "Consulta las tarifas",
+          "x": 120,
+          "y": 509.25,
+          "width": 190.171875,
+          "height": 52,
+          "color": "rgb(32, 56, 43)",
+          "surface": "rgb(255, 210, 100)",
+          "decoration": "none",
+          "contrast": 8.82
+        },
+        {
+          "text": "Ver mapa del zoo",
+          "x": 322.171875,
+          "y": 509.25,
+          "width": 177.875,
+          "height": 52,
+          "color": "rgb(13, 74, 46)",
+          "surface": "rgb(255, 255, 255)",
+          "decoration": "none",
+          "contrast": 10.31
+        },
+        {
+          "text": "Cómo llegar",
+          "x": 120,
+          "y": 1116.8125,
+          "width": 139.25,
+          "height": 52,
+          "color": "rgb(255, 255, 255)",
+          "surface": "rgb(13, 74, 46)",
+          "decoration": "none",
+          "contrast": 10.31
+        },
+        {
+          "text": "Recomendaciones para tu visita",
+          "x": 611.421875,
+          "y": 1307.875,
+          "width": 285.203125,
+          "height": 52,
+          "color": "rgb(255, 255, 255)",
+          "surface": "rgb(13, 74, 46)",
+          "decoration": "none",
+          "contrast": 10.31
+        },
+        {
+          "text": "Presentar solicitud en Mesa de Partes",
+          "x": 991.359375,
+          "y": 1460.21875,
+          "width": 328.640625,
+          "height": 52,
+          "color": "rgb(13, 74, 46)",
+          "surface": "rgb(255, 255, 255)",
+          "decoration": "none",
+          "contrast": 10.31
+        },
+        {
+          "text": "Cómo llegar en Google Maps (se abre en otra pestaña)",
+          "x": 1054.25,
+          "y": 2131.5625,
+          "width": 265.75,
+          "height": 52,
+          "color": "rgb(13, 74, 46)",
+          "surface": "rgb(255, 255, 255)",
+          "decoration": "none",
+          "contrast": 10.31
+        },
+        {
+          "text": "Descubre nuestra fauna",
+          "x": 120,
+          "y": 3123.6875,
+          "width": 225.53125,
+          "height": 52,
+          "color": "rgb(255, 255, 255)",
+          "surface": "rgb(13, 74, 46)",
+          "decoration": "none",
+          "contrast": 10.31
+        },
+        {
+          "text": "Planifica tu visita",
+          "x": 1143.4375,
+          "y": 3910.15625,
+          "width": 176.5625,
+          "height": 52,
+          "color": "rgb(255, 255, 255)",
+          "surface": "rgb(13, 74, 46)",
+          "decoration": "none",
+          "contrast": 10.31
+        }
+      ],
+      "title": {
+        "x": 120,
+        "y": 775.1875,
+        "width": 1200,
+        "height": 53.75
+      },
+      "description": {
+        "x": 120,
+        "y": 844.9375,
+        "width": 630.703125,
+        "height": 57.59375
+      },
+      "prices": [
+        "S/ 6.00",
+        "S/ 4.00",
+        "S/ 2.00",
+        "S/ 4.00",
+        "S/ 3.00",
+        "S/ 2.00"
+      ],
+      "missingImages": [],
+      "tariffGroups": 2,
+      "school": {
+        "x": 120,
+        "y": 1423.875,
+        "width": 1200,
+        "height": 91.703125
+      },
+      "clipping": []
+    },
+    {
+      "width": 1600,
+      "height": 1000,
+      "actions": [
+        {
+          "text": "Consulta las tarifas",
+          "x": 200,
+          "y": 550.671875,
+          "width": 190.171875,
+          "height": 52,
+          "color": "rgb(32, 56, 43)",
+          "surface": "rgb(255, 210, 100)",
+          "decoration": "none",
+          "contrast": 8.82
+        },
+        {
+          "text": "Ver mapa del zoo",
+          "x": 402.171875,
+          "y": 550.671875,
+          "width": 177.875,
+          "height": 52,
+          "color": "rgb(13, 74, 46)",
+          "surface": "rgb(255, 255, 255)",
+          "decoration": "none",
+          "contrast": 10.31
+        },
+        {
+          "text": "Cómo llegar",
+          "x": 200,
+          "y": 1185.625,
+          "width": 139.25,
+          "height": 52,
+          "color": "rgb(255, 255, 255)",
+          "surface": "rgb(13, 74, 46)",
+          "decoration": "none",
+          "contrast": 10.31
+        },
+        {
+          "text": "Recomendaciones para tu visita",
+          "x": 691.421875,
+          "y": 1376.6875,
+          "width": 285.203125,
+          "height": 52,
+          "color": "rgb(255, 255, 255)",
+          "surface": "rgb(13, 74, 46)",
+          "decoration": "none",
+          "contrast": 10.31
+        },
+        {
+          "text": "Presentar solicitud en Mesa de Partes",
+          "x": 1071.359375,
+          "y": 1529.03125,
+          "width": 328.640625,
+          "height": 52,
+          "color": "rgb(13, 74, 46)",
+          "surface": "rgb(255, 255, 255)",
+          "decoration": "none",
+          "contrast": 10.31
+        },
+        {
+          "text": "Cómo llegar en Google Maps (se abre en otra pestaña)",
+          "x": 1134.25,
+          "y": 2200.375,
+          "width": 265.75,
+          "height": 52,
+          "color": "rgb(13, 74, 46)",
+          "surface": "rgb(255, 255, 255)",
+          "decoration": "none",
+          "contrast": 10.31
+        },
+        {
+          "text": "Descubre nuestra fauna",
+          "x": 200,
+          "y": 3192.5,
+          "width": 225.53125,
+          "height": 52,
+          "color": "rgb(255, 255, 255)",
+          "surface": "rgb(13, 74, 46)",
+          "decoration": "none",
+          "contrast": 10.31
+        },
+        {
+          "text": "Planifica tu visita",
+          "x": 1223.4375,
+          "y": 3978.96875,
+          "width": 176.5625,
+          "height": 52,
+          "color": "rgb(255, 255, 255)",
+          "surface": "rgb(13, 74, 46)",
+          "decoration": "none",
+          "contrast": 10.31
+        }
+      ],
+      "title": {
+        "x": 200,
+        "y": 844,
+        "width": 1200,
+        "height": 53.75
+      },
+      "description": {
+        "x": 200,
+        "y": 913.75,
+        "width": 630.703125,
+        "height": 57.59375
+      },
+      "prices": [
+        "S/ 6.00",
+        "S/ 4.00",
+        "S/ 2.00",
+        "S/ 4.00",
+        "S/ 3.00",
+        "S/ 2.00"
+      ],
+      "missingImages": [],
+      "tariffGroups": 2,
+      "school": {
+        "x": 200,
+        "y": 1492.6875,
+        "width": 1200,
+        "height": 91.703125
+      },
+      "clipping": []
+    },
+    {
+      "width": 844,
+      "height": 390,
+      "actions": [
+        {
+          "text": "Consulta las tarifas",
+          "x": 24,
+          "y": 438.859375,
+          "width": 190.171875,
+          "height": 52,
+          "color": "rgb(32, 56, 43)",
+          "surface": "rgb(255, 210, 100)",
+          "decoration": "none",
+          "contrast": 8.82
+        },
+        {
+          "text": "Ver mapa del zoo",
+          "x": 226.171875,
+          "y": 438.859375,
+          "width": 177.875,
+          "height": 52,
+          "color": "rgb(13, 74, 46)",
+          "surface": "rgb(255, 255, 255)",
+          "decoration": "none",
+          "contrast": 10.31
+        },
+        {
+          "text": "Cómo llegar",
+          "x": 438,
+          "y": 924.5625,
+          "width": 139.25,
+          "height": 52,
+          "color": "rgb(255, 255, 255)",
+          "surface": "rgb(13, 74, 46)",
+          "decoration": "none",
+          "contrast": 10.31
+        },
+        {
+          "text": "Recomendaciones para tu visita",
+          "x": 50,
+          "y": 1367.90625,
+          "width": 285.203125,
+          "height": 52,
+          "color": "rgb(255, 255, 255)",
+          "surface": "rgb(13, 74, 46)",
+          "decoration": "none",
+          "contrast": 10.31
+        },
+        {
+          "text": "Presentar solicitud en Mesa de Partes",
+          "x": 511.46875,
+          "y": 1510.90625,
+          "width": 308.53125,
+          "height": 72.78125,
+          "color": "rgb(13, 74, 46)",
+          "surface": "rgb(255, 255, 255)",
+          "decoration": "none",
+          "contrast": 10.31
+        },
+        {
+          "text": "Cómo llegar en Google Maps (se abre en otra pestaña)",
+          "x": 554.25,
+          "y": 2068.171875,
+          "width": 265.75,
+          "height": 52,
+          "color": "rgb(13, 74, 46)",
+          "surface": "rgb(255, 255, 255)",
+          "decoration": "none",
+          "contrast": 10.31
+        },
+        {
+          "text": "Descubre nuestra fauna",
+          "x": 24,
+          "y": 3115.28125,
+          "width": 225.53125,
+          "height": 52,
+          "color": "rgb(255, 255, 255)",
+          "surface": "rgb(13, 74, 46)",
+          "decoration": "none",
+          "contrast": 10.31
+        },
+        {
+          "text": "Planifica tu visita",
+          "x": 643.4375,
+          "y": 4038.96875,
+          "width": 176.5625,
+          "height": 52,
+          "color": "rgb(255, 255, 255)",
+          "surface": "rgb(13, 74, 46)",
+          "decoration": "none",
+          "contrast": 10.31
+        }
+      ],
+      "title": {
+        "x": 24,
+        "y": 698,
+        "width": 796,
+        "height": 35.828125
+      },
+      "description": {
+        "x": 24,
+        "y": 749.828125,
+        "width": 630.703125,
+        "height": 57.59375
+      },
+      "prices": [
+        "S/ 6.00",
+        "S/ 4.00",
+        "S/ 2.00",
+        "S/ 4.00",
+        "S/ 3.00",
+        "S/ 2.00"
+      ],
+      "missingImages": [],
+      "tariffGroups": 2,
+      "school": {
+        "x": 24,
+        "y": 1477.90625,
+        "width": 796,
+        "height": 118.890625
+      },
+      "clipping": []
+    }
+  ],
+  "interactions": [
+    {
+      "width": 390,
+      "anchors": 4,
+      "buttonVariants": 4,
+      "keyboardFocus": true,
+      "routes": [
+        "mesadepartes",
+        "explorar"
+      ],
+      "googleLink": true,
+      "disclosure": true
+    },
+    {
+      "width": 1440,
+      "anchors": 4,
+      "buttonVariants": 4,
+      "keyboardFocus": true,
+      "routes": [
+        "mesadepartes",
+        "explorar"
+      ],
+      "googleLink": true,
+      "disclosure": true
+    }
+  ],
+  "states": [
+    "Etiqueta escolar larga sin recorte a 320px",
+    "Carga, fallo y reintento reales mediante respuestas HTTP controladas a 390px",
+    "Carga, fallo y reintento reales mediante respuestas HTTP controladas a 1440px"
+  ],
+  "errors": []
+}

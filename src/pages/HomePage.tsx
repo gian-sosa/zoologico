@@ -25,8 +25,10 @@ export default function HomePage() {
             <h1 id="home-heading">Parque Zoológico <span>La Totorilla</span></h1>
             <div className="home-intro-copy">
               <p>Un encuentro con la vida silvestre en Ayacucho. Conservación, educación y naturaleza para toda la familia.</p>
-              <a href="#tarifas" className="home-button home-button--sun">Consulta las tarifas</a>
-              <Link to="/explorar" className="home-text-link">Ver mapa del zoo</Link>
+              <div className="home-intro-actions">
+                <a href="#tarifas" className="home-button home-button--sun">Consulta las tarifas</a>
+                <Link to="/explorar" className="home-button home-button--outline">Ver mapa del zoo</Link>
+              </div>
             </div>
           </div>
         </div>
@@ -34,7 +36,7 @@ export default function HomePage() {
 
       <section id="visita" aria-labelledby="visit-heading" className="home-visit">
         <div className="home-container">
-          <div className="home-section-heading">
+          <div className="home-section-heading home-visit-heading">
             <h2 id="visit-heading">Tu visita empieza aquí.</h2>
             <p>Horarios, ingreso y parqueo. Toda la información práctica para preparar tu día en La Totorilla.</p>
           </div>
@@ -48,14 +50,9 @@ export default function HomePage() {
                 <div>
                   <dt>Nos encuentras en</dt>
                   <dd>{SITE.address}</dd>
+                  <dd className="home-visit-directions"><a href="#como-llegar" className="home-button home-button--ink">Cómo llegar</a></dd>
                 </div>
               </dl>
-              <a href="#como-llegar" className="home-text-link">Cómo llegar</a>
-              <div className="home-school-visit">
-                <h3>¿Vienes con tus estudiantes?</h3>
-                <p>Accede a un descuento especial para instituciones educativas públicas.</p>
-                <Link to="/mesadepartes" className="home-text-link">Presentar solicitud en Mesa de Partes</Link>
-              </div>
             </div>
 
             <div id="tarifas" aria-labelledby="tariffs-heading" className="home-tariffs">
@@ -78,10 +75,19 @@ export default function HomePage() {
                   </dl>
                 </div>
               </div>
-              <p className="home-payment-note">Entradas <strong>solo en boletería y en efectivo.</strong> No hay venta ni reserva online.</p>
-              <TariffStatus status={status} onRetry={refresh} />
-              <a href="#antes-de-venir" className="home-text-link">Recomendaciones para tu visita</a>
+              <div className="home-tariff-footer">
+                <p className="home-payment-note">Entradas <strong>solo en boletería y en efectivo.</strong> No hay venta ni reserva online.</p>
+                <TariffStatus status={status} onRetry={refresh} />
+                <a href="#antes-de-venir" className="home-button home-button--on-ink">Recomendaciones para tu visita</a>
+              </div>
             </div>
+          </div>
+          <div className="home-school-visit">
+            <div>
+              <h3>¿Vienes con tus estudiantes?</h3>
+              <p>Accede a un descuento especial para instituciones educativas públicas.</p>
+            </div>
+            <Link to="/mesadepartes" className="home-button home-button--outline">Presentar solicitud en Mesa de Partes</Link>
           </div>
         </div>
       </section>
@@ -91,7 +97,7 @@ export default function HomePage() {
           <img src="/home/entrada.webp" alt="Ingreso al Parque Zoológico La Totorilla, con su fachada verde y portón azul" width="1440" height="1084" loading="lazy" className="home-entrance-image" />
           <figcaption>
             <div><strong>Te esperamos en Ayacucho</strong><span>{SITE.address}</span></div>
-            <a href={directionsUrl} target="_blank" rel="noopener noreferrer" className="home-text-link">Cómo llegar en Google Maps<span className="sr-only"> (se abre en otra pestaña)</span></a>
+            <a href={directionsUrl} target="_blank" rel="noopener noreferrer" className="home-button home-button--outline">Cómo llegar en Google Maps<span className="sr-only"> (se abre en otra pestaña)</span></a>
           </figcaption>
         </figure>
       </section>
