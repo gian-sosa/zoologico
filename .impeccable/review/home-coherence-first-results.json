@@ -1,0 +1,630 @@
+{
+  "viewports": [
+    {
+      "width": 320,
+      "height": 900,
+      "overflow": false,
+      "missingImages": [],
+      "h1Count": 1,
+      "prices": [
+        "S/ 6.00",
+        "S/ 4.00",
+        "S/ 2.00",
+        "S/ 4.00",
+        "S/ 3.00",
+        "S/ 2.00"
+      ],
+      "font": "system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
+      "clippedButtons": [],
+      "buttons": [
+        {
+          "text": "Consulta las tarifas",
+          "height": 67.1875
+        },
+        {
+          "text": "Ver mapa del zoo",
+          "height": 67.1875
+        },
+        {
+          "text": "Cómo llegar en Google Maps (se abre en otra pestaña)",
+          "height": 70
+        },
+        {
+          "text": "Recomendaciones para tu visita",
+          "height": 67.1875
+        },
+        {
+          "text": "Solicitar visita educativa en Mesa de Partes",
+          "height": 52
+        },
+        {
+          "text": "Descubre nuestra fauna",
+          "height": 52
+        },
+        {
+          "text": "Planifica tu visita",
+          "height": 52
+        }
+      ],
+      "hero": {
+        "x": 0,
+        "y": 72,
+        "width": 320,
+        "height": 512.578125
+      },
+      "tariffs": {
+        "x": 20,
+        "y": 1508.234375,
+        "width": 280,
+        "height": 667.234375
+      },
+      "location": {
+        "x": 20,
+        "y": 1109.1875,
+        "width": 280,
+        "height": 371.046875
+      }
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "overflow": false,
+      "missingImages": [],
+      "h1Count": 1,
+      "prices": [
+        "S/ 6.00",
+        "S/ 4.00",
+        "S/ 2.00",
+        "S/ 4.00",
+        "S/ 3.00",
+        "S/ 2.00"
+      ],
+      "font": "system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
+      "clippedButtons": [],
+      "buttons": [
+        {
+          "text": "Consulta las tarifas",
+          "height": 52
+        },
+        {
+          "text": "Ver mapa del zoo",
+          "height": 52
+        },
+        {
+          "text": "Cómo llegar en Google Maps (se abre en otra pestaña)",
+          "height": 52
+        },
+        {
+          "text": "Recomendaciones para tu visita",
+          "height": 52
+        },
+        {
+          "text": "Solicitar visita educativa en Mesa de Partes",
+          "height": 52
+        },
+        {
+          "text": "Descubre nuestra fauna",
+          "height": 52
+        },
+        {
+          "text": "Planifica tu visita",
+          "height": 52
+        }
+      ],
+      "hero": {
+        "x": 0,
+        "y": 72,
+        "width": 390,
+        "height": 539.21875
+      },
+      "tariffs": {
+        "x": 20,
+        "y": 1469.125,
+        "width": 350,
+        "height": 629.65625
+      },
+      "location": {
+        "x": 20,
+        "y": 1065.40625,
+        "width": 350,
+        "height": 375.71875
+      }
+    },
+    {
+      "width": 639,
+      "height": 1000,
+      "overflow": false,
+      "missingImages": [],
+      "h1Count": 1,
+      "prices": [
+        "S/ 6.00",
+        "S/ 4.00",
+        "S/ 2.00",
+        "S/ 4.00",
+        "S/ 3.00",
+        "S/ 2.00"
+      ],
+      "font": "system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
+      "clippedButtons": [],
+      "buttons": [
+        {
+          "text": "Consulta las tarifas",
+          "height": 52
+        },
+        {
+          "text": "Ver mapa del zoo",
+          "height": 52
+        },
+        {
+          "text": "Cómo llegar en Google Maps (se abre en otra pestaña)",
+          "height": 52
+        },
+        {
+          "text": "Recomendaciones para tu visita",
+          "height": 52
+        },
+        {
+          "text": "Solicitar visita educativa en Mesa de Partes",
+          "height": 52
+        },
+        {
+          "text": "Descubre nuestra fauna",
+          "height": 52
+        },
+        {
+          "text": "Planifica tu visita",
+          "height": 52
+        }
+      ],
+      "hero": {
+        "x": 0,
+        "y": 72,
+        "width": 639,
+        "height": 704.03125
+      },
+      "tariffs": {
+        "x": 20,
+        "y": 1740.609375,
+        "width": 599,
+        "height": 607.265625
+      },
+      "location": {
+        "x": 20,
+        "y": 1230.21875,
+        "width": 599,
+        "height": 482.390625
+      }
+    },
+    {
+      "width": 768,
+      "height": 1024,
+      "overflow": false,
+      "missingImages": [],
+      "h1Count": 1,
+      "prices": [
+        "S/ 6.00",
+        "S/ 4.00",
+        "S/ 2.00",
+        "S/ 4.00",
+        "S/ 3.00",
+        "S/ 2.00"
+      ],
+      "font": "system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
+      "clippedButtons": [],
+      "buttons": [
+        {
+          "text": "Consulta las tarifas",
+          "height": 52
+        },
+        {
+          "text": "Ver mapa del zoo",
+          "height": 52
+        },
+        {
+          "text": "Cómo llegar en Google Maps (se abre en otra pestaña)",
+          "height": 52
+        },
+        {
+          "text": "Recomendaciones para tu visita",
+          "height": 52
+        },
+        {
+          "text": "Solicitar visita educativa en Mesa de Partes",
+          "height": 52
+        },
+        {
+          "text": "Descubre nuestra fauna",
+          "height": 52
+        },
+        {
+          "text": "Planifica tu visita",
+          "height": 52
+        }
+      ],
+      "hero": {
+        "x": 0,
+        "y": 72,
+        "width": 768,
+        "height": 460
+      },
+      "tariffs": {
+        "x": 24,
+        "y": 1154.953125,
+        "width": 720,
+        "height": 420.5
+      },
+      "location": {
+        "x": 24,
+        "y": 882.953125,
+        "width": 720,
+        "height": 240
+      }
+    },
+    {
+      "width": 1024,
+      "height": 900,
+      "overflow": false,
+      "missingImages": [],
+      "h1Count": 1,
+      "prices": [
+        "S/ 6.00",
+        "S/ 4.00",
+        "S/ 2.00",
+        "S/ 4.00",
+        "S/ 3.00",
+        "S/ 2.00"
+      ],
+      "font": "system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
+      "clippedButtons": [],
+      "buttons": [
+        {
+          "text": "Consulta las tarifas",
+          "height": 52
+        },
+        {
+          "text": "Ver mapa del zoo",
+          "height": 52
+        },
+        {
+          "text": "Cómo llegar en Google Maps (se abre en otra pestaña)",
+          "height": 52
+        },
+        {
+          "text": "Recomendaciones para tu visita",
+          "height": 52
+        },
+        {
+          "text": "Solicitar visita educativa en Mesa de Partes",
+          "height": 52
+        },
+        {
+          "text": "Descubre nuestra fauna",
+          "height": 52
+        },
+        {
+          "text": "Planifica tu visita",
+          "height": 52
+        }
+      ],
+      "hero": {
+        "x": 0,
+        "y": 80,
+        "width": 1024,
+        "height": 500
+      },
+      "tariffs": {
+        "x": 484.359375,
+        "y": 860.265625,
+        "width": 499.625,
+        "height": 463.8125
+      },
+      "location": {
+        "x": 40,
+        "y": 860.265625,
+        "width": 416.359375,
+        "height": 463.8125
+      }
+    },
+    {
+      "width": 1280,
+      "height": 900,
+      "overflow": false,
+      "missingImages": [],
+      "h1Count": 1,
+      "prices": [
+        "S/ 6.00",
+        "S/ 4.00",
+        "S/ 2.00",
+        "S/ 4.00",
+        "S/ 3.00",
+        "S/ 2.00"
+      ],
+      "font": "system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
+      "clippedButtons": [],
+      "buttons": [
+        {
+          "text": "Consulta las tarifas",
+          "height": 52
+        },
+        {
+          "text": "Ver mapa del zoo",
+          "height": 52
+        },
+        {
+          "text": "Cómo llegar en Google Maps (se abre en otra pestaña)",
+          "height": 52
+        },
+        {
+          "text": "Recomendaciones para tu visita",
+          "height": 52
+        },
+        {
+          "text": "Solicitar visita educativa en Mesa de Partes",
+          "height": 52
+        },
+        {
+          "text": "Descubre nuestra fauna",
+          "height": 52
+        },
+        {
+          "text": "Planifica tu visita",
+          "height": 52
+        }
+      ],
+      "hero": {
+        "x": 0,
+        "y": 80,
+        "width": 1280,
+        "height": 500
+      },
+      "tariffs": {
+        "x": 619.53125,
+        "y": 860.265625,
+        "width": 620.453125,
+        "height": 490.390625
+      },
+      "location": {
+        "x": 40,
+        "y": 860.265625,
+        "width": 539.53125,
+        "height": 490.390625
+      }
+    },
+    {
+      "width": 1440,
+      "height": 1000,
+      "overflow": false,
+      "missingImages": [],
+      "h1Count": 1,
+      "prices": [
+        "S/ 6.00",
+        "S/ 4.00",
+        "S/ 2.00",
+        "S/ 4.00",
+        "S/ 3.00",
+        "S/ 2.00"
+      ],
+      "font": "system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
+      "clippedButtons": [],
+      "buttons": [
+        {
+          "text": "Consulta las tarifas",
+          "height": 52
+        },
+        {
+          "text": "Ver mapa del zoo",
+          "height": 52
+        },
+        {
+          "text": "Cómo llegar en Google Maps (se abre en otra pestaña)",
+          "height": 52
+        },
+        {
+          "text": "Recomendaciones para tu visita",
+          "height": 52
+        },
+        {
+          "text": "Solicitar visita educativa en Mesa de Partes",
+          "height": 52
+        },
+        {
+          "text": "Descubre nuestra fauna",
+          "height": 52
+        },
+        {
+          "text": "Planifica tu visita",
+          "height": 52
+        }
+      ],
+      "hero": {
+        "x": 0,
+        "y": 80,
+        "width": 1440,
+        "height": 554.390625
+      },
+      "tariffs": {
+        "x": 699.53125,
+        "y": 914.65625,
+        "width": 620.453125,
+        "height": 490.390625
+      },
+      "location": {
+        "x": 120,
+        "y": 914.65625,
+        "width": 539.53125,
+        "height": 490.390625
+      }
+    },
+    {
+      "width": 1600,
+      "height": 1000,
+      "overflow": false,
+      "missingImages": [],
+      "h1Count": 1,
+      "prices": [
+        "S/ 6.00",
+        "S/ 4.00",
+        "S/ 2.00",
+        "S/ 4.00",
+        "S/ 3.00",
+        "S/ 2.00"
+      ],
+      "font": "system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
+      "clippedButtons": [],
+      "buttons": [
+        {
+          "text": "Consulta las tarifas",
+          "height": 52
+        },
+        {
+          "text": "Ver mapa del zoo",
+          "height": 52
+        },
+        {
+          "text": "Cómo llegar en Google Maps (se abre en otra pestaña)",
+          "height": 52
+        },
+        {
+          "text": "Recomendaciones para tu visita",
+          "height": 52
+        },
+        {
+          "text": "Solicitar visita educativa en Mesa de Partes",
+          "height": 52
+        },
+        {
+          "text": "Descubre nuestra fauna",
+          "height": 52
+        },
+        {
+          "text": "Planifica tu visita",
+          "height": 52
+        }
+      ],
+      "hero": {
+        "x": 0,
+        "y": 80,
+        "width": 1600,
+        "height": 610
+      },
+      "tariffs": {
+        "x": 779.53125,
+        "y": 970.265625,
+        "width": 620.453125,
+        "height": 490.390625
+      },
+      "location": {
+        "x": 200,
+        "y": 970.265625,
+        "width": 539.53125,
+        "height": 490.390625
+      }
+    },
+    {
+      "width": 844,
+      "height": 390,
+      "overflow": false,
+      "missingImages": [],
+      "h1Count": 1,
+      "prices": [
+        "S/ 6.00",
+        "S/ 4.00",
+        "S/ 2.00",
+        "S/ 4.00",
+        "S/ 3.00",
+        "S/ 2.00"
+      ],
+      "font": "system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
+      "clippedButtons": [],
+      "buttons": [
+        {
+          "text": "Consulta las tarifas",
+          "height": 52
+        },
+        {
+          "text": "Ver mapa del zoo",
+          "height": 52
+        },
+        {
+          "text": "Cómo llegar en Google Maps (se abre en otra pestaña)",
+          "height": 52
+        },
+        {
+          "text": "Recomendaciones para tu visita",
+          "height": 52
+        },
+        {
+          "text": "Solicitar visita educativa en Mesa de Partes",
+          "height": 52
+        },
+        {
+          "text": "Descubre nuestra fauna",
+          "height": 52
+        },
+        {
+          "text": "Planifica tu visita",
+          "height": 52
+        }
+      ],
+      "hero": {
+        "x": 0,
+        "y": 72,
+        "width": 844,
+        "height": 460
+      },
+      "tariffs": {
+        "x": 24,
+        "y": 1127.765625,
+        "width": 796,
+        "height": 420.5
+      },
+      "location": {
+        "x": 24,
+        "y": 855.765625,
+        "width": 796,
+        "height": 240
+      }
+    }
+  ],
+  "interactions": [
+    {
+      "width": 390,
+      "anchors": 4,
+      "hoverAndFocus": 4,
+      "disclosures": 3,
+      "routes": [
+        "mesadepartes",
+        "explorar",
+        "explorar#fauna"
+      ],
+      "googleLink": true
+    },
+    {
+      "width": 1440,
+      "anchors": 4,
+      "hoverAndFocus": 4,
+      "disclosures": 3,
+      "routes": [
+        "mesadepartes",
+        "explorar",
+        "explorar#fauna"
+      ],
+      "googleLink": true
+    }
+  ],
+  "states": [
+    {
+      "width": 390,
+      "loading": true,
+      "fallback": true,
+      "retry": true
+    },
+    {
+      "width": 1440,
+      "loading": true,
+      "fallback": true,
+      "retry": true
+    }
+  ],
+  "errors": []
+}

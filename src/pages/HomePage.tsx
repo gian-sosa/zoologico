@@ -12,6 +12,19 @@ const experiencePoints = [
   { title: 'Contribuyes', text: 'Tu visita apoya la conservación de especies.' },
 ]
 
+const iconPaths = {
+  clock: <><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></>,
+  pin: <><path d="M20 10c0 6-8 11-8 11S4 16 4 10a8 8 0 1 1 16 0Z" /><circle cx="12" cy="10" r="2.5" /></>,
+  ticket: <><path d="M4 5h16v5a2 2 0 0 0 0 4v5H4v-5a2 2 0 0 0 0-4V5Z" /><path d="M15 5v3m0 3v2m0 3v3" /></>,
+  map: <><path d="m3 5 6-2 6 2 6-2v16l-6 2-6-2-6 2V5Z" /><path d="M9 3v16m6-14v16" /></>,
+  school: <><path d="m2 9 10-5 10 5-10 5L2 9Zm4 2v6c4 3 8 3 12 0v-6m4-2v7" /></>,
+  check: <path d="m5 12 4 4L19 6" />,
+}
+
+function HomeIcon({ name }: { name: keyof typeof iconPaths }) {
+  return <svg className="home-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{iconPaths[name]}</svg>
+}
+
 export default function HomePage() {
   const { tariffs, parking, status, refresh } = useTariffs()
   const directionsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${SITE.name}, ${SITE.address}`)}`
@@ -27,12 +40,29 @@ export default function HomePage() {
               <p>Un encuentro con la vida silvestre en Ayacucho. Conservación, educación y naturaleza para toda la familia.</p>
               <div className="home-intro-actions">
                 <a href="#tarifas" className="home-button home-button--sun">Consulta las tarifas</a>
-                <Link to="/explorar" className="home-button home-button--outline">Ver mapa del zoo</Link>
+                <Link to="/explorar" className="home-button home-button--outline"><HomeIcon name="map" />Ver mapa del zoo</Link>
               </div>
             </div>
           </div>
         </div>
       </section>
+
+      <div className="home-essentials">
+        <dl className="home-container home-essentials-list">
+          <div>
+            <dt><HomeIcon name="clock" />Horario de atención</dt>
+            <dd>{SITE.hours}</dd>
+          </div>
+          <div>
+            <dt><HomeIcon name="pin" />Nos encuentras en</dt>
+            <dd><a href="#como-llegar" className="home-inline-link">{SITE.address}</a></dd>
+          </div>
+          <div>
+            <dt><HomeIcon name="ticket" />Ingreso al parque</dt>
+            <dd>En boletería · Pago en efectivo</dd>
+          </div>
+        </dl>
+      </div>
 
       <section id="visita" aria-labelledby="visit-heading" className="home-visit">
         <div className="home-container">
@@ -41,22 +71,19 @@ export default function HomePage() {
             <p>Horarios, ingreso y parqueo. Toda la información práctica para preparar tu día en La Totorilla.</p>
           </div>
           <div className="home-visit-directory">
-            <div className="home-visit-info">
-              <dl className="home-visit-facts">
-                <div>
-                  <dt>Horario de atención</dt>
-                  <dd>{SITE.hoursLong}</dd>
-                </div>
-                <div>
-                  <dt>Nos encuentras en</dt>
-                  <dd>{SITE.address}</dd>
-                  <dd className="home-visit-directions"><a href="#como-llegar" className="home-button home-button--ink">Cómo llegar</a></dd>
-                </div>
-              </dl>
-            </div>
+            <section id="como-llegar" aria-label="Ubicación del zoológico" className="home-location">
+              <figure>
+                <img src="/home/entrada.webp" alt="Ingreso al Parque Zoológico La Totorilla, con su fachada verde y portón azul" width="1440" height="1084" loading="lazy" className="home-entrance-image" />
+                <figcaption>
+                  <h3>Te esperamos en Ayacucho</h3>
+                  <p>{SITE.hoursLong}</p>
+                  <a href={directionsUrl} target="_blank" rel="noopener noreferrer" className="home-button home-button--outline"><HomeIcon name="pin" />Cómo llegar en Google Maps<span className="sr-only"> (se abre en otra pestaña)</span></a>
+                </figcaption>
+              </figure>
+            </section>
 
             <div id="tarifas" aria-labelledby="tariffs-heading" className="home-tariffs">
-              <h3 id="tariffs-heading">Tarifas de la visita</h3>
+              <h3 id="tariffs-heading"><HomeIcon name="ticket" />Tarifas de la visita</h3>
               <div className="home-tariff-groups">
                 <div className="home-admission">
                   <h4>Ingreso de visitantes</h4>
@@ -83,23 +110,14 @@ export default function HomePage() {
             </div>
           </div>
           <div className="home-school-visit">
-            <div>
+            <HomeIcon name="school" />
+            <div className="home-school-copy">
               <h3>¿Vienes con tus estudiantes?</h3>
               <p>Accede a un descuento especial para instituciones educativas públicas.</p>
             </div>
-            <Link to="/mesadepartes" className="home-button home-button--outline">Presentar solicitud en Mesa de Partes</Link>
+            <Link to="/mesadepartes" className="home-button home-button--outline">Solicitar visita educativa<span className="sr-only"> en Mesa de Partes</span></Link>
           </div>
         </div>
-      </section>
-
-      <section id="como-llegar" aria-label="Ubicación del zoológico" className="home-location home-container">
-        <figure>
-          <img src="/home/entrada.webp" alt="Ingreso al Parque Zoológico La Totorilla, con su fachada verde y portón azul" width="1440" height="1084" loading="lazy" className="home-entrance-image" />
-          <figcaption>
-            <div><strong>Te esperamos en Ayacucho</strong><span>{SITE.address}</span></div>
-            <a href={directionsUrl} target="_blank" rel="noopener noreferrer" className="home-button home-button--outline">Cómo llegar en Google Maps<span className="sr-only"> (se abre en otra pestaña)</span></a>
-          </figcaption>
-        </figure>
       </section>
 
       <section id="antes-de-venir" aria-labelledby="before-heading" className="home-practical home-container">
@@ -110,7 +128,7 @@ export default function HomePage() {
         <div className="home-practical-grid">
           <div className="home-rules">
             <h3 className="sr-only">Normativa del visitante</h3>
-            <ul>{VISITOR_RULES.map((rule) => <li key={rule}>{rule}</li>)}</ul>
+            <ul>{VISITOR_RULES.map((rule) => <li key={rule}><HomeIcon name="check" /><span>{rule}</span></li>)}</ul>
           </div>
         </div>
       </section>
@@ -123,7 +141,7 @@ export default function HomePage() {
             <dl className="home-experience-points">
               {experiencePoints.map((point) => <div key={point.title}><dt>{point.title}</dt><dd>{point.text}</dd></div>)}
             </dl>
-            <Link to="/explorar#fauna" className="home-button home-button--ink">Descubre nuestra fauna</Link>
+            <Link to="/explorar#fauna" className="home-button home-button--sun">Descubre nuestra fauna</Link>
           </div>
           <figure className="home-fauna-figure">
             <img src="/home/monochoro.webp" alt="Representación de un mono choro entre montañas y vegetación" width="960" height="468" loading="lazy" />
