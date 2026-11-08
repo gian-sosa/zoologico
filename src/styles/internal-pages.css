@@ -164,11 +164,22 @@
 .animal-quiz h4 { font-size: 1.375rem; }
 .animal-quiz [role='group'] button { font-size: 1rem; border-radius: 8px; }
 
-.login-layout { display: grid; grid-template-columns: 1fr 1fr; align-items: start; gap: 80px; min-height: 520px; }
-.login-layout .page-heading { display: block; margin: 0; padding: 8px 0 0; border: 0; }
-.login-layout .page-heading p { margin-top: 24px; max-width: 45ch; }
-.login-panel { padding: 36px; border-radius: 20px; border: 0; background: var(--site-sage); }
-.login-panel h2 { margin-top: 0; font-size: 1.625rem; }
+.inner-container.login-layout { display: flex; flex-direction: column; align-items: center; justify-content: center; max-width: 440px; min-height: 560px; padding-block: 80px; text-align: center; }
+.login-layout .page-heading { display: block; margin: 0; padding: 0; border: 0; }
+.login-layout .page-heading h1 { font-size: clamp(2rem, 5vw, 2.375rem); }
+.login-layout .page-heading p { margin: 16px auto 0; max-width: 32ch; font-size: 1rem; }
+.login-actions { width: 100%; max-width: 360px; }
+.login-google-button { display: flex; align-items: center; justify-content: center; gap: 12px; width: 100%; min-height: 56px; margin-top: 32px; padding: 16px 20px; border: 1px solid var(--site-line-on-forest); border-radius: 12px; background: var(--site-paper); color: var(--site-ink); font-size: 1rem; font-weight: 600; line-height: 1.5; transition: background-color 180ms ease-out, border-color 180ms ease-out; }
+.login-google-button svg { flex-shrink: 0; }
+.login-google-button:hover:not(:disabled) { border-color: var(--site-forest); background: var(--site-sage); }
+.login-google-button:active:not(:disabled) { background: var(--site-sage); }
+.login-google-button:disabled { cursor: not-allowed; opacity: .55; }
+.login-notice { margin-top: 20px; color: var(--site-secondary); font-size: .9375rem; line-height: 1.6; }
+.login-alert { margin-top: 20px; color: #b91c1c; font-size: .9375rem; line-height: 1.6; overflow-wrap: anywhere; }
+.login-status { margin-top: 20px; color: var(--site-secondary); font-size: .9375rem; }
+@media (prefers-reduced-motion: reduce) {
+  .login-google-button { transition: none; }
+}
 .admin-tabs { padding-block: 16px; border-block: 1px solid var(--site-line); }
 .admin-tabs button { min-height: 48px; font-size: var(--inner-detail); }
 .admin-summary > div > p:nth-child(2) { font-weight: 600; font-variant-numeric: tabular-nums; }
@@ -195,7 +206,6 @@
   .map-animal img { width: 88px; height: 104px; }
   .internal-routes .map-directory .map-animal { padding: 20px; gap: 16px; }
   .map-animal h3 { font-size: 1.3125rem; }
-  .login-layout { gap: 40px; }
 }
 @media (max-width: 639px) {
   .inner-container, .animal-return { width: calc(100% - 40px); }
@@ -226,8 +236,8 @@
   .animal-stats > div { padding: 0; border-right: 0; }
   .animal-stats dd { font-size: 1.25rem; }
   .animal-fact { min-height: auto; }
-  .login-layout { grid-template-columns: 1fr; min-height: auto; gap: 4px; }
-  .login-panel { padding: 24px 20px; }
+  .inner-container.login-layout { min-height: 480px; padding-block: 64px; }
+  .login-google-button { padding-inline: 12px; }
   .internal-routes .map-directory { grid-template-columns: 1fr; gap: 16px; }
   .map-animal img { width: 96px; height: 112px; }
   .map-toolbar { padding: 16px; }

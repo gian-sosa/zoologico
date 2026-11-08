@@ -124,9 +124,10 @@
 .home-school-visit > .home-button { flex-shrink: 0; }
 
 .home-practical { padding-block: 64px 80px; }
-.home-practical .home-section-heading { margin-bottom: 32px; }
-.home-rules ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px 40px; list-style: none; }
-.home-rules li { display: flex; align-items: flex-start; gap: 12px; color: var(--home-secondary); font-size: .9375rem; }
+.home-practical .home-section-heading { grid-template-columns: 1fr; gap: 12px; margin-bottom: 32px; }
+.home-practical .home-section-heading > p { max-width: 65ch; }
+.home-rules ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 64px; list-style: none; }
+.home-rules li { display: flex; align-items: flex-start; gap: 12px; color: var(--home-secondary); font-size: 1rem; }
 .home-rules .home-icon { width: 20px; height: 20px; margin-top: 2px; color: var(--home-primary); }
 
 .home-experience { padding-block: 72px; background: var(--home-primary); color: var(--home-paper); }

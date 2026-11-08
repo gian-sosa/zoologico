@@ -2,7 +2,6 @@ import { useState } from 'react'
 import { Navigate, useLocation } from 'react-router-dom'
 import PageHeader from '../../../components/PageHeader.tsx'
 import { useAuth } from '../application/index'
-import { ADMIN_EMAIL_DOMAIN } from '../../../shared/supabase.ts'
 
 function GoogleIcon() {
   return (
@@ -56,39 +55,32 @@ export default function AdminLoginPage() {
     <main className="inner-container login-layout">
       <PageHeader
         title="Acceso interno"
-        description="Zona restringida para el personal del zoológico. Ingresa con tu cuenta institucional UNSCH."
+        description="Inicia sesión con tu cuenta institucional de Google."
       />
 
-      <div className="login-panel">
-
-        <h2 className="mt-4 font-heading text-xl font-bold text-foreground">
-          Iniciar sesión con Google
-        </h2>
-        <p className="mt-2 text-sm leading-relaxed font-medium text-muted-foreground">
-          Serás redirigido a Google para autenticarte y volverás automáticamente al panel.
-        </p>
+      <div className="login-actions">
 
         {!configured && (
-          <p role="alert" className="mt-4 rounded-2xl bg-cream px-4 py-3 text-sm font-medium text-red-600">
-            Error de Variables de Entorno. Contactar con el administrador del sistema.
+          <p role="alert" className="login-alert">
+            El acceso no está disponible en este momento. Contacta con el administrador del sistema.
           </p>
         )}
         {unauthorizedEmail && (
-          <p role="alert" className="mt-4 rounded-2xl bg-cream px-4 py-3 text-sm font-medium text-red-600">
-            No se pudo autorizar a {unauthorizedEmail}. Se requiere una cuenta @{ADMIN_EMAIL_DOMAIN} y un alta explícita del responsable del sistema.
+          <p role="alert" className="login-alert">
+            No se pudo autorizar a {unauthorizedEmail}. Usa tu cuenta institucional de Google y solicita el acceso al responsable del sistema.
           </p>
         )}
         {error && (
-          <p role="alert" className="mt-4 rounded-2xl bg-cream px-4 py-3 text-sm font-medium text-red-600">
+          <p role="alert" className="login-alert">
             {error}
           </p>
         )}
-        {logoutError && <div role="alert" className="mt-4 text-sm text-red-700">
+        {logoutError && <div role="alert" className="login-alert">
           <p>{logoutError}</p>
           <button type="button" disabled={loggingOut} onClick={() => { void logout() }} className="text-action mt-2 min-h-11">Reintentar cierre de sesión</button>
         </div>}
         {loading && (
-          <p role="status" className="mt-4 text-sm font-medium text-muted-foreground">
+          <p role="status" className="login-status">
             Verificando sesión…
           </p>
         )}
@@ -97,14 +89,14 @@ export default function AdminLoginPage() {
           type="button"
           onClick={handleGoogleLogin}
           disabled={busy || loading || !configured}
-          className="mt-6 inline-flex w-full cursor-pointer items-center justify-center gap-3 rounded-full border border-border bg-background px-6 py-3.5 text-sm font-semibold text-foreground transition-all duration-200 hover:-translate-y-0.5 hover:bg-muted disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:translate-none"
+          className="login-google-button"
         >
           <GoogleIcon />
           {busy ? 'Redirigiendo a Google…' : 'Continuar con Google'}
         </button>
 
-        <p className="mt-4 text-xs leading-relaxed text-muted-foreground">
-          Al ingresar aceptas usar esta cuenta solo para la gestión interna del zoológico.
+        <p className="login-notice">
+          Solo para personal autorizado.
         </p>
       </div>
     </main>

@@ -23,20 +23,40 @@ colors:
 typography:
   display:
     fontFamily: 'system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif'
-    fontSize: "clamp(3rem, 4.8vw, 4.75rem)"
+    fontSize: "clamp(3.75rem, 6vw, 5.5rem)"
     fontWeight: 650
-    lineHeight: 1.02
-    letterSpacing: "-0.035em"
+    lineHeight: 1.05
+    letterSpacing: "-0.04em"
   display-tablet:
     fontFamily: 'system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif'
-    fontSize: "clamp(2.5rem, 5.5vw, 3.5rem)"
+    fontSize: "clamp(3rem, 6.4vw, 4.5rem)"
     fontWeight: 650
-    lineHeight: 1.02
+    lineHeight: 1.05
+    letterSpacing: "-0.04em"
   display-mobile:
     fontFamily: 'system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif'
-    fontSize: "clamp(2.625rem, 10vw, 3.5rem)"
+    fontSize: "clamp(2.75rem, 12vw, 4.5rem)"
     fontWeight: 650
-    lineHeight: 1.02
+    lineHeight: 1.05
+    letterSpacing: "-0.04em"
+  home-name-prefix:
+    fontFamily: 'system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif'
+    fontSize: "clamp(1.625rem, 2.4vw, 2.25rem)"
+    fontWeight: 650
+    lineHeight: 1.15
+    letterSpacing: "-0.035em"
+  home-name-prefix-tablet:
+    fontFamily: 'system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif'
+    fontSize: "1.75rem"
+    fontWeight: 650
+    lineHeight: 1.15
+    letterSpacing: "-0.035em"
+  home-name-prefix-mobile:
+    fontFamily: 'system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif'
+    fontSize: "1.375rem"
+    fontWeight: 650
+    lineHeight: 1.15
+    letterSpacing: "-0.035em"
   internal-display:
     fontFamily: 'system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif'
     fontSize: "clamp(2.375rem, 4vw, 3.5rem)"
@@ -65,38 +85,39 @@ typography:
     lineHeight: 1.5
   headline:
     fontFamily: 'system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif'
-    fontSize: "clamp(2rem, 3.4vw, 3rem)"
+    fontSize: "clamp(2rem, 3vw, 2.75rem)"
     fontWeight: 650
     lineHeight: 1.12
-    letterSpacing: "-0.025em"
+    letterSpacing: "-0.035em"
   close-headline:
     fontFamily: 'system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif'
-    fontSize: "clamp(1.875rem, 3vw, 2.625rem)"
+    fontSize: "clamp(1.75rem, 2.5vw, 2.25rem)"
     fontWeight: 650
     lineHeight: 1.12
   title:
     fontFamily: 'system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif'
-    fontSize: "1.625rem"
+    fontSize: "1.5rem"
     fontWeight: 650
     lineHeight: 1.12
+    letterSpacing: "-0.02em"
   tariff-title:
     fontFamily: 'system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif'
-    fontSize: "1.875rem"
+    fontSize: "1.625rem"
     fontWeight: 650
     lineHeight: 1.12
   tariff-title-mobile:
     fontFamily: 'system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif'
-    fontSize: "1.75rem"
+    fontSize: "1.5rem"
     fontWeight: 650
     lineHeight: 1.12
   school-title:
     fontFamily: 'system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif'
-    fontSize: "1.3125rem"
+    fontSize: "1.1875rem"
     fontWeight: 650
     lineHeight: 1.12
   price:
     fontFamily: 'system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif'
-    fontSize: "1.375rem"
+    fontSize: "1.25rem"
     fontWeight: 650
     lineHeight: 1.4
   body:
@@ -106,19 +127,24 @@ typography:
     lineHeight: 1.6
   lead:
     fontFamily: 'system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif'
-    fontSize: "1.1875rem"
-    lineHeight: 1.55
+    fontSize: "1.125rem"
+    lineHeight: 1.65
   section-lead:
     fontFamily: 'system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif'
-    fontSize: "1.125rem"
+    fontSize: "1.0625rem"
     lineHeight: 1.6
   detail:
     fontFamily: 'system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif'
     fontSize: "1rem"
-    lineHeight: 1.5
+    lineHeight: 1.6
   small:
     fontFamily: 'system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif'
     fontSize: "0.9375rem"
+    lineHeight: 1.6
+  home-fauna-caption:
+    fontFamily: 'system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif'
+    fontSize: "0.8125rem"
+    fontWeight: 400
     lineHeight: 1.6
   legacy-nav-brand:
     fontFamily: 'system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif'
@@ -149,15 +175,15 @@ spacing:
   14: "56px"
   16: "64px"
   18: "72px"
-  section: "76px"
+  section: "80px"
   20: "80px"
-  history: "88px"
+  history: "80px"
 components:
   button-sun:
     backgroundColor: "{colors.home-sun}"
     textColor: "{colors.home-ink}"
     rounded: "{rounded.action}"
-    padding: "13px 23px"
+    padding: "13px 22px"
   button-sun-hover:
     backgroundColor: "{colors.home-sun-hover}"
     textColor: "{colors.home-ink}"
@@ -165,15 +191,31 @@ components:
     backgroundColor: "{colors.home-primary}"
     textColor: "{colors.home-paper}"
     rounded: "{rounded.action}"
-    padding: "13px 23px"
+    padding: "13px 22px"
   button-ink-hover:
+    backgroundColor: "{colors.home-primary-hover}"
+    textColor: "{colors.home-paper}"
+  button-outline:
+    backgroundColor: "transparent"
+    textColor: "{colors.home-primary}"
+    rounded: "{rounded.action}"
+    padding: "13px 22px"
+  button-outline-hover:
+    backgroundColor: "{colors.home-soft}"
+    textColor: "{colors.home-primary}"
+  button-on-ink:
+    backgroundColor: "transparent"
+    textColor: "{colors.home-paper}"
+    rounded: "{rounded.action}"
+    padding: "13px 22px"
+  button-on-ink-hover:
     backgroundColor: "{colors.home-primary-hover}"
     textColor: "{colors.home-paper}"
   tariff-panel:
     backgroundColor: "{colors.home-primary}"
     textColor: "{colors.home-paper}"
     rounded: "{rounded.surface}"
-    padding: "30px 32px 24px"
+    padding: "32px"
   disclosure:
     textColor: "{colors.home-ink}"
     padding: "18px 8px"
@@ -185,9 +227,11 @@ components:
 
 **Creative North Star: "Un día en La Totorilla"**
 
-La portada combina una bienvenida ilustrada con información de visita clara. La petición vigente sustituye el crema por blanco y las familias anteriores por una sans de sistema, al estilo de Apple. Verde bosque para navegación, tarifas y pie; amarillo girasol como acento de orientación. La salvia queda en estados, hover y superficies funcionales puntuales, no como fondo de las secciones de Inicio. El azul se conserva en las imágenes originales. Composición, contenido, imágenes, rutas y comportamiento se preservan.
+La portada combina una bienvenida ilustrada con información de visita clara. Se mantienen el blanco y la sans de sistema, al estilo de Apple, confirmados por el usuario. Verde bosque para navegación, tarifas, capítulo de fauna y pie; amarillo girasol como acento de orientación. La salvia queda en estados, hover y superficies funcionales puntuales, no como fondo de las secciones de Inicio. El azul se conserva en las imágenes originales. La actualización de Home reorganiza composición y jerarquía dentro de esta identidad; conserva contenido, imágenes, rutas y funciones. Su secuencia específica se registra en `.impeccable/home-coherence-contract.md`, no como plantilla obligatoria para otras superficies.
 
-**Alcance de adopción:** Inicio, navegación y pie conservan su diseño vigente. Los cuerpos internos mantienen el refinamiento de encabezados de dos columnas, formularios abiertos y una jerarquía más contenida. La reconciliación posterior unifica su familia con la sans de sistema del resto del sitio, sin revertir esos cambios de composición. `src/styles/palette.css` centraliza la paleta. `src/styles/internal-pages.css`, aplicado solo al contenido interno desde `RootLayout.tsx`, mantiene la frontera con Inicio y el marco compartido. Logo, tarifas, rutas, fuentes de datos, validaciones y permisos se conservan. El navbar mantiene verde/blanco y un único estilo global; el pie conserva CTA girasol de radio 12px.
+**Alcance de adopción:** Inicio actualiza su composición; navegación y pie conservan su diseño vigente. Los cuerpos internos mantienen el refinamiento de encabezados de dos columnas, formularios abiertos y una jerarquía más contenida. La reconciliación posterior unifica su familia con la sans de sistema del resto del sitio, sin revertir esos cambios de composición. `src/styles/palette.css` centraliza la paleta. `src/styles/internal-pages.css`, aplicado solo al contenido interno desde `RootLayout.tsx`, mantiene la frontera con Inicio y el marco compartido. Logo, tarifas, rutas, fuentes de datos, validaciones y permisos se conservan. El navbar mantiene verde/blanco y un único estilo global; el pie conserva CTA girasol de radio 12px.
+
+**Autoridad documental:** esta actualización acotada describe el código de Home, no un mundo nuevo. `.impeccable/design.json` conserva una deriva preexistente (azul y familias Bricolage/Source Sans/Barlow) y no se regeneró por indicación explícita. Sus muestras obsoletas no son autoridad para esta Home ni decisiones canonizadas por esta revisión.
 
 **Key Characteristics:**
 - Blanco para lectura y verde bosque para orientación y marco; girasol para acentos.
@@ -199,15 +243,15 @@ La portada combina una bienvenida ilustrada con información de visita clara. La
 
 ### Primary
 
-Verde bosque `#0d4a2e`: navegación, tarifario, acciones sobre claro y pie. Hover `#2c5c42`. Los títulos usan tinta verde `#20382b`, con el nombre La Totorilla en bosque. El navbar mantiene su CTA blanca y su estructura existente; no hay variantes visuales por ruta.
+El verde bosque de `home-primary` se usa en navegación, tarifario, capítulo de fauna, acciones sobre claro y pie; `home-primary-hover` resuelve su hover. Fauna reutiliza la paleta compartida: no introduce otro verde ni una identidad por ruta. Los títulos usan tinta verde, con el nombre La Totorilla en bosque; sobre bosque los títulos son blancos. El navbar mantiene su CTA blanca y su estructura existente; no hay variantes visuales por ruta.
 
 ### Secondary
 
-Girasol `#ffd264`: CTA de bienvenida, título del tarifario y CTA del pie. El cierre usa salvia en lugar de una franja amarilla completa, para reservar la fuerza del acento. No significa disponibilidad, éxito de pago ni reserva.
+El girasol de `home-sun` orienta las CTA de bienvenida y fauna, el icono y los subtítulos de grupos del tarifario y la CTA del pie. El título principal del tarifario es blanco. El cierre de Home permanece blanco, separado por una regla, con acción bosque; no es una franja amarilla ni salvia. El acento no significa disponibilidad, éxito de pago ni reserva.
 
 ### Neutral
 
-Blanco `#ffffff` en el fondo general, las rutas internas y las secciones de Inicio. Salvia `#edf1e7` para hover, quiz y estados puntuales; tinta verde y secundario `#516456` establecen jerarquía. Sobre bosque, texto secundario `#e0e9e3` y reglas `#789485`. El pie comparte el fondo de navegación, no introduce otro verde profundo. La navegación conserva CTA, selección y foco blancos; el pie usa selección girasol y foco blanco. El alias de compatibilidad `--color-cream` también resuelve a blanco.
+Blanco en el fondo general, las rutas internas y las secciones de lectura de Inicio; el capítulo de fauna y el tarifario contrastan en bosque. Salvia para hover, quiz y estados puntuales; tinta verde y texto secundario establecen jerarquía. Sobre bosque se usan los tokens de texto claro y reglas correspondientes. El pie comparte el fondo de navegación, no introduce otro verde profundo. La navegación conserva CTA, selección y foco blancos; el pie usa selección girasol y foco blanco. El alias de compatibilidad `--color-cream` también resuelve a blanco.
 
 **The Surface Contrast Rule.** Elegir texto y foco según el fondo. El blanco aumenta el contraste frente al soporte crema anterior. Parejas planas medidas en la revisión cromática previa: secundario/salvia 5.54:1; texto claro/bosque 8.32:1; girasol/bosque 7.20:1; tinta/girasol 8.82:1; reglas sobre bosque 3.13:1. No constituye certificación global ni medición de cada píxel de las fotografías.
 
@@ -221,7 +265,11 @@ Blanco `#ffffff` en el fondo general, las rutas internas y las secciones de Inic
 
 ### Hierarchy
 
-Display hasta 4.75rem, títulos de sección hasta 3rem y subtítulos entre 1.3125 y 1.875rem; la lectura base es 1.0625rem. El nombre del parque puede quebrar naturalmente en pantallas estrechas. Los encabezados equilibran líneas y usan tracking contenido; los controles no se convierten en rótulos decorativos.
+En Home hay un solo h1, con dos escalas: «Parque Zoológico» usa `home-name-prefix` y «La Totorilla», dentro del mismo encabezado, usa `display`. Las variantes tablet se aplican hasta 1023px y las móviles hasta 639px. La escala display pertenece al nombre, no a todo el h1 ni a los títulos internos. La sans de sistema también en display es una exigencia explícita del usuario, no un defecto a sustituir por una familia expresiva.
+
+Los títulos de las secciones de visita, recomendaciones, fauna e historia comparten `headline`; fauna se contiene a 2rem hasta 1023px. El cierre usa `close-headline`. `tariff-title` y su variante móvil distinguen el panel; `school-title` identifica la visita educativa. Los subtítulos de llegada e historia usan 1.25rem. `body` es la lectura base; `lead` corresponde a la bienvenida, que pasa a 1rem en tablet y 1.0625rem en móvil, siempre con interlínea 1.65. Las introducciones de sección usan `section-lead` y bajan a 1rem en móvil. Los encabezados equilibran líneas y usan tracking contenido; los controles no se convierten en rótulos decorativos.
+
+`home-fauna-caption` se limita al pie «Mono choro · Imagen ilustrativa del catálogo», con texto claro sobre bosque e interlínea heredada del cuerpo. No es una escala para información operativa, controles o advertencias institucionales: la nota histórica conserva .875rem. Se documenta este rol localizado por su uso semántico y la evidencia visual, no para silenciar un advisory del detector.
 
 **The Heading Rule.** El encabezado explica su sección; no necesita una etiqueta ornamental encima.
 
@@ -229,11 +277,15 @@ En rutas internas, el título usa `clamp(2.375rem, 4vw, 3.5rem)`, peso 600, inte
 
 ## Layout
 
-Contenedor de hasta 1200px. Márgenes laterales de 40px en escritorio, 24px hasta 1023px y 20px hasta 639px. Ritmo de sección de 70–88px, reducido a 40–48px en móvil. La barra fija reserva 80px en escritorio y 72px por debajo de 1024px; destinos internos con scroll-margin de 108px.
+Contenedor de hasta 1200px. Márgenes laterales mínimos de 40px en escritorio, 24px hasta 1023px y 20px hasta 639px. En Home, el ritmo principal usa 64–80px en escritorio, 56px en tablet y 40–48px en móvil; el cierre usa 48px y 36px respectivamente. La barra fija reserva 80px en escritorio y 72px por debajo de 1024px; destinos internos de Home con scroll-margin de 108px. No cambia el marco compartido.
 
-Retículas de dos columnas para datos relacionados, texto e imagen. El directorio práctico pasa a una columna hasta 1023px; las dos listas del tarifario permanecen en el mismo panel y apilan hasta 639px. No separar el parqueo del ingreso al reutilizar este patrón. La bienvenida móvil sitúa la imagen sobre el texto para preservar el motivo visual y su lectura.
+Home relaciona llegada y tarifas en dos columnas, con algo más de ancho para el tarifario; pasa a una columna hasta 1023px. Las dos listas del tarifario permanecen en el mismo panel y apilan hasta 639px. No separar el parqueo del ingreso al reutilizar este patrón. Los encabezados de sección emparejan título e introducción en dos columnas y apilan hasta 639px. Historia apila su contenido hasta 1023px; fauna conserva dos columnas hasta 639px y, al apilar, presenta primero el texto y después la imagen.
+
+La bienvenida coloca el texto sobre el claro del banner en escritorio; en móvil sitúa la imagen antes del texto, con recorte de proporción 1.8 y posición horizontal al 78%, sin prometer que se muestra todo el archivo original. Sus dos acciones comparten fila y se apilan por debajo de 360px. Inmediatamente después, una franja abierta de horario, ubicación y boletería usa tres columnas, dos más una fila completa hasta 1023px y una columna hasta 639px. Las recomendaciones permanecen abiertas en tres, dos y una columnas, sin acordeones ni tarjetas por regla. Esta composición pertenece a Home, no impone una secuencia global.
 
 La revisión cromática se verificó en Chrome a 320, 390, 768, 1024, 1440 y 1600px, con ancla de tarifas, teclado, foco, hover, menú y acceso directo a `/entradas` en 390 y 1440px. Sin desbordamientos, imágenes rotas ni errores de ejecución en esas pruebas. No acredita otros navegadores ni flujos de producción.
+
+La evidencia posterior del rediseño está en `.impeccable/review/home-coherence-final-results.json` y las capturas finales de 1440 y 390px: incluye nueve tamaños/orientaciones, anclas, desplegables y estados de tarifas. La documentación consume esa evidencia existente sin repetir pruebas ni generar capturas. El cierre documental y sus límites constan en `.impeccable/review/home-coherence-documentation.md`.
 
 Las rutas internas adoptan el mismo ancho máximo de 1200px y márgenes 40/24/20px. Ritmo vertical de 64px arriba y 88px al cierre, reducido a 36/48px en móvil. Encabezados a dos columnas en escritorio (título e introducción), separados del contenido por una regla; se apilan por debajo de 1024px. El acceso interno conserva su composición de dos columnas propia. Formularios abiertos, sin caja anidada, con ayuda lateral a partir de 1024px y apilada debajo en pantallas menores. Revisión de composición en `.impeccable/review/platform-refinement-finish.md`; unificación tipográfica posterior en `.impeccable/review/font-unification-finish.md` y `font-unification-results.json`. No acredita envíos reales ni OAuth de producción.
 
@@ -251,19 +303,23 @@ Las acciones de texto inline usan radio 4px para el hover; los enlaces de secci�
 
 ### Buttons and links
 
-Girasol sobre claro en la bienvenida; bosque con texto blanco para acciones secundarias de sección. Altura mínima de 52px, no fija; padding y radios según tokens. Ningún clickable usa subrayado, tampoco en hover o selección. Los enlaces de texto usan peso 600 y fondo sutil al pasar el cursor; `text-action` comparte este patrón en reintentos, errores y herramientas. Las acciones independientes mantienen su área mínima de 44px. El estado activo del navbar usa fondo verde `#2c5c42`, color blanco y `aria-current`, sin desplazamiento. Foco de 3px con separación de 5px, bosque sobre claro y girasol dentro del tarifario. En el pie, CTA girasol de al menos 44px y foco blanco.
+Girasol en la bienvenida y sobre bosque en fauna; bosque con texto blanco para el cierre. Las acciones de mapa, llegada y visita educativa usan contorno sobre blanco; la recomendación dentro del tarifario usa contorno claro sobre bosque. Altura mínima de 52px, no fija; padding y radios según tokens. En Home, los contornos cambian borde y fondo en hover; el estado activo invierte a bosque/blanco o blanco/bosque según la superficie. El padding horizontal de las acciones de bienvenida baja a 16px en tablet y 10px en móvil; el texto móvil usa .875rem. Ningún clickable usa subrayado, tampoco en hover o selección. Los enlaces de texto usan peso 600 y fondo sutil al pasar el cursor; `text-action` comparte este patrón en reintentos, errores y herramientas. Las acciones independientes mantienen su área mínima de 44px. El estado activo del navbar usa fondo verde `#2c5c42`, color blanco y `aria-current`, sin desplazamiento. Foco de 3px con separación de 5px, bosque sobre claro y girasol dentro del tarifario y del capítulo de fauna. En el pie, CTA girasol de al menos 44px y foco blanco.
 
 ### Unified tariffs
 
 Un solo panel bosque contiene ingreso y parqueo con títulos explícitos, listas de descripción y precios alineados a la derecha. Filas con numerales tabulares y reglas finas; no píldoras para cada importe. Conserva `useTariffs` y `formatTariff`, sin inventar venta online. La condición de boletería/efectivo permanece visible bajo ambas listas.
 
+En Home comparte región con la imagen de ingreso y su enlace de llegada. El padding del panel pasa del token de escritorio a 26px hasta 1100px y a 24px hasta 639px; el radio móvil usa `surface-mobile`. La franja educativa siguiente permanece abierta, delimitada por reglas. Los estados de carga, referencia y reintento de `TariffStatus` se conservan; no se documentan importes como tokens de diseño.
+
 ### Disclosures
 
-`details`/`summary` nativos, divisores y cabeceras de al menos 76px. Se pueden abrir varios a la vez y operar con teclado. Un indicador «+» cambia a «−» al abrir, sin esconder contenido mediante animaciones. Las curiosidades de fauna comparten estos indicadores.
+En Home, historia usa tres `details`/`summary` nativos para misión y visión, valores e hitos, con divisores y cabeceras de al menos 76px (68px hasta 639px). Se pueden abrir varios a la vez y operar con teclado. Un indicador «+» cambia a «−» al abrir, sin esconder contenido mediante animaciones. La introducción y la nota de validación pendiente quedan fuera de los desplegables. Las curiosidades de las fichas de fauna mantienen su patrón existente; las recomendaciones de Home son listas abiertas, no disclosures.
 
 ### Photography and illustration
 
 Dimensiones reservadas, recortes explícitos por pantalla y carga diferida salvo la bienvenida. La imagen original `public/banner.png` se sirve como derivado optimizado `public/home/bienvenida.webp`; no es una nueva fotografía documental. La imagen del mono continúa identificada como ilustrativa. Los sidecars registran origen y transformaciones, sin acreditar derechos desconocidos.
+
+Este rediseño no crea ni modifica imágenes: conserva `bienvenida.webp`, `entrada.webp`, `monochoro.webp` y sus sidecars `.webp.json` en `public/home/`. Cambia su integración y recorte mediante composición, no su procedencia. El capítulo de fauna mantiene el pie ilustrativo fuera de la imagen y el texto sobre bosque, no superpuesto sobre la fotografía.
 
 ### Navigation and migration boundary
 

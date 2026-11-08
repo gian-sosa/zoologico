@@ -29,4 +29,4 @@ Datos: `home-coherence-contrast.json`. Secundario/blanco 6.35:1; tinta/girasol 8
 
 ## Revisión
 
-Revisor independiente: sin defectos visuales materiales en las capturas; pendiente de cerrar dos puntos documentales: actualizar DESIGN.md y corroborar el seed. La evidencia del seed se reproduce en `home-coherence-seed.txt`. El dictamen final se registra por separado.
+Revisor independiente: sin defectos visuales materiales en las capturas. Los dos puntos documentales posteriores —actualizar DESIGN.md y corroborar el seed— quedaron resueltos en el pase de veredicto de `.impeccable/review/home-coherence-finish.md`, con disposición `ship` limitada a esos dos fixes. La documentación está en `home-coherence-documentation.md` y la evidencia del seed en `home-coherence-seed.txt`. No hubo cambios TSX/CSS después de las capturas finales ni se repitieron pruebas al reanudar tras el reinicio.

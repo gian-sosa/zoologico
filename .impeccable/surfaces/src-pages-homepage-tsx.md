@@ -24,3 +24,7 @@ Confirmado en esta sesión: conservar blanco, verde, tipografía de sistema y ba
 **FORM:** Guía de llegada integrada, dentro de la identidad confirmada; ejecución directa solicitada por el usuario. Se consideran siete estructuras: guía práctica, paseo por capítulos, directorio de visita, guía de llegada integrada, álbum educativo, ruta por momentos y bienvenida panorámica. Referencia de exploración `seed:943c02e0fd67c6c4`; la composición aprobada previamente y las restricciones confirmadas priman sobre nuevas alternativas. Code-led.
 
 **FINISH:** unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, DESIGN.md, and every shipping raster carrying its provenance
+
+## Cierre
+
+Rediseño verificado en nueve tamaños/orientaciones; evidencias `home-coherence-final-*` y comprobaciones en `.impeccable/review/home-coherence-validation.md`. Revisión independiente sin defectos visuales materiales; pase posterior `ship` limitado a sus dos fixes documentales resueltos, en `home-coherence-finish.md`. `DESIGN.md` reconciliado por documenter independiente (`home-coherence-documentation.md`); sidecar obsoleto preexistente preservado fuera de alcance. Sin cambios en rasters de distribución: procedencia existente conservada, tres activos y cero registros ausentes. El reinicio no alteró la UI revisada; no se repitieron pruebas completadas.
