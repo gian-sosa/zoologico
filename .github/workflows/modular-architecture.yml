@@ -9,9 +9,16 @@ on:
       - master
   workflow_dispatch:
 
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   validate:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
@@ -31,3 +38,13 @@ jobs:
         run: npx playwright install --with-deps chromium
       - name: Verificar flujos en navegador con servicios simulados
         run: npm run test:browser
+        env:
+          TEST_SCREENSHOT_DIR: ${{ runner.temp }}/ci-screenshots
+      - name: Conservar evidencia de interfaz
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: ci-screenshots
+          path: ${{ runner.temp }}/ci-screenshots
+          if-no-files-found: ignore
+          retention-days: 7

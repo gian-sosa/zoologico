@@ -85,8 +85,21 @@ async function fixture({ admin = false, tariffError = false, photoError = false 
 async function verifyViewport(page, label) {
   for (const width of [320, 390, 768, 1440]) {
     await page.setViewportSize({ width, height: 900 })
-    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${label}: desbordamiento a ${width}px`)
+    // El cambio de viewport y las fuentes deben estar aplicados antes de medir en CI.
+    await page.evaluate(async () => {
+      await document.fonts.ready
+      await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))
+    })
     if (screenshots) await page.screenshot({ path: join(screenshots, `${label}-${width}.png`) })
+    const layout = await page.evaluate(() => ({
+      viewport: innerWidth,
+      width: document.documentElement.scrollWidth,
+      overflowing: [...document.querySelectorAll('main *')].filter(el => {
+        const rect = el.getBoundingClientRect()
+        return rect.width > 0 && rect.right > innerWidth + 1
+      }).slice(0, 10).map(el => ({ tag: el.tagName, id: el.id, class: el.className, right: el.getBoundingClientRect().right })),
+    }))
+    assert.ok(layout.width <= layout.viewport, `${label}: desbordamiento a ${width}px; ${JSON.stringify(layout)}`)
   }
 }
 
