@@ -261,7 +261,7 @@ Blanco en el fondo general, las rutas internas y las secciones de lectura de Ini
 
 **Body Font:** una única familia nativa para todo el sitio. Lectura 400, datos destacados 500 y énfasis 600. Los precios usan numerales tabulares. Párrafos de hasta 65–70ch. La jerarquía depende de tamaño, peso y espacio, no de mezclar familias entre páginas.
 
-`--font-heading` y `--font-body` resuelven a `--site-font-sans`, también bajo `.internal-routes`. No hay declaraciones `@font-face` activas ni descargas tipográficas para renderizar estas superficies: la lectura no depende de cargar una fuente de red. Los archivos tipográficos anteriores, incluidos Figtree, su licencia y procedencia, se conservan sin cargarse. El SVG descargable del mapa mantiene `system-ui, sans-serif` por portabilidad.
+`--font-heading` y `--font-body` resuelven a `--site-font-sans`, también bajo `.internal-routes`. No hay declaraciones `@font-face` activas ni descargas tipográficas para renderizar estas superficies: la lectura no depende de cargar una fuente de red. Los archivos tipográficos anteriores y sus registros se retiraron en la limpieza del repositorio porque no se utilizan; su historial permanece en Git. El SVG descargable del mapa mantiene `system-ui, sans-serif` por portabilidad.
 
 ### Hierarchy
 
@@ -285,9 +285,9 @@ La bienvenida coloca el texto sobre el claro del banner en escritorio; en móvil
 
 La revisión cromática se verificó en Chrome a 320, 390, 768, 1024, 1440 y 1600px, con ancla de tarifas, teclado, foco, hover, menú y acceso directo a `/entradas` en 390 y 1440px. Sin desbordamientos, imágenes rotas ni errores de ejecución en esas pruebas. No acredita otros navegadores ni flujos de producción.
 
-La evidencia posterior del rediseño está en `.impeccable/review/home-coherence-final-results.json` y las capturas finales de 1440 y 390px: incluye nueve tamaños/orientaciones, anclas, desplegables y estados de tarifas. La documentación consume esa evidencia existente sin repetir pruebas ni generar capturas. El cierre documental y sus límites constan en `.impeccable/review/home-coherence-documentation.md`.
+La revisión histórica del rediseño incluyó nueve tamaños/orientaciones, anclas, desplegables y estados de tarifas. Sus capturas e informes temporales se retiraron en la limpieza del repositorio y permanecen en el historial de Git; no acreditan verificaciones nuevas ni pruebas de producción.
 
-Las rutas internas adoptan el mismo ancho máximo de 1200px y márgenes 40/24/20px. Ritmo vertical de 64px arriba y 88px al cierre, reducido a 36/48px en móvil. Encabezados a dos columnas en escritorio (título e introducción), separados del contenido por una regla; se apilan por debajo de 1024px. El acceso interno conserva su composición de dos columnas propia. Formularios abiertos, sin caja anidada, con ayuda lateral a partir de 1024px y apilada debajo en pantallas menores. Revisión de composición en `.impeccable/review/platform-refinement-finish.md`; unificación tipográfica posterior en `.impeccable/review/font-unification-finish.md` y `font-unification-results.json`. No acredita envíos reales ni OAuth de producción.
+Las rutas internas adoptan el mismo ancho máximo de 1200px y márgenes 40/24/20px. Ritmo vertical de 64px arriba y 88px al cierre, reducido a 36/48px en móvil. Encabezados a dos columnas en escritorio (título e introducción), separados del contenido por una regla; se apilan por debajo de 1024px. El acceso interno conserva su composición de dos columnas propia. Formularios abiertos, sin caja anidada, con ayuda lateral a partir de 1024px y apilada debajo en pantallas menores. Los informes históricos de composición y unificación tipográfica permanecen en Git. No acreditan envíos reales ni OAuth de producción.
 
 ## Elevation & Depth
 
@@ -317,7 +317,7 @@ En Home, historia usa tres `details`/`summary` nativos para misión y visión, v
 
 ### Photography and illustration
 
-Dimensiones reservadas, recortes explícitos por pantalla y carga diferida salvo la bienvenida. La imagen original `public/banner.png` se sirve como derivado optimizado `public/home/bienvenida.webp`; no es una nueva fotografía documental. La imagen del mono continúa identificada como ilustrativa. Los sidecars registran origen y transformaciones, sin acreditar derechos desconocidos.
+Dimensiones reservadas, recortes explícitos por pantalla y carga diferida salvo la bienvenida. Se sirven los derivados optimizados de `public/home/`; las fuentes originales sin uso se retiraron y sus sidecars indican el commit de Git donde se conservan. La bienvenida no es una nueva fotografía documental y la imagen del mono continúa identificada como ilustrativa. Los sidecars registran origen y transformaciones, sin acreditar derechos desconocidos.
 
 Este rediseño no crea ni modifica imágenes: conserva `bienvenida.webp`, `entrada.webp`, `monochoro.webp` y sus sidecars `.webp.json` en `public/home/`. Cambia su integración y recorte mediante composición, no su procedencia. El capítulo de fauna mantiene el pie ilustrativo fuera de la imagen y el texto sobre bosque, no superpuesto sobre la fotografía.
 
@@ -348,7 +348,7 @@ El editor de fauna mantiene las acciones de guardar, previsualizar y cancelar en
 ### Do:
 - **Do** mantener ingreso y parqueo en el mismo bloque de tarifas.
 - **Do** conservar la imagen original solicitada y sus recortes legibles por pantalla.
-- **Do** reutilizar `--site-font-sans` en todas las superficies, manteniendo la jerarquía propia de cada una; preservar los recursos tipográficos anteriores sin cargarlos.
+- **Do** reutilizar `--site-font-sans` en todas las superficies, manteniendo la jerarquía propia de cada una, sin distribuir fuentes que no se utilizan.
 - **Do** mantener foco visible, numerales tabulares, selección de texto y movimiento reducido.
 - **Do** mantener los estilos internos acotados para no alterar la portada al evolucionar herramientas y formularios.
 

@@ -1,4 +1,4 @@
 {
-  "prompt": "Origin: pre-existing public/banner.png from the original HomePage at HEAD, restored at the user's request. Illustration of a llama in the Andes. Resized proportionally to 1920px and encoded as WebP quality 86 with sharp; no image generation or retouching. Original creator, license and generation prompt are not established by the repository.",
+  "prompt": "Origin: historical project asset public/banner.png, available in Git at commit 775fdeeb6941569d0958a0ebbc51d8601f194836. The unused source was removed during repository cleanup; this WebP remains in use. Illustration of a llama in the Andes. Resized proportionally to 1920px and encoded as WebP quality 86 with sharp; no image generation or retouching. Original creator, license and generation prompt are not established by the repository.",
   "createdAt": "2026-10-26T04:19:31.656Z"
 }

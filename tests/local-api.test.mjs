@@ -8,7 +8,8 @@ test('Vite: rutas SPA y API unificada funcionan sin enviar configuración privad
   keys.forEach(key => { process.env[key] = '' })
   let server
   try {
-    server = await createServer({ server: { host: '127.0.0.1', port: 0, watch: null } })
+    // Esta prueba HTTP no necesita precargas de módulos pendientes al cerrar Vite.
+    server = await createServer({ server: { host: '127.0.0.1', port: 0, watch: null, preTransformRequests: false } })
     await server.listen()
     const base = `http://127.0.0.1:${server.httpServer.address().port}`
     for (const route of ['/', '/explorar', '/explora', '/mapa', '/croquis', '/fauna/puma', '/entradas', '/mesadepartes', '/libro-de-reclamaciones', '/blog', '/administracion', '/administracion/panel']) {

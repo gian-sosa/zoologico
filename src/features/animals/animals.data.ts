@@ -35,10 +35,10 @@ export interface Animal {
   diet: string[]
   facts: FunFact[]
   quiz: QuizQuestion[]
-  /** Archivo de sonido en /public (opcional). Ej. '/leon.mp3' */
+  /** Archivo de sonido en /public (opcional). Ej. '/alpaca.mp3' */
   soundFile?: string
   soundLabel?: string
-  /** Imagen de fondo del hero en /public (opcional). Ej. '/leon.jpeg' */
+  /** Imagen de fondo del hero en /public (opcional). Ej. '/alpaca.png' */
   heroImage?: string
   /** Quitar estas marcas al instalar los recursos propios de la especie. */
   imageIsPlaceholder?: boolean

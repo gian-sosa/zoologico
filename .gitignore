@@ -30,3 +30,8 @@ dist-ssr
 # Estado local del CLI de Supabase; las migraciones y pruebas sí se versionan.
 supabase/.temp/
 supabase/.branches/
+
+# Artefactos regenerables de revisiones visuales y Python.
+.impeccable/review/
+__pycache__/
+*.py[cod]

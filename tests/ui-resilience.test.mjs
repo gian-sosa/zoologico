@@ -39,6 +39,21 @@ test('imágenes: los recursos personalizados no se alteran', () => {
   assert.equal(animalImageSrc('/mi-especie.webp', true), '/mi-especie.webp')
 })
 
+test('recursos de página: portada, navegación, pie y favicon conservan sus imágenes', async () => {
+  const assets = new Set()
+  for (const source of ['src/pages/HomePage.tsx', 'src/components/Navbar.tsx', 'src/components/Footer.tsx', 'index.html']) {
+    const content = await readFile(new URL(`../${source}`, import.meta.url), 'utf8')
+    for (const [, asset] of content.matchAll(/(?:src|href)=["'](\/[^"']+\.(?:png|jpe?g|webp|svg))["']/g)) assets.add(asset)
+  }
+  assert.ok(assets.size > 0)
+  for (const asset of assets) {
+    const file = await readFile(new URL(`../public${asset}`, import.meta.url))
+    assert.ok(file.length > 0, asset)
+    const metadata = await sharp(file).metadata()
+    assert.ok(metadata.width > 0 && metadata.height > 0, asset)
+  }
+})
+
 test('imágenes optimizadas: WebP válido, miniaturas y originales conservados', async () => {
   for (const name of ['vizcacha', 'alpaca', 'vicuna']) {
     const original = await readFile(new URL(`../public/${name}.png`, import.meta.url))

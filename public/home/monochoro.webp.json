@@ -1,4 +1,4 @@
 {
-  "prompt": "Origin: existing project asset public/monochoro.webp, committed before the landing redesign. Resized to 960px and encoded as WebP. Original production method and rights not independently verified; captioned as illustrative catalog imagery, not documentary photography.",
+  "prompt": "Origin: historical project asset public/monochoro.webp, available in Git at commit 775fdeeb6941569d0958a0ebbc51d8601f194836. The unused source was removed during repository cleanup; this WebP remains in use. Resized to 960px and encoded as WebP. Original production method and rights not independently verified; captioned as illustrative catalog imagery, not documentary photography.",
   "createdAt": "2026-10-26T03:29:43.566Z"
 }
