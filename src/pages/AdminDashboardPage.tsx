@@ -348,7 +348,7 @@ export default function AdminDashboardPage() {
                        <p className="mt-1 break-all text-xs text-muted-foreground">Registro: {r.id} · Recibido: {formatDateES(r.createdAt)}</p>
                        {r.visitDate && <p className="mt-1 text-xs text-muted-foreground">Presentación educativa anterior · Visita: {formatDateES(r.visitDate)}{r.students ? ` · ${r.students} estudiantes` : ''}</p>}
                       {r.message && (
-                         <p className="mt-1.5 whitespace-pre-wrap break-words text-xs leading-relaxed text-muted-foreground">
+                         <p className="mt-1.5 whitespace-pre-wrap wrap-break-words text-xs leading-relaxed text-muted-foreground">
                           “{r.message}”
                         </p>
                        )}
@@ -442,7 +442,7 @@ export default function AdminDashboardPage() {
           <dl className="mt-4 space-y-2 text-sm">
             <div className="flex justify-between gap-2">
               <dt className="text-muted-foreground">Usuario</dt>
-              <dd className="min-w-0 break-words text-right font-semibold text-foreground">{fullName}</dd>
+              <dd className="min-w-0 wrap-break-words text-right font-semibold text-foreground">{fullName}</dd>
             </div>
             <div className="flex justify-between gap-2">
               <dt className="text-muted-foreground">Rol</dt>
