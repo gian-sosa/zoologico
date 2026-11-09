@@ -1,0 +1,202 @@
+// React real y servicios simulados: nunca envía documentos, fotos ni tarifas a producción.
+import assert from 'node:assert/strict'
+import { mkdir } from 'node:fs/promises'
+import { join } from 'node:path'
+import { chromium } from 'playwright'
+import { createServer } from 'vite'
+
+const server = process.env.TEST_BASE_URL ? null : await createServer({ server: { host: '127.0.0.1', port: 0 } })
+await server?.listen()
+const base = process.env.TEST_BASE_URL ?? `http://127.0.0.1:${server.httpServer.address().port}`
+assert.ok(['127.0.0.1', 'localhost', '[::1]'].includes(new URL(base).hostname), 'Usa un servidor local de desarrollo.')
+let browser
+const failures = []
+const checks = []
+const screenshots = process.env.TEST_SCREENSHOT_DIR
+if (screenshots) await mkdir(screenshots, { recursive: true })
+
+const stub = `
+export const isSupabaseConfigured = true;
+export const ADMIN_EMAIL_DOMAIN = 'unsch.edu.pe';
+export const isAdminEmail = email => email?.endsWith('@unsch.edu.pe') ?? false;
+const user = { id: 'fixture-user', email: 'fixture@unsch.edu.pe', is_anonymous: false, user_metadata: { full_name: 'Persona de prueba' } };
+const session = () => window.__fixture.admin ? { user, access_token: 'fixture-token' } : null;
+const client = {
+  auth: {
+    getSession: async () => ({ data: { session: session() }, error: null }),
+    onAuthStateChange: () => ({ data: { subscription: { unsubscribe() {} } } }),
+    signOut: async () => ({ error: null }),
+    signInWithOAuth: async () => { throw new Error('Red de prueba no disponible'); },
+  },
+  from(table) {
+    let start = 0, end = 99;
+    const query = {
+      select() { return this; }, eq() { return this; }, neq() { return this; }, order() { return this; },
+      range(from, to) { start = from; end = to; return this; },
+      maybeSingle: async () => ({ data: window.__fixture.admin ? { user_id: user.id } : null, error: null }),
+      then(resolve, reject) {
+        const f = window.__fixture;
+        let data = [], count = 0, error = null;
+        if (table === 'tariff_overrides') { data = [{ id: 'adulto', price: 8 }]; if (f.tariffError) error = new Error('Sin conexión'); }
+        if (table === 'visitor_photos') {
+          f.photoReads = (f.photoReads ?? 0) + 1;
+          if (f.photoError) error = new Error('No se pudieron cargar las fotos.');
+          count = 205;
+          data = Array.from({ length: count }, (_, i) => ({ id: String(i), author: 'Visitante ' + (i + 1), owner_id: 'otro', object_path: i + '.webp', status: 'published', deletion_requested: false })).slice(start, end + 1);
+        }
+        if (table === 'discount_requests') {
+          count = 1;
+          data = [{ id: 'documento-de-prueba', name: 'Visitante de prueba', email: 'correo@ejemplo.test', subject: 'Solicitud de prueba', document_type: 'Solicitud', message: 'Contenido de prueba para verificar la bandeja.', createdAt: '2026-11-08T02:30:00Z' }];
+        }
+        return Promise.resolve({ data, count, error }).then(resolve, reject);
+      },
+    };
+    return query;
+  },
+  storage: { from: () => ({ createSignedUrls: async paths => ({ data: paths.map(path => ({ path, signedUrl: '/home/entrada.webp' })), error: null }) }) },
+};
+export const getSupabase = () => client;
+`
+
+async function fixture({ admin = false, tariffError = false, photoError = false } = {}) {
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce', serviceWorkers: 'block' })
+  await context.addInitScript(value => { window.__fixture = value }, { admin, tariffError, photoError })
+  const state = { tariffFailure: false, claimsFailure: true, writes: [] }
+  await context.route('**/*', async route => {
+    const url = new URL(route.request().url())
+    if (url.origin !== new URL(base).origin) return route.abort()
+    if (url.pathname === '/src/shared/supabase.ts') return route.fulfill({ contentType: 'text/javascript', body: stub })
+    if (url.pathname === '/api/tariffs') {
+      state.writes.push(route.request().postDataJSON())
+      return route.fulfill({ status: state.tariffFailure ? 500 : 200, json: state.tariffFailure ? { error: 'Fallo de prueba' } : { ok: true } })
+    }
+    if (url.pathname === '/api/claims') return route.fulfill({ status: state.claimsFailure ? 503 : 200, json: state.claimsFailure ? { error: 'Fallo de prueba' } : {
+      ready: true, provider: { name: 'Proveedor de prueba', ruc: '00000000000', address: 'Dirección de prueba', privacyContact: 'privacidad@ejemplo.test', privacyNotice: 'Aviso de prueba.' },
+    } })
+    if (url.pathname.startsWith('/api/')) return route.fulfill({ status: 503, json: { error: 'Catálogo de prueba', code: 'CATALOG_NOT_READY' } })
+    return route.continue()
+  })
+  const page = await context.newPage()
+  page.setDefaultTimeout(10000)
+  page.on('pageerror', error => failures.push(error.message))
+  return { context, page, state }
+}
+
+async function verifyViewport(page, label) {
+  for (const width of [320, 390, 768, 1440]) {
+    await page.setViewportSize({ width, height: 900 })
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${label}: desbordamiento a ${width}px`)
+    if (screenshots) await page.screenshot({ path: join(screenshots, `${label}-${width}.png`) })
+  }
+}
+
+try {
+  browser = await chromium.launch({ headless: true, ...(process.env.PLAYWRIGHT_CHANNEL ? { channel: process.env.PLAYWRIGHT_CHANNEL } : {}) })
+
+  const admin = await fixture({ admin: true, tariffError: true })
+  await admin.page.goto(`${base}/administracion/panel`)
+  await admin.page.getByRole('button', { name: 'Tarifas', exact: true }).click()
+  const save = admin.page.getByRole('button', { name: 'Guardar tarifas', exact: true })
+  await admin.page.getByRole('button', { name: 'Reintentar carga de tarifas' }).waitFor()
+  assert.equal(await save.isDisabled(), true)
+  assert.equal(await admin.page.locator('#price-adulto').inputValue(), '')
+  await verifyViewport(admin.page, 'tarifas-error')
+  await admin.page.evaluate(() => { window.__fixture.tariffError = false })
+  await admin.page.getByRole('button', { name: 'Reintentar carga de tarifas' }).click()
+  await admin.page.waitForFunction(() => !document.querySelector('#price-adulto').disabled)
+  await admin.page.locator('#price-adulto').fill('9.25')
+  await admin.page.getByRole('button', { name: 'Resumen', exact: true }).click()
+  await admin.page.getByRole('button', { name: 'Tarifas', exact: true }).click()
+  assert.equal(await admin.page.locator('#price-adulto').inputValue(), '9.25')
+  await admin.page.locator('#price-ninos').fill('')
+  await save.click()
+  assert.equal(await admin.page.locator('#price-ninos').evaluate(el => el === document.activeElement), true)
+  assert.equal(admin.state.writes.length, 0)
+  await admin.page.locator('#price-ninos').fill('0')
+  admin.state.tariffFailure = true
+  await save.click()
+  await admin.page.getByRole('alert').filter({ hasText: 'No se pudo confirmar' }).waitFor()
+  assert.equal(await admin.page.locator('#price-adulto').inputValue(), '9.25')
+  admin.state.tariffFailure = false
+  await save.evaluate(el => { el.click(); el.click() })
+  await admin.page.getByRole('status').filter({ hasText: 'Tarifas actualizadas' }).waitFor()
+  assert.equal(admin.state.writes.length, 2, 'Un intento fallido y un lote confirmado, sin doble envío')
+  assert.equal(admin.state.writes[1].action, 'save-many')
+  assert.equal(admin.state.writes[1].tariffs.length, 6)
+  await verifyViewport(admin.page, 'tarifas')
+  await admin.page.getByRole('button', { name: 'Solicitudes', exact: true }).click()
+  await admin.page.getByText(/Recibido:.*7 de noviembre de 2026/).waitFor()
+  checks.push('Tarifas: carga fallida bloqueada, reintento, borrador entre secciones, cero explícito, lote único, doble clic y error con datos conservados; fechas de documentos en Lima')
+  await admin.context.close()
+
+  const gallery = await fixture({ photoError: true })
+  await gallery.page.goto(`${base}/blog`)
+  await gallery.page.getByRole('button', { name: 'Reintentar carga de fotos' }).waitFor()
+  assert.equal(await gallery.page.getByText('Tu foto puede ser la primera', { exact: true }).count(), 0)
+  await verifyViewport(gallery.page, 'comunidad-error')
+  await gallery.page.evaluate(() => { window.__fixture.photoError = false })
+  await gallery.page.getByRole('button', { name: 'Reintentar carga de fotos' }).click()
+  await gallery.page.getByText('Visitante 100', { exact: true }).waitFor()
+  assert.equal(await gallery.page.locator('.community-photo').count(), 100)
+  const pages = gallery.page.getByRole('navigation', { name: 'Páginas de fotos' })
+  await pages.getByRole('button', { name: 'Siguiente' }).click()
+  await gallery.page.getByText('Visitante 200', { exact: true }).waitFor()
+  assert.equal(await gallery.page.getByText('Visitante 1', { exact: true }).count(), 0)
+  await pages.getByRole('button', { name: 'Siguiente' }).click()
+  await gallery.page.getByText('Visitante 205', { exact: true }).waitFor()
+  assert.equal(await gallery.page.locator('.community-photo').count(), 5)
+  assert.equal(await pages.getByRole('button', { name: 'Siguiente' }).isDisabled(), true)
+  await verifyViewport(gallery.page, 'comunidad')
+  await gallery.page.locator('input[type="file"]').setInputFiles(Array.from({ length: 7 }, (_, index) => ({ name: `${index}.jpg`, mimeType: 'image/jpeg', buffer: Buffer.from('fixture') })))
+  const uploadError = gallery.page.getByRole('alert').filter({ hasText: 'Selecciona como máximo 6 fotos' })
+  await uploadError.waitFor()
+  const reads = await gallery.page.evaluate(() => window.__fixture.photoReads)
+  await gallery.page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')))
+  await gallery.page.waitForFunction(previous => window.__fixture.photoReads > previous, reads)
+  assert.equal(await uploadError.isVisible(), true)
+  await gallery.page.getByRole('button', { name: 'Actualizar fotos', exact: true }).click()
+  await uploadError.waitFor({ state: 'hidden' })
+  checks.push('Comunidad: error distinto de vacío, reintento y acceso a 205 fotos en tres páginas, con navegación y límites correctos')
+  await gallery.context.close()
+
+  const visitor = await fixture()
+  await visitor.page.goto(`${base}/libro-de-reclamaciones`)
+  await visitor.page.getByRole('button', { name: 'Reintentar consulta del libro' }).waitFor()
+  await visitor.page.locator('#claim-name').fill('Visitante de prueba')
+  assert.equal(await visitor.page.getByText(/Este libro virtual aún no está habilitado/).count(), 0)
+  visitor.state.claimsFailure = false
+  await visitor.page.getByRole('button', { name: 'Reintentar consulta del libro' }).click()
+  await visitor.page.getByText('Proveedor de prueba · RUC 00000000000', { exact: true }).waitFor()
+  assert.equal(await visitor.page.locator('#claim-name').inputValue(), 'Visitante de prueba')
+  assert.equal(await visitor.page.getByRole('button', { name: 'Registrar reclamación' }).isEnabled(), true)
+  await verifyViewport(visitor.page, 'reclamaciones')
+  await visitor.page.goto(`${base}/administracion`)
+  await visitor.page.getByRole('button', { name: 'Continuar con Google' }).click()
+  await visitor.page.getByRole('alert').filter({ hasText: 'Comprueba tu conexión' }).waitFor()
+  assert.equal(await visitor.page.getByRole('button', { name: 'Continuar con Google' }).isEnabled(), true)
+  checks.push('Reclamaciones: reintenta la disponibilidad sin perder el formulario; login: fallo OAuth recuperable y sin promesas rechazadas')
+
+  await visitor.page.goto(`${base}/explorar`)
+  await visitor.page.getByLabel('Buscar por nombre o número').fill('alpaca')
+  await visitor.page.getByRole('button', { name: 'Aumentar zoom' }).click()
+  await visitor.page.getByRole('link', { name: 'Ver mapa', exact: true }).click()
+  assert.equal(await visitor.page.getByLabel('Buscar por nombre o número').inputValue(), 'alpaca')
+  assert.match(await visitor.page.locator('#croquis output').innerText(), /150/)
+  await visitor.page.goto(`${base}/mesadepartes`)
+  await visitor.page.getByRole('heading', { name: 'Mesa de Partes', exact: true }).waitFor()
+  await visitor.page.keyboard.press('Tab')
+  assert.equal(await visitor.page.evaluate(() => document.activeElement.textContent), 'Saltar al contenido')
+  await visitor.page.keyboard.press('Enter')
+  assert.equal(await visitor.page.evaluate(() => document.activeElement.id), 'contenido-principal')
+  await visitor.page.getByLabel('Nombres y apellidos', { exact: true }).fill('Visitante de prueba')
+  await visitor.page.getByRole('button', { name: 'Enviar documento', exact: true }).click()
+  await visitor.page.locator('a[href="#mp-email"]').click()
+  assert.equal(await visitor.page.getByLabel('Nombres y apellidos', { exact: true }).inputValue(), 'Visitante de prueba')
+  checks.push('Navegación: los enlaces internos conservan búsqueda y zoom; salto al contenido con teclado y formularios con foco en errores')
+  await visitor.context.close()
+  assert.deepEqual(failures, [])
+  console.log(JSON.stringify({ checks, pageErrors: failures, widths: [320, 390, 768, 1440], remoteWrites: false }, null, 2))
+} finally {
+  await browser?.close()
+  await server?.close()
+}

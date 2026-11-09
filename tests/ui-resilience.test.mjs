@@ -8,8 +8,8 @@ import { readFile } from 'node:fs/promises'
 import sharp from 'sharp'
 
 test('tarifas: vacío, espacios y números inválidos nunca se convierten en GRATIS', () => {
-  for (const raw of ['', ' ', '\n', 'abc', 'NaN', 'Infinity', '-1', '1000']) assert.equal(parseTariffPrice(raw), null)
-  for (const [raw, value] of [['0', 0], ['0.00', 0], ['6', 6], ['4.5', 4.5], ['999', 999]]) assert.equal(parseTariffPrice(raw), value)
+  for (const raw of ['', ' ', '\n', 'abc', 'NaN', 'Infinity', '-1', '1000', '1.005']) assert.equal(parseTariffPrice(raw), null)
+  for (const [raw, value] of [['0', 0], ['0.00', 0], ['6', 6], ['4.5', 4.5], ['7.25', 7.25], ['999', 999]]) assert.equal(parseTariffPrice(raw), value)
 })
 
 test('lotes: deduplican la selección, continúan tras un fallo y no incluyen nuevos elementos', async () => {

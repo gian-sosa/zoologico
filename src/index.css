@@ -45,6 +45,19 @@
   }
 }
 
+.skip-link {
+  position: fixed;
+  inset: 12px auto auto 12px;
+  z-index: 100;
+  padding: 12px 20px;
+  border-radius: 12px;
+  background: var(--site-paper);
+  color: var(--site-forest);
+  font-weight: 600;
+  transform: translateY(calc(-100% - 20px));
+}
+.skip-link:focus { transform: none; outline: 3px solid var(--site-sun); outline-offset: 3px; }
+
 /* Evita el sombreado azul al seleccionar contenido y el resaltado táctil en móvil. */
 * {
   -webkit-tap-highlight-color: transparent;

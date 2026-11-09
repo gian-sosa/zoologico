@@ -89,3 +89,45 @@ test('tarifas: escrituras por API con sesión; no cambia la caché tras un fallo
     assert.equal(prices.getTicketTypes().find(t => t.id === 'adulto').price, 9)
   } finally { globalThis.fetch = before }
 })
+
+test('tarifas: una lectura anterior no sobrescribe un lote recién guardado', async () => {
+  const read = Promise.withResolvers()
+  globalThis.__auditStoreClient = {
+    auth: { getSession: async () => ({ data: { session: { access_token: 'fixture-token' } }, error: null }) },
+    from: () => ({ select: () => read.promise }),
+  }
+  const before = globalThis.fetch
+  const calls = []
+  globalThis.fetch = async (_url, init) => { calls.push(JSON.parse(init.body)); return Response.json({ ok: true }) }
+  try {
+    const pending = prices.refreshPrices()
+    assert.equal(prices.refreshPrices(), pending, 'Las lecturas concurrentes comparten petición')
+    await prices.saveTariffOverrides([{ id: 'adulto', price: 12 }, { id: 'park-auto', price: 5 }])
+    read.resolve({ data: [{ id: 'adulto', price: 6 }], error: null })
+    await pending
+    assert.equal(prices.getTicketTypes().find(t => t.id === 'adulto').price, 12)
+    assert.equal(prices.getParkingTypes().find(t => t.id === 'park-auto').price, 5)
+    assert.equal(calls.length, 1)
+    globalThis.fetch = async () => Response.json({ error: 'Sin permisos' }, { status: 403 })
+    await assert.rejects(prices.saveTariffOverrides([{ id: 'adulto', price: 0 }]), /Sin permisos/)
+    assert.equal(prices.getTicketTypes().find(t => t.id === 'adulto').price, 12)
+  } finally { globalThis.fetch = before }
+})
+
+test('tarifas: restablece las seis categorías juntas sin depender de otra lectura de red', async () => {
+  globalThis.__auditStoreClient = {
+    auth: { getSession: async () => ({ data: { session: { access_token: 'fixture-token' } }, error: null }) },
+    from: () => { throw new Error('No debe leer después de confirmar el restablecimiento') },
+  }
+  const before = globalThis.fetch
+  const calls = []
+  globalThis.fetch = async (_url, init) => { calls.push(JSON.parse(init.body)); return Response.json({ ok: true }) }
+  try {
+    await prices.resetTariffOverrides()
+    assert.equal(calls.length, 1)
+    assert.equal(calls[0].action, 'reset')
+    assert.equal(new Set(calls[0].ids).size, 6)
+    assert.equal(prices.getTicketTypes().find(t => t.id === 'adulto').price, 6)
+    assert.equal(prices.getParkingTypes().find(t => t.id === 'park-auto').price, 4)
+  } finally { globalThis.fetch = before }
+})

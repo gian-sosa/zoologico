@@ -67,11 +67,17 @@ async function accessToken(): Promise<string> {
 
 export async function photoRequest(method: 'POST' | 'PATCH', query: URLSearchParams, body?: Blob): Promise<void> {
   const token = await accessToken()
-  const response = await fetch(`/api/photos?${query}`, {
-    method,
-    headers: { Authorization: `Bearer ${token}`, ...(body ? { 'Content-Type': 'image/webp' } : {}) },
-    body,
-  })
+  let response: Response
+  try {
+    response = await fetch(`/api/photos?${query}`, {
+      method,
+      headers: { Authorization: `Bearer ${token}`, ...(body ? { 'Content-Type': 'image/webp' } : {}) },
+      body,
+      signal: AbortSignal.timeout(30000),
+    })
+  } catch {
+    throw new Error('No se pudo confirmar la operación. Comprueba tu conexión y actualiza las fotos antes de volver a enviarlas.')
+  }
   if (!response.headers.get('content-type')?.includes('application/json')) {
     throw new Error('El servidor de subida no está disponible. En local, reinicia npm run dev; en producción, verifica el despliegue de /api/photos.')
   }

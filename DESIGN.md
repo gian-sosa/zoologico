@@ -343,6 +343,12 @@ Fauna y recintos se administran dentro de los tabs existentes: lista buscable y 
 
 El editor de fauna mantiene las acciones de guardar, previsualizar y cancelar en una barra sticky bajo el navbar. La previsualización abre un diálogo nativo y reutiliza el contenido de la ficha pública, sin guardar ni publicar; al cerrarlo se restaura el foco y se conservan los campos. El borrado también usa diálogo nativo con confirmación escrita, sin mandar al usuario a una confirmación fuera de pantalla. Los controles de formulario tienen radio de 8px, deliberadamente menor que el de los botones; los subtítulos de elementos repetidos usan 20px. Los rótulos cartográficos de 12px conservan la separación de los puntos originales y las etiquetas de estado usan 14px como texto secundario. Verde `#15803d`, ámbar `#b45309` y rojo `#b91c1c` son colores semánticos de visita/error, no nuevas variantes de marca. El backdrop negro al 55% se reserva para aislar estos diálogos, no como ornamento.
 
+El editor de tarifas agrupa ingreso y parqueo en un formulario del módulo: ambos se guardan o restablecen en una sola operación. No muestra importes editables hasta confirmar su carga; ofrece reintento y conserva el borrador entre secciones del panel. Los errores persisten junto al formulario, con foco en el precio inválido, y los campos aceptan hasta dos decimales. Fauna y Reclamaciones se descargan al abrir su sección administrativa.
+
+Comunidad incorpora navegación por páginas de 100 fotos, total independiente y actualización manual. Un error de lectura no se presenta como una galería vacía; los mensajes de envío se conservan durante las actualizaciones automáticas. Al cambiar de página se lleva el foco al encabezado de la galería. El libro distingue fallo de consulta y servicio deshabilitado, y permite reintentar sin perder campos. El marco compartido añade «Saltar al contenido», visible al recibir foco; las anclas del mapa conservan búsqueda y zoom. Identidad y recursos gráficos existentes se mantienen.
+
+Estos flujos se verificaron en Chrome de escritorio con viewports emulados de 320, 390, 768 y 1440 px, servicios simulados, teclado, doble envío y fallos de red/API. Sin desbordamiento horizontal ni errores de ejecución en esas comprobaciones; el detector mecánico no informó hallazgos en las superficies modificadas. No equivale a una verificación de servicios de producción o dispositivos físicos.
+
 ## Do's and Don'ts
 
 ### Do:

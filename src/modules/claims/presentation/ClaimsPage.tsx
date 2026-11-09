@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 import { CheckIcon, LockIcon } from '../../../components/icons.tsx'
@@ -22,19 +22,32 @@ export default function ClaimsPage() {
   const [sending, setSending] = useState(false)
   const [settings, setSettings] = useState<{ ready: boolean; provider: ClaimsProvider } | null>(null)
   const [configLoading, setConfigLoading] = useState(true)
+  const [configError, setConfigError] = useState(false)
   const [receipt, setReceipt] = useState<ClaimReceipt | null>(null)
   const summary = useRef<HTMLDivElement>(null)
   const success = useRef<HTMLHeadingElement>(null)
   const submissionKey = useRef<string | null>(null)
   const busy = useRef(false)
+  const configVersion = useRef(0)
+  const cancelConfigLoad = useCallback(() => { configVersion.current++ }, [])
 
-  useEffect(() => {
-    let active = true
-    void claimsSettings().then((data) => { if (active) setSettings(data) })
-      .catch(() => { if (active) setSettings(null) })
-      .finally(() => { if (active) setConfigLoading(false) })
-    return () => { active = false }
+  const loadSettings = useCallback(async () => {
+    const current = ++configVersion.current
+    setConfigLoading(true)
+    setConfigError(false)
+    try {
+      const data = await claimsSettings()
+      if (current === configVersion.current) setSettings(data)
+    } catch {
+      if (current === configVersion.current) { setSettings(null); setConfigError(true) }
+    } finally {
+      if (current === configVersion.current) setConfigLoading(false)
+    }
   }, [])
+  useEffect(() => {
+    void Promise.resolve().then(loadSettings)
+    return cancelConfigLoad
+  }, [loadSettings, cancelConfigLoad])
   useEffect(() => { if (receipt) success.current?.focus() }, [receipt])
 
   function control(key: TextField, options: { optional?: boolean; type?: string; choices?: string[]; rows?: number; max?: number } = {}) {
@@ -117,7 +130,8 @@ export default function ClaimsPage() {
       <section aria-label="Identificación del proveedor" className="provider-information text-sm">
         {settings?.provider.name ? <><p className="font-semibold">{settings.provider.name} · RUC {settings.provider.ruc || 'Pendiente de configurar'}</p><p className="mt-1 text-muted-foreground">{settings.provider.address}</p></>
           : <p className="text-muted-foreground">{configLoading ? 'Cargando identificación del proveedor…' : 'Los datos legales del proveedor aún no están disponibles.'}</p>}
-        {!configLoading && !settings?.ready && <p role="alert" className="mt-3 font-semibold text-red-700">Este libro virtual aún no está habilitado para recibir reclamaciones. Contacta al establecimiento para solicitar un medio alternativo. Completar este formulario no constituye registro hasta que se emita tu hoja.</p>}
+        {configError && <div className="mt-3"><p role="alert" className="font-semibold text-red-700">No se pudo consultar la disponibilidad del libro. Revisa tu conexión y reintenta; los datos que escribiste se conservarán.</p><button type="button" onClick={() => void loadSettings()} className="text-action mt-2 min-h-11 text-primary">Reintentar consulta del libro</button></div>}
+        {!configLoading && !configError && !settings?.ready && <p role="alert" className="mt-3 font-semibold text-red-700">Este libro virtual aún no está habilitado para recibir reclamaciones. Contacta al establecimiento para solicitar un medio alternativo. Completar este formulario no constituye registro hasta que se emita tu hoja.</p>}
       </section>
 
       <div className="document-layout grid items-start gap-10 lg:grid-cols-[minmax(0,1fr)_300px]">

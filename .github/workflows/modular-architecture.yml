@@ -5,6 +5,9 @@ on:
   push:
     branches:
       - refactor/full-stack-modular-layers
+      - main
+      - master
+  workflow_dispatch:
 
 jobs:
   validate:
@@ -24,3 +27,7 @@ jobs:
         run: npm run lint
       - name: Ejecutar pruebas
         run: npm test
+      - name: Instalar Chromium para las pruebas de interfaz
+        run: npx playwright install --with-deps chromium
+      - name: Verificar flujos en navegador con servicios simulados
+        run: npm run test:browser

@@ -53,7 +53,13 @@ export async function saveRequest(details: DocumentDetails, attachment: File | n
   const body = new FormData()
   body.set('details', JSON.stringify(details))
   if (attachment) body.set('attachment', attachment)
-  const response = await fetch('/api/documents', { method: 'POST', headers: { Authorization: `Bearer ${await sessionToken()}` }, body })
+  const token = await sessionToken()
+  let response: Response
+  try {
+    response = await fetch('/api/documents', { method: 'POST', headers: { Authorization: `Bearer ${token}` }, body, signal: AbortSignal.timeout(60000) })
+  } catch {
+    throw new Error('Se interrumpió la conexión y no se pudo confirmar la recepción. Conserva tus datos y consulta con Mesa de Partes antes de repetir el envío.')
+  }
   const result = await response.json().catch(() => null)
   if (!response.ok || !result?.id) throw new Error(result?.error ?? 'No se pudo enviar el documento. Inténtalo de nuevo.')
   return { id: result.id }
@@ -66,7 +72,7 @@ export async function attachmentUrl(path: string): Promise<string> {
 }
 
 export async function deleteRequest(id: string): Promise<void> {
-  const response = await fetch(`/api/documents?id=${encodeURIComponent(id)}`, { method: 'DELETE', headers: { Authorization: `Bearer ${await sessionToken()}` } })
+  const response = await fetch(`/api/documents?id=${encodeURIComponent(id)}`, { method: 'DELETE', headers: { Authorization: `Bearer ${await sessionToken()}` }, signal: AbortSignal.timeout(30000) })
   if (!response.ok) throw new Error('No se pudo eliminar el documento y sus adjuntos.')
 }
 

@@ -11,6 +11,7 @@ export function useVisitorPhotos(moderation = false) {
   const [uploading, setUploading] = useState(false)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
+  const [loadError, setLoadError] = useState('')
   const [notice, setNotice] = useState('')
   const [page, setPage] = useState(0)
   const [hasMore, setHasMore] = useState(false)
@@ -23,26 +24,33 @@ export function useVisitorPhotos(moderation = false) {
     const version = ++readVersion.current
     setLoading(true)
     try {
-      const result = await listPhotos(moderation, moderation ? page : 0)
+      const result = await listPhotos(moderation, page)
       if (version !== readVersion.current) return
       setPhotos(result.photos)
       setHasMore(result.hasMore)
       setTotal(result.total)
-      setError('')
-      if (!result.photos.length && moderation && page > 0) setPage(page - 1)
+      setLoadError('')
+      if (!result.photos.length && page > 0) setPage(page - 1)
     } catch (cause) {
-      if (version === readVersion.current) setError(cause instanceof Error ? cause.message : 'No se pudieron cargar las fotos.')
+      if (version === readVersion.current) setLoadError(cause instanceof Error ? cause.message : 'No se pudieron cargar las fotos.')
     } finally {
       if (version === readVersion.current) setLoading(false)
     }
   }, [moderation, page])
   const cancelReads = useCallback(() => { readVersion.current++ }, [])
+  const refreshManually = useCallback(async () => {
+    // Una revisión explícita permite reintentar moderaciones; la renovación automática conserva sus errores.
+    setError('')
+    await refresh()
+  }, [refresh])
 
   useEffect(() => {
     void Promise.resolve().then(refresh)
     // Renovar las URL firmadas antes de su vencimiento, incluso en pestañas abiertas.
-    const interval = window.setInterval(() => { void refresh() }, 5 * 60 * 1000)
-    const onVisible = () => { if (document.visibilityState === 'visible') void refresh() }
+    const onVisible = () => {
+      if (document.visibilityState === 'visible' && !mutation.current && !busy.current) void refresh()
+    }
+    const interval = window.setInterval(onVisible, 5 * 60 * 1000)
     document.addEventListener('visibilitychange', onVisible)
     return () => {
       cancelReads()
@@ -108,11 +116,12 @@ export function useVisitorPhotos(moderation = false) {
 
   const removePhoto = (id: string) => moderatePhoto(id, 'request-delete')
   function changePage(next: number) {
-    if (mutation.current || loading || next === page) return
+    const target = Math.max(0, Math.floor(next))
+    if (!Number.isFinite(target) || mutation.current || busy.current || loading || target === page) return
     cancelReads()
     setPhotos([])
     setLoading(true)
-    setPage(Math.max(0, next))
+    setPage(target)
   }
-  return { photos, total, loading, uploading, moderating, error, notice, page, hasMore, changePage, addFiles, removePhoto, moderatePhoto, moderatePhotos, refresh }
+  return { photos, total, loading, uploading, moderating, error: error || loadError, loadError, notice, page, hasMore, changePage, addFiles, removePhoto, moderatePhoto, moderatePhotos, refresh: refreshManually }
 }

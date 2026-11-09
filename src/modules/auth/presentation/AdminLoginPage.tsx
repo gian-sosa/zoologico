@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Navigate, useLocation } from 'react-router-dom'
 import PageHeader from '../../../components/PageHeader.tsx'
 import { useAuth } from '../application/index'
+import { safePostLoginPath } from '../../../features/auth/redirect'
 
 function GoogleIcon() {
   return (
@@ -32,7 +33,7 @@ export default function AdminLoginPage() {
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
 
-  const destination = location.state?.from ?? '/administracion/panel'
+  const destination = safePostLoginPath(location.state?.from)
 
   if (!loading && role === 'administrador' && !logoutError) {
     return <Navigate to={destination} replace />
@@ -46,6 +47,8 @@ export default function AdminLoginPage() {
       const oauthError = await signInWithGoogle(destination)
       if (oauthError) setError(oauthError)
       // Si no hay error, el navegador redirige a Google y vuelve directo al destino.
+    } catch {
+      setError('No se pudo iniciar sesión. Comprueba tu conexión e inténtalo de nuevo.')
     } finally {
       setBusy(false)
     }

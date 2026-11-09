@@ -10,9 +10,16 @@ interface PhotoWallProps {
 }
 
 export default function PhotoWall({ api }: PhotoWallProps) {
-  const { photos, loading, uploading, moderating, error, notice, addFiles, removePhoto } = api
+  const { photos, total, loading, uploading, moderating, error, loadError, notice, page, hasMore, changePage, refresh, addFiles, removePhoto } = api
   const [author, setAuthor] = useState('')
   const inputRef = useRef<HTMLInputElement>(null)
+  const headingRef = useRef<HTMLHeadingElement>(null)
+
+  function showPage(next: number) {
+    changePage(next)
+    headingRef.current?.focus({ preventScroll: true })
+    headingRef.current?.scrollIntoView({ block: 'start' })
+  }
 
   async function handleFiles(event: ChangeEvent<HTMLInputElement>) {
     const files = Array.from(event.target.files ?? [])
@@ -138,19 +145,20 @@ export default function PhotoWall({ api }: PhotoWallProps) {
         </p>
       )}
 
-      <section id="fotos" aria-labelledby="fotos-heading" className="mt-10 scroll-mt-28 sm:mt-12">
+      <section id="fotos" aria-labelledby="fotos-heading" aria-busy={loading} className="mt-10 scroll-mt-28 sm:mt-12">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 id="fotos-heading" className="font-heading text-2xl font-semibold text-foreground sm:text-3xl">
+          <h2 ref={headingRef} tabIndex={-1} id="fotos-heading" className="font-heading text-2xl font-semibold text-foreground sm:text-3xl">
             Recuerdos de la comunidad
           </h2>
           <p className="text-sm text-muted-foreground">
-            {loading ? 'Cargando…' : photos.length === 100 ? 'Últimas 100 fotos' : `${photos.length} ${photos.length === 1 ? 'foto' : 'fotos'}`}
+            {loading ? 'Cargando…' : loadError ? 'Carga no confirmada' : `${total ?? photos.length} ${(total ?? photos.length) === 1 ? 'foto' : 'fotos'}`}
           </p>
         </div>
+        <button type="button" disabled={loading || uploading || moderating} onClick={() => void refresh()} className="text-action mt-3 min-h-11 text-sm text-primary disabled:opacity-50">{loadError ? 'Reintentar carga de fotos' : 'Actualizar fotos'}</button>
 
         {loading && photos.length === 0 ? (
           <p role="status" className="mt-6 text-sm text-muted-foreground">Cargando fotos…</p>
-        ) : photos.length === 0 ? (
+        ) : photos.length === 0 && !loadError ? (
           <div className="community-empty mt-6 px-6 py-14 text-center">
             <span aria-hidden="true" className="mx-auto grid size-12 place-items-center rounded-full bg-muted text-muted-foreground">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" className="size-6">
@@ -193,6 +201,11 @@ export default function PhotoWall({ api }: PhotoWallProps) {
             ))}
           </ul>
         )}
+        {(page > 0 || hasMore) && <nav aria-label="Páginas de fotos" className="mt-6 flex flex-wrap items-center gap-4 border-t border-border pt-4 text-sm">
+          <button type="button" disabled={page === 0 || loading || uploading || moderating} onClick={() => showPage(page - 1)} className="text-action min-h-11 px-3 text-primary disabled:opacity-50">Anterior</button>
+          <p role="status">Página {page + 1}{total !== null && ` de ${Math.max(1, Math.ceil(total / 100))}`}</p>
+          <button type="button" disabled={!hasMore || loading || uploading || moderating} onClick={() => showPage(page + 1)} className="text-action min-h-11 px-3 text-primary disabled:opacity-50">Siguiente</button>
+        </nav>}
       </section>
     </div>
   )

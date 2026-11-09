@@ -22,17 +22,21 @@ export interface StoredClaim extends ClaimReceipt {
   response_sent_at: string | null
 }
 export async function claimsSettings(): Promise<{ ready: boolean; provider: ClaimsProvider }> {
-  const response = await fetch('/api/claims')
+  const response = await fetch('/api/claims', { signal: AbortSignal.timeout(15000), cache: 'no-store' })
   if (!response.ok) throw new Error('No se pudo cargar la información del libro.')
-  return response.json()
+  const result = await response.json()
+  if (!result || typeof result.ready !== 'boolean' || !result.provider || typeof result.provider !== 'object') throw new Error('No se pudo cargar la información del libro.')
+  return result
 }
 export async function submitClaim(details: ClaimFields, submissionKey: string): Promise<{ receipt?: ClaimReceipt; errors?: ClaimErrors; error?: string }> {
   const response = await fetch('/api/claims', {
     method: 'POST', headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ submission_key: submissionKey, details }),
+    signal: AbortSignal.timeout(30000),
   })
   const result = await response.json().catch(() => null)
   if (!response.ok) return { errors: result?.errors, error: result?.error ?? 'No se pudo confirmar el registro. Reintenta sin modificar los datos.' }
+  if (!result?.code || !result.created_at || !result.details || !result.provider) throw new Error('No se pudo confirmar el registro.')
   return { receipt: result }
 }
 export async function listClaims(page = 0): Promise<StoredClaim[]> {

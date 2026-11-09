@@ -4,9 +4,10 @@ export async function readBody(req, max = 100000, message = 'La solicitud supera
   const chunks = []
   let size = 0
   for await (const chunk of req) {
-    size += chunk.length
+    const bytes = Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk)
+    size += bytes.length
     if (size > max) throw failure('too_large', message)
-    chunks.push(Buffer.from(chunk))
+    chunks.push(bytes)
   }
   return Buffer.concat(chunks)
 }

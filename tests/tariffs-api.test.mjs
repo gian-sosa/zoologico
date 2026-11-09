@@ -53,3 +53,30 @@ test('tarifas: rechaza precios no numéricos, negativos, excesivos e identificad
   }
   assert.equal((await request({ action: 'save', id: 'ninos', price: 0 })).statusCode, 200)
 })
+
+test('tarifas: guarda ingreso y parqueo en una sola escritura con el JWT del administrador', async () => {
+  const tariffs = [{ id: 'adulto', price: 7.25 }, { id: 'park-auto', price: 4.5 }]
+  const result = await request({ action: 'save-many', tariffs })
+  assert.equal(result.statusCode, 200)
+  assert.deepEqual(result.body, { ok: true })
+  assert.equal(result.writes.length, 1)
+  assert.deepEqual(JSON.parse(result.writes[0].body), tariffs)
+  assert.equal(result.writes[0].authorization, 'Bearer fixture-user-token')
+  assert.equal(result.writes[0].method, 'POST')
+  assert.match(result.writes[0].search, /on_conflict=id/)
+  const denied = await request({ action: 'save-many', tariffs }, { member: false })
+  assert.equal(denied.statusCode, 403)
+  assert.equal(denied.writes.length, 0)
+  assert.equal((await request({ action: 'save-many', tariffs }, { deniedByRls: true })).statusCode, 403)
+})
+
+test('tarifas: valida el lote completo antes de escribir y rechaza duplicados y fracciones de céntimo', async () => {
+  for (const tariffs of [[], null, [null], [{ id: 'adulto', price: 5 }, { id: 'otro', price: 2 }],
+    [{ id: 'adulto', price: 5 }, { id: 'adulto', price: 7 }], [{ id: 'ninos', price: 1.005 }],
+    [{ id: 'adulto', price: '7' }], Array.from({ length: 7 }, () => ({ id: 'adulto', price: 7 }))]) {
+    const result = await request({ action: 'save-many', tariffs })
+    assert.equal(result.statusCode, 400)
+    assert.equal(result.writes.length, 0)
+  }
+  assert.equal((await request({ action: 'save', id: 'adulto', price: 1.005 })).statusCode, 400)
+})

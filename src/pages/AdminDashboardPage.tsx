@@ -1,16 +1,17 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useCatalog } from '../modules/catalog/application/index'
-import FaunaManager from '../modules/catalog/presentation/FaunaManager'
-import { getParkingTypes, getTicketTypes, refreshPrices, resetParkingOverrides, resetPriceOverrides, saveParkingOverride, savePriceOverride } from '../modules/tariffs/application/index'
+import { getParkingTypes, getTicketTypes } from '../modules/tariffs/application/index'
+import TariffEditor from '../modules/tariffs/presentation/TariffEditor'
 import { useVisitorPhotos } from '../modules/photos/application/index'
 import { attachmentUrl } from '../modules/documents/application/index'
 import { useDocumentRequests } from '../modules/documents/application/index'
-import { parseTariffPrice } from '../modules/tariffs/domain/index'
 import { useAuth } from '../modules/auth/application/index'
 import { getUserFullName } from '../features/auth/user-name'
-import ClaimsInbox from '../modules/claims/presentation/ClaimsInbox'
 import { formatDateES } from '../shared/format'
+
+const FaunaManager = lazy(() => import('../modules/catalog/presentation/FaunaManager'))
+const ClaimsInbox = lazy(() => import('../modules/claims/presentation/ClaimsInbox'))
 
 type Tab = 'resumen' | 'entradas' | 'solicitudes' | 'reclamaciones' | 'comunidad' | 'animales' | 'cuenta'
 
@@ -47,33 +48,22 @@ export default function AdminDashboardPage() {
   const { requests, total: requestsTotal, page: requestsPage, hasMore: moreRequests, loading: requestsLoading,
     error: requestsError, busy: requestsBusy, refresh: refreshRequests, changePage: changeRequestsPage, remove: removeRequests } = useDocumentRequests()
   const [downloading, setDownloading] = useState<string | null>(null)
-  const [prices, setPrices] = useState<Record<string, string>>(() =>
-    Object.fromEntries(
-      [...getTicketTypes(), ...getParkingTypes()].map((t) => [t.id, String(t.price)]),
-    ),
-  )
   const [notice, setNotice] = useState('')
   const [confirmClearPhotos, setConfirmClearPhotos] = useState<string[] | null>(null)
   const [confirmClearRequests, setConfirmClearRequests] = useState<string[] | null>(null)
-  const [pricesLoading, setPricesLoading] = useState(true)
   const [savingPrices, setSavingPrices] = useState(false)
-  const [invalidPrice, setInvalidPrice] = useState<string | null>(null)
-  const priceMutation = useRef(false)
+  const noticeTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
   useEffect(() => {
-    let active = true
-    void refreshPrices().then(() => {
-      if (active) setPrices(Object.fromEntries([...getTicketTypes(), ...getParkingTypes()].map((t) => [t.id, String(t.price)])))
-    }).catch(() => { if (active) setNotice('No se pudieron cargar las tarifas. Verifica los valores antes de guardar.') })
-      .finally(() => { if (active) setPricesLoading(false) })
-    return () => { active = false }
+    return () => { if (noticeTimer.current !== null) clearTimeout(noticeTimer.current) }
   }, [])
 
   const quizCount = animals.reduce((a, an) => a + an.quiz.length, 0)
   const tariffCount = useMemo(() => getTicketTypes().length + getParkingTypes().length, [])
 
   function flash(msg: string) {
+    if (noticeTimer.current !== null) clearTimeout(noticeTimer.current)
     setNotice(msg)
-    window.setTimeout(() => setNotice(''), 3500)
+    noticeTimer.current = setTimeout(() => setNotice(''), 7000)
   }
 
   function handleDeletePhoto(id: string) {
@@ -118,46 +108,6 @@ export default function AdminDashboardPage() {
     const result = await removeRequests(confirmClearRequests)
     setConfirmClearRequests(null)
     if (result) flash(`${result.succeeded.length} documento(s) eliminado(s); ${result.failed.length} operación(es) fallida(s). Solo se procesaron los documentos seleccionados de esta página.`)
-  }
-
-  async function handleSavePrices() {
-    if (priceMutation.current) return
-    const values: [string, number][] = []
-    for (const [id, raw] of Object.entries(prices)) {
-      const price = parseTariffPrice(raw)
-      if (price === null) {
-        setInvalidPrice(id)
-        flash('Completa todas las tarifas con números entre 0 y 999. Escribe 0 explícitamente si corresponde GRATIS.')
-        document.getElementById(`price-${id}`)?.focus()
-        return
-      }
-      values.push([id, price])
-    }
-    setInvalidPrice(null)
-    priceMutation.current = true
-    setSavingPrices(true)
-    try {
-      for (const [id, price] of values) {
-        if (id.startsWith('park-')) await saveParkingOverride(id, price)
-        else await savePriceOverride(id, price)
-      }
-      flash('Tarifas actualizadas. Ya se reflejan en el tarifario público.')
-    } catch { flash('No se pudieron guardar todas las tarifas. Revisa los valores publicados antes de reintentar.') }
-    finally { priceMutation.current = false; setSavingPrices(false) }
-  }
-
-  async function handleResetPrices() {
-    if (priceMutation.current) return
-    priceMutation.current = true
-    setSavingPrices(true)
-    try {
-      await resetPriceOverrides()
-      await resetParkingOverrides()
-      setPrices(Object.fromEntries([...getTicketTypes(), ...getParkingTypes()].map((t) => [t.id, String(t.price)])))
-      setInvalidPrice(null)
-      flash('Tarifas restablecidas a los valores base.')
-    } catch { flash('No se pudieron restablecer todas las tarifas. Revisa los valores publicados.') }
-    finally { priceMutation.current = false; setSavingPrices(false) }
   }
 
   async function handleLogout() {
@@ -225,82 +175,9 @@ export default function AdminDashboardPage() {
         </section>
       )}
 
-      {tab === 'entradas' && (
-        <section aria-label="Gestión de tarifas" className="mt-6 space-y-6">
-          <div className="rounded-3xl border border-border bg-card p-6 sm:p-8">
-            <h2 className="font-heading text-lg font-semibold text-foreground">Tarifas vigentes</h2>
-            <p className="mt-1 text-sm text-muted-foreground">Los cambios se reflejan en el tarifario público. Las entradas se venden solo en boletería y en efectivo. La tarifa de S/ 0 se muestra como GRATIS.</p>
-            {pricesLoading && <p role="status" className="mt-3 text-sm text-muted-foreground">Cargando tarifas…</p>}
-            {invalidPrice && <p id="price-error" role="alert" className="mt-3 text-sm text-red-700">Completa la tarifa señalada. Un campo vacío no significa GRATIS; escribe 0 para indicar una tarifa gratuita.</p>}
-            <h3 className="mt-5 text-sm font-semibold text-foreground">Entradas</h3>
-            <div className="mt-3 grid gap-3 sm:grid-cols-2">
-              {getTicketTypes().map((t) => (
-                <div key={t.id}>
-                  <label htmlFor={`price-${t.id}`} className="block text-sm font-semibold text-foreground">
-                    {t.name} (S/)
-                  </label>
-                  <input
-                    id={`price-${t.id}`}
-                    type="number"
-                    required
-                    disabled={savingPrices || pricesLoading}
-                    aria-invalid={invalidPrice === t.id}
-                    aria-describedby={invalidPrice === t.id ? 'price-error' : undefined}
-                    min={0}
-                    max={999}
-                    step={0.5}
-                    value={prices[t.id] ?? ''}
-                    onChange={(e) => setPrices((p) => ({ ...p, [t.id]: e.target.value }))}
-                    className="mt-2 w-full rounded-2xl border border-border bg-background px-4 py-3 text-sm text-foreground focus:border-primary focus-visible:ring-2 focus-visible:ring-primary/30"
-                  />
-                </div>
-              ))}
-            </div>
-            <h3 className="mt-5 text-sm font-semibold text-foreground">Parqueo vehicular</h3>
-            <div className="mt-3 grid gap-3 sm:grid-cols-3">
-              {getParkingTypes().map((t) => (
-                <div key={t.id}>
-                  <label htmlFor={`price-${t.id}`} className="block text-sm font-semibold text-foreground">
-                    {t.name} (S/)
-                  </label>
-                  <input
-                    id={`price-${t.id}`}
-                    type="number"
-                    required
-                    disabled={savingPrices || pricesLoading}
-                    aria-invalid={invalidPrice === t.id}
-                    aria-describedby={invalidPrice === t.id ? 'price-error' : undefined}
-                    min={0}
-                    max={999}
-                    step={0.5}
-                    value={prices[t.id] ?? ''}
-                    onChange={(e) => setPrices((p) => ({ ...p, [t.id]: e.target.value }))}
-                    className="mt-2 w-full rounded-2xl border border-border bg-background px-4 py-3 text-sm text-foreground focus:border-primary focus-visible:ring-2 focus-visible:ring-primary/30"
-                  />
-                </div>
-              ))}
-            </div>
-            <div className="mt-4 flex flex-wrap gap-2">
-              <button
-                type="button"
-                onClick={handleSavePrices}
-                disabled={savingPrices || pricesLoading}
-                className="cursor-pointer rounded-full bg-primary px-6 py-3 text-sm font-semibold text-on-primary transition-opacity hover:opacity-90"
-              >
-                {savingPrices ? 'Procesando tarifas…' : 'Guardar tarifas'}
-              </button>
-              <button
-                type="button"
-                onClick={handleResetPrices}
-                disabled={savingPrices || pricesLoading}
-                className="cursor-pointer rounded-full border border-border bg-background px-6 py-3 text-sm font-semibold text-foreground transition-colors hover:bg-muted"
-              >
-                Restablecer
-              </button>
-            </div>
-          </div>
-        </section>
-      )}
+      <div hidden={tab !== 'entradas'}>
+        <TariffEditor onBusyChange={setSavingPrices} />
+      </div>
 
       {tab === 'solicitudes' && (
         <section aria-label="Solicitudes de mesa de partes" aria-busy={requestsLoading || requestsBusy} className="mt-6 rounded-3xl border border-border bg-card p-6 sm:p-8">
@@ -432,9 +309,10 @@ export default function AdminDashboardPage() {
         </section>
       )}
 
-      {tab === 'reclamaciones' && <ClaimsInbox />}
-
-      {tab === 'animales' && <FaunaManager onEditingChange={setFaunaEditing}/>}
+      <Suspense fallback={<p role="status" className="mt-6 text-sm text-muted-foreground">Cargando sección del panel…</p>}>
+        {tab === 'reclamaciones' && <ClaimsInbox />}
+        {tab === 'animales' && <FaunaManager onEditingChange={setFaunaEditing}/>}
+      </Suspense>
 
       {tab === 'cuenta' && (
         <section aria-label="Cuenta" className="mt-6 max-w-md rounded-3xl border border-border bg-card p-6 sm:p-8">

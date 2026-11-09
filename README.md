@@ -166,6 +166,15 @@ npm run test:photos
 npm run test:animals
 ```
 
+Para verificar los flujos de interfaz en un navegador real:
+
+```bash
+npx playwright install chromium
+npm run test:browser
+```
+
+El script inicia y cierra Vite automáticamente, simula los servicios y comprueba tarifas, paginación de fotos, recuperación de errores, formularios y navegación por teclado a 320, 390, 768 y 1440 px. No realiza escrituras remotas. Puede usar un Chrome ya instalado mediante `PLAYWRIGHT_CHANNEL=chrome`; `TEST_SCREENSHOT_DIR` permite guardar capturas y `TEST_BASE_URL` reutilizar un Vite local. CI ejecuta estas verificaciones en pull requests y al actualizar las ramas principal y de refactorización configuradas.
+
 Para obtener la versión estática compilada: `npm run preview`. **La vista previa estática no sustituye la ejecución de las API privadas.**
 
 Variables utilizadas según el flujo, sin publicar valores:
@@ -194,3 +203,5 @@ La documentación está organizada en **cuatro áreas**, con diagramas **Mermaid
 4. [Modelo C4: contexto, contenedores, componentes y código](docs/04-modelo-c4/Nivel1-DiagramadeContextodelSistema.md).
 
 [Índice completo de la documentación](docs/README.md) · [Configuración y modelo de datos histórico](BD.md).
+
+[Mejoras de fiabilidad y experiencia de uso, con alcance de verificación](docs/mejoras-calidad.md).

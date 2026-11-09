@@ -5,12 +5,17 @@ export function todayISO(): string {
 
 export function formatDateES(iso: string): string {
   if (!iso) return ''
-  const [y, m, d] = iso.split('-').map(Number)
-  if (!y || !m || !d) return ''
-  return new Date(y, m - 1, d).toLocaleDateString('es-PE', {
+  // Las fechas de calendario no cambian de día; los instantes se muestran en Perú.
+  const dateOnly = /^\d{4}-\d{2}-\d{2}$/.test(iso)
+  const date = new Date(dateOnly ? `${iso}T00:00:00Z` : iso)
+  if (!Number.isFinite(date.getTime())) return ''
+  if (dateOnly && date.toISOString().slice(0, 10) !== iso) return ''
+  return date.toLocaleDateString('es-PE', {
+    timeZone: dateOnly ? 'UTC' : 'America/Lima',
     weekday: 'long',
     day: 'numeric',
     month: 'long',
+    year: 'numeric',
   })
 }
 

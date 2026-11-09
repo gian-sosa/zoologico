@@ -4,6 +4,8 @@ import type { User } from '@supabase/supabase-js'
 import { getSupabase, isAdminEmail, isSupabaseConfigured } from '../../shared/supabase'
 import type { Role } from './roles'
 import { signOutCurrentSession } from './sign-out'
+import { clearPostLoginNext, safePostLoginPath, savePostLoginNext } from './redirect'
+export { consumePostLoginNext } from './redirect'
 
 interface AuthState {
   role: Role
@@ -21,37 +23,9 @@ interface AuthState {
 
 const AuthContext = createContext<AuthState | null>(null)
 
-const POST_LOGIN_NEXT_KEY = 'totorilla-post-login-next'
-const POST_LOGIN_NEXT_TTL_MS = 10 * 60 * 1000 // 10 minutos
-
-function savePostLoginNext(next: string): void {
-  try {
-    sessionStorage.setItem(POST_LOGIN_NEXT_KEY, JSON.stringify({ next, at: Date.now() }))
-  } catch {
-    // almacenamiento no disponible: no-op
-  }
-}
-
-/** Lee y consume el destino pendiente del login (null si no hay o expiró). */
-export function consumePostLoginNext(): string | null {
-  try {
-    const raw = sessionStorage.getItem(POST_LOGIN_NEXT_KEY)
-    if (!raw) return null
-    sessionStorage.removeItem(POST_LOGIN_NEXT_KEY)
-    const parsed = JSON.parse(raw) as { next?: unknown; at?: unknown }
-    if (typeof parsed.next !== 'string' || !parsed.next.startsWith('/')) return null
-    if (typeof parsed.at !== 'number' || Date.now() - parsed.at > POST_LOGIN_NEXT_TTL_MS) {
-      return null
-    }
-    return parsed.next
-  } catch {
-    return null
-  }
-}
-
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null)
-  const [loading, setLoading] = useState(true)
+  const [loading, setLoading] = useState(isSupabaseConfigured)
   const [unauthorizedEmail, setUnauthorizedEmail] = useState<string | null>(null)
   const [loggingOut, setLoggingOut] = useState(false)
   const [logoutError, setLogoutError] = useState<string | null>(null)
@@ -62,10 +36,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     const supabase = getSupabase()
-    if (!supabase) {
-      setLoading(false)
-      return
-    }
+    if (!supabase) return
     const client = supabase
     let mounted = true
 
@@ -138,16 +109,22 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     // El state de React Router se pierde al salir a Google, así que el destino
     // viaja dentro del propio redirectTo para volver directo al panel.
     // OJO: esta URL debe estar en la allowlist "Redirect URLs" de Supabase.
-    const destination = next && next.startsWith('/') ? next : '/administracion/panel'
+    const destination = safePostLoginPath(next)
     savePostLoginNext(destination)
-    const { error } = await supabase.auth.signInWithOAuth({
-      provider: 'google',
-      options: {
-        redirectTo: `${window.location.origin}${destination}`,
-        queryParams: { prompt: 'select_account' },
-      },
-    })
-    return error ? error.message : null
+    try {
+      const { error } = await supabase.auth.signInWithOAuth({
+        provider: 'google',
+        options: {
+          redirectTo: `${window.location.origin}${destination}`,
+          queryParams: { prompt: 'select_account' },
+        },
+      })
+      if (error) clearPostLoginNext()
+      return error ? 'No se pudo iniciar sesión con Google. Comprueba tu conexión e inténtalo de nuevo.' : null
+    } catch {
+      clearPostLoginNext()
+      return 'No se pudo conectar con Google. Comprueba tu conexión e inténtalo de nuevo.'
+    }
   }, [])
 
   const logout = useCallback((): Promise<boolean> => {
@@ -165,7 +142,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         setUnauthorizedEmail(null)
         setLogoutSucceeded(true)
         setLoading(false)
-        try { sessionStorage.removeItem(POST_LOGIN_NEXT_KEY) } catch { /* Almacenamiento no disponible. */ }
+        clearPostLoginNext()
         return true
       } catch {
         // No afirmar que se revocó una sesión si el SDK no lo confirmó.

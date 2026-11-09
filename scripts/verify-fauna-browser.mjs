@@ -4,11 +4,12 @@ import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import { Readable } from 'node:stream'
 import { join } from 'node:path'
-import handler from '../api/fauna.mjs'
-import mediaHandler from '../api/fauna-media.mjs'
+import { backend } from '../server/app/bootstrap.mjs'
 import { seedCatalog } from '../src/features/catalog/catalog.seed.ts'
 
 const {chromium}=await import(process.env.PLAYWRIGHT_MODULE)
+const handler = backend.routes.get('/api/fauna')
+const mediaHandler = backend.routes.get('/api/fauna-media')
 const {PGlite}=await import(process.env.PGLITE_MODULE)
 const base=process.env.TEST_BASE_URL??'http://127.0.0.1:5192'
 const db=new PGlite()

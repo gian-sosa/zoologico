@@ -6,13 +6,14 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
-    "lint": "oxlint",
+    "lint": "oxlint src server api shared tests scripts vite.config.ts",
     "test": "node --test tests/*.test.mjs server/*.test.mjs",
     "optimize:animals": "node scripts/optimize-animal-images.mjs",
     "test:photos": "node --test tests/photos.test.mjs",
     "test:animals": "node --test tests/animals.test.mjs",
     "test:architecture": "node --test tests/architecture.test.mjs",
     "test:api": "node --test tests/api-contract.test.mjs tests/documents-api.test.mjs tests/tariffs-api.test.mjs tests/local-api.test.mjs server/fauna-api.test.mjs server/claims-api.test.mjs tests/photos.test.mjs",
+    "test:browser": "node scripts/verify-improvements-browser.mjs",
     "preview": "vite preview",
     "deploy": "wrangler deploy",
     "deploy:preview": "wrangler preview"
@@ -34,6 +35,7 @@
     "@types/react-dom": "^19.2.3",
     "@vitejs/plugin-react": "^6.0.4",
     "oxlint": "^1.75.0",
+    "playwright": "1.65.0",
     "typescript": "~6.0.2",
     "vite": "~8.2.4",
     "wrangler": "^4.153.0"
