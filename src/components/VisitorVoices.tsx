@@ -4,11 +4,10 @@ import { VISITOR_VOICES } from '../features/zoo/visitor-voices'
 /**
  * Testimonios reales de la encuesta presencial, en un marquee continuo.
  * El movimiento corre solo mientras la sección es visible y la pestaña está
- * activa; se pausa al interactuar y se detiene con el control propio. Si el
- * sistema pide menos movimiento, la pista queda estática y sin control.
+ * activa; se pausa mientras el puntero o el foco la recorren. Si el sistema
+ * pide menos movimiento, la pista queda estática.
  */
 export default function VisitorVoices() {
-  const [userPaused, setUserPaused] = useState(false)
   const [reducedMotion, setReducedMotion] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches)
   const [inViewport, setInViewport] = useState(false)
   const [documentVisible, setDocumentVisible] = useState(() => document.visibilityState === 'visible')
@@ -35,18 +34,13 @@ export default function VisitorVoices() {
     return () => document.removeEventListener('visibilitychange', update)
   }, [])
 
-  const running = !reducedMotion && !userPaused && inViewport && documentVisible
+  const running = !reducedMotion && inViewport && documentVisible
 
   return (
     <section ref={sectionRef} aria-labelledby="voices-heading" className="home-voices">
       <div className="home-section-heading home-voices-heading home-container">
         <h2 id="voices-heading">Lo que dicen los visitantes.</h2>
         <p>Comentarios reales recopilados en la encuesta presencial a visitantes del parque.</p>
-        {!reducedMotion && (
-          <button type="button" onClick={() => setUserPaused((paused) => !paused)} aria-pressed={userPaused} className="home-voices-toggle">
-            {userPaused ? 'Reanudar movimiento' : 'Detener movimiento'}
-          </button>
-        )}
       </div>
       <div className={`home-voices-clip ${running ? 'is-running' : 'is-paused'}`}>
         <div className="home-voices-track-set">
