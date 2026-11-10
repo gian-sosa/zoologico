@@ -169,10 +169,6 @@
 
 .home-voices { --voice-gap: 20px; padding-block: 0 48px; }
 .home-voices-heading { grid-template-columns: 1fr; gap: 14px; margin-bottom: 24px; }
-.home-voices-heading .home-voices-toggle { justify-self: start; }
-.home-voices-toggle { display: inline-flex; align-items: center; min-height: 44px; padding-inline: 16px; border: 1px solid var(--home-line); border-radius: 12px; background: transparent; color: var(--home-primary); font-size: .8125rem; font-weight: 650; cursor: pointer; transition: background-color 180ms ease-out, color 180ms ease-out, border-color 180ms ease-out; }
-.home-voices-toggle:hover { border-color: var(--home-primary); background: var(--home-soft); }
-.home-voices-toggle[aria-pressed='true'] { border-color: var(--home-primary); background: var(--home-primary); color: var(--home-paper); }
 .home-voices-clip { overflow: hidden; padding-block: 6px; mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent); -webkit-mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent); }
 .home-voices-track-set { display: flex; width: max-content; }
 .home-voices-clip.is-running .home-voices-track-set { animation: home-voices-scroll 90s linear infinite; will-change: transform; }
@@ -190,7 +186,6 @@
 
 @media (max-width: 639px) {
   .home-voices { padding-block: 0 36px; }
-  .home-voices-toggle { min-height: 40px; }
   .home-voice { width: clamp(238px, 78vw, 300px); }
 }
 
