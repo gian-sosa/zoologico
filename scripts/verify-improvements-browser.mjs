@@ -58,8 +58,8 @@ const client = {
 export const getSupabase = () => client;
 `
 
-async function fixture({ admin = false, tariffError = false, photoError = false } = {}) {
-  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce', serviceWorkers: 'block' })
+async function fixture({ admin = false, tariffError = false, photoError = false, reducedMotion = 'reduce' } = {}) {
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion, serviceWorkers: 'block' })
   await context.addInitScript(value => { window.__fixture = value }, { admin, tariffError, photoError })
   const state = { tariffFailure: false, claimsFailure: true, writes: [] }
   await context.route('**/*', async route => {
@@ -173,6 +173,30 @@ try {
   await uploadError.waitFor({ state: 'hidden' })
   checks.push('Comunidad: error distinto de vacío, reintento y acceso a 205 fotos en tres páginas, con navegación y límites correctos')
   await gallery.context.close()
+
+  const voices = await fixture({ reducedMotion: 'no-preference' })
+  await voices.page.goto(`${base}/`)
+  await voices.page.getByRole('heading', { name: 'Lo que dicen los visitantes.' }).waitFor()
+  const toggleButton = voices.page.locator('.home-voices-toggle')
+  await voices.page.locator('.home-voices').scrollIntoViewIfNeeded()
+  await voices.page.waitForFunction(sel => getComputedStyle(document.querySelector(sel)).animationPlayState === 'running', '.home-voices-track-set')
+  await toggleButton.click()
+  await voices.page.waitForFunction(sel => getComputedStyle(document.querySelector(sel)).animationPlayState === 'paused', '.home-voices-track-set')
+  assert.equal(await toggleButton.textContent(), 'Reanudar movimiento')
+  assert.equal(await toggleButton.getAttribute('aria-pressed'), 'true')
+  await toggleButton.click()
+  await voices.page.waitForFunction(sel => getComputedStyle(document.querySelector(sel)).animationPlayState === 'running', '.home-voices-track-set')
+  await verifyViewport(voices.page, 'home')
+  checks.push('Home: testimonios reales de la encuesta en marquee con detención y reanudación, y sin desbordamiento')
+  await voices.context.close()
+
+  const reduced = await fixture()
+  await reduced.page.goto(`${base}/`)
+  await reduced.page.getByRole('heading', { name: 'Lo que dicen los visitantes.' }).waitFor()
+  await reduced.page.waitForFunction(() => !document.querySelector('.home-voices-toggle'))
+  assert.equal(await reduced.page.evaluate(() => getComputedStyle(document.querySelector('.home-voices-track-set')).animationDuration), '0s')
+  checks.push('Home: con movimiento reducido el marquee queda estático y sin control')
+  await reduced.context.close()
 
   const visitor = await fixture()
   await visitor.page.goto(`${base}/libro-de-reclamaciones`)
