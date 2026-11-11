@@ -74,6 +74,6 @@ En el **enfoque Clean Architecture** la segunda capa lógica se subdivide en **a
 
 ## Frontend modular, no un segundo backend
 
-`src/modules/catalog`, `photos`, `documents`, `claims`, `tariffs` y `auth` organizan páginas y interfaces. En C3 el contenedor elegido para profundizar es **solo Node**; el frontend es un contenedor distinto y tiene su propia estructura de módulos. [Vista full-stack](../02-arquitectura-software/modulos-fullstack.md).
+`src/modules/catalog`, `photos`, `documents`, `claims`, `tariffs` y `auth` organizan páginas y interfaces. En C3 el contenedor elegido para profundizar es **solo Node**; el frontend es un contenedor distinto y tiene su propia estructura de módulos.
 
 > **Para exponer:** «En C3 ampliamos el backend monolítico y reconocemos su entrada única, router, composición, servicios comunes y módulos de negocio, todos ejecutados dentro de la misma aplicación Node».

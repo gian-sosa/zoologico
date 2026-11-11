@@ -77,8 +77,6 @@ La aplicación está organizada **de extremo a extremo por capacidades de negoci
 
 Las rutas históricas de `src/pages/`, `src/components/` y `src/features/` que fueron trasladadas siguen disponibles como reexportaciones de compatibilidad. Se mantienen también algunas implementaciones de stores/hook existentes como adaptadores de transición para no modificar sus contratos ni introducir regresiones; la separación Clean más estricta sigue garantizada en el backend.
 
-[Ver organización full-stack por módulos y capas](docs/02-arquitectura-software/modulos-fullstack.md).
-
 ## Módulos y capas
 
 ```text

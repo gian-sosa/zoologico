@@ -93,4 +93,4 @@ Los archivos antiguos de `src/features/`, `src/pages/` y `src/components/` inclu
 
 ## Alcance y precisión
 
-Esta es una documentación del **código**, no una garantía de producción, ni una medición de disponibilidad/escalabilidad. No existe pasarela de pagos implementada. Los módulos no se despliegan como microservicios; no existe una BD por módulo. [Vista de extremo a extremo](modulos-fullstack.md).
+Esta es una documentación del **código**, no una garantía de producción, ni una medición de disponibilidad/escalabilidad. No existe pasarela de pagos implementada. Los módulos no se despliegan como microservicios; no existe una BD por módulo.
