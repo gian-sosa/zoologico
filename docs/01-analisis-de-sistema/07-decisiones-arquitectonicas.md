@@ -60,7 +60,6 @@ Se mantienen las rutas HTTP anteriores mediante reescrituras; `POST /api/tariffs
 
 Las vistas se encuentran ahora en `src/modules/*/presentation`, mientras que las carpetas `application`, `domain` e `infrastructure` organizan funciones y contratos progresivamente. Se conservaron reexportaciones de `src/features`, `src/pages` y `src/components` para proteger importaciones antiguas. **No se afirma que cada store React cumpla inversión de dependencias estricta**; el backend tiene una aplicación más completa del enfoque Clean.
 
-[Ver módulos de la aplicación completa](../02-arquitectura-software/modulos-fullstack.md).
 
 ## Alternativas descartadas por ahora
 

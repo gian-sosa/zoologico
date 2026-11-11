@@ -18,7 +18,7 @@ Esto no significa que toda la aplicación sea independiente de Supabase. El fron
 | **Lógica de negocio** | Hooks/acciones en `application` y reglas/datos trasladados a `domain`. | Casos de uso en `application` y reglas puras en `domain`. |
 | **Datos** | Adaptadores en `infrastructure` y stores activos en `src/features/`. | Repositorios y adaptadores en `infrastructure`. |
 
-Clean Architecture distingue aplicación y dominio dentro de negocio; no añade procesos desplegables. React se ejecuta en el navegador, separado del backend Node. El frontend organiza seis módulos: catálogo, fotografías, documentos, reclamaciones, tarifas y Auth. El backend compone cinco módulos de negocio y trata identidad como una preocupación transversal en `server/core/auth`. Véase la [vista full-stack](../../02-arquitectura-software/modulos-fullstack.md).
+Clean Architecture distingue aplicación y dominio dentro de negocio; no añade procesos desplegables. React se ejecuta en el navegador, separado del backend Node. El frontend organiza seis módulos: catálogo, fotografías, documentos, reclamaciones, tarifas y Auth. El backend compone cinco módulos de negocio y trata identidad como una preocupación transversal en `server/core/auth`.
 
 ## 2. Estructura implementada
 
