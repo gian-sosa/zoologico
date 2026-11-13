@@ -196,6 +196,20 @@ try {
   checks.push('Home: con movimiento reducido el marquee queda estático')
   await reduced.context.close()
 
+  const video = await fixture()
+  await video.page.goto(`${base}/`)
+  await video.page.getByRole('heading', { name: 'Conoce el parque en video.' }).waitFor()
+  assert.equal(await video.page.locator('.home-video-frame iframe').count(), 0)
+  const videoButton = video.page.getByRole('button', { name: /Reproducir video/ })
+  await videoButton.scrollIntoViewIfNeeded()
+  await videoButton.click()
+  await video.page.waitForFunction(() => {
+    const frame = document.querySelector('.home-video-frame iframe')
+    return frame?.getAttribute('src')?.includes('youtube-nocookie.com/embed/BmPK_IGapPQ') ?? false
+  })
+  checks.push('Home: video institucional con miniatura y reproductor cargado solo al pulsar reproducir')
+  await video.context.close()
+
   const visitor = await fixture()
   await visitor.page.goto(`${base}/libro-de-reclamaciones`)
   await visitor.page.getByRole('button', { name: 'Reintentar consulta del libro' }).waitFor()

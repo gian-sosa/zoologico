@@ -6,6 +6,7 @@ import { SITE } from '../shared/site'
 import './HomePage.css'
 import TariffStatus from '../components/TariffStatus'
 import VisitorVoices from '../components/VisitorVoices'
+import HomeVideo from '../components/HomeVideo'
 
 const experiencePoints = [
   { title: 'Para toda la familia', text: 'Diversión y aprendizaje para todas las edades.' },
@@ -185,6 +186,8 @@ export default function HomePage() {
           </div>
         </div>
       </section>
+
+      <HomeVideo />
 
       <VisitorVoices />
 
