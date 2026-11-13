@@ -198,7 +198,7 @@ try {
 
   const video = await fixture()
   await video.page.goto(`${base}/`)
-  await video.page.getByRole('heading', { name: 'Conoce el parque en video.' }).waitFor()
+  await video.page.getByRole('heading', { name: 'Míranos en YouTube!' }).waitFor()
   assert.equal(await video.page.locator('.home-video-frame iframe').count(), 0)
   const videoButton = video.page.getByRole('button', { name: /Reproducir video/ })
   await videoButton.scrollIntoViewIfNeeded()
