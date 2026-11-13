@@ -1,4 +1,6 @@
-/* San Francisco en Apple; la sans nativa en el resto, sin descargas de fuentes. */
+/* Inter variable auto-hospedada; la sans del sistema como respaldo. */
+@import '@fontsource-variable/inter';
+
 :root {
-  --site-font-sans: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --site-font-sans: 'Inter Variable', 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
 }
