@@ -12,8 +12,7 @@ export default function HomeVideo() {
   return (
     <section aria-labelledby="video-heading" className="home-video home-container">
       <div className="home-section-heading home-video-heading">
-        <h2 id="video-heading">Conoce el parque en video.</h2>
-        <p>Un recorrido audiovisual por La Totorilla.</p>
+        <h2 id="video-heading">Míranos en YouTube!</h2>
       </div>
       <div className="home-video-grid">
         <figure className="home-video-figure">

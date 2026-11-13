@@ -168,7 +168,7 @@
 .home-timeline li h4 { margin-top: 0; }
 
 .home-video { padding-block: 0 64px; }
-.home-video-heading { margin-bottom: 32px; }
+.home-video-heading { grid-template-columns: 1fr; margin-bottom: 32px; }
 .home-video-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(260px, 300px); gap: 40px; align-items: center; }
 .home-video-figure { margin: 0; }
 .home-video-frame { position: relative; overflow: hidden; aspect-ratio: 16 / 9; background: var(--home-ink); border: 1px solid var(--home-line); border-radius: 20px; }
