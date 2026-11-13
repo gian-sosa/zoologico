@@ -36,15 +36,15 @@ export default function HomeVideo() {
               <span className="home-video-play-badge" aria-hidden="true">
                 <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5-11-6.5Z" /></svg>
               </span>
-              <span className="home-video-play-label" aria-hidden="true">Reproducir video</span>
             </button>
           )}
         </div>
-        <figcaption>
-          <strong>{HOME_VIDEO.title}</strong>
-          <span aria-hidden="true"> · </span>
-          {HOME_VIDEO.channel}.{' '}
-          <a href={HOME_VIDEO.watchUrl} target="_blank" rel="noopener noreferrer">
+        <figcaption className="home-video-caption">
+          <div className="home-video-meta">
+            <strong>{HOME_VIDEO.title}</strong>
+            <span>{HOME_VIDEO.channel}</span>
+          </div>
+          <a href={HOME_VIDEO.watchUrl} target="_blank" rel="noopener noreferrer" className="home-inline-link home-video-link">
             Ver en YouTube<span className="sr-only"> (se abre en otra pestaña)</span>
           </a>
         </figcaption>
