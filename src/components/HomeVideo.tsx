@@ -8,54 +8,35 @@ import { HOME_VIDEO } from '../features/zoo/home-video'
  */
 export default function HomeVideo() {
   const [playing, setPlaying] = useState(false)
+  const [thumbnailFailed, setThumbnailFailed] = useState(false)
 
   return (
-    <section aria-labelledby="video-heading" className="home-video home-container">
-      <div className="home-section-heading home-video-heading">
-        <h2 id="video-heading">Míranos en YouTube!</h2>
-      </div>
-      <div className="home-video-grid">
-        <figure className="home-video-figure">
-          <div className="home-video-frame">
-            {playing ? (
-              <iframe
-                src={`${HOME_VIDEO.embedUrl}?autoplay=1&rel=0`}
-                title={HOME_VIDEO.title}
-                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                allowFullScreen
-                referrerPolicy="strict-origin-when-cross-origin"
-              />
-            ) : (
-              <button
-                type="button"
-                onClick={() => setPlaying(true)}
-                className="home-video-play"
-                aria-label={`Reproducir video: ${HOME_VIDEO.title}`}
-              >
-                <img src={HOME_VIDEO.thumbnailUrl} alt="" width="1280" height="720" loading="lazy" />
-                <span className="home-video-play-badge" aria-hidden="true">
-                  <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5-11-6.5Z" /></svg>
-                </span>
-              </button>
-            )}
-          </div>
-        </figure>
-        <div className="home-video-notes">
-          <dl>
-            <div>
-              <dt>Video</dt>
-              <dd>{HOME_VIDEO.title}</dd>
-            </div>
-            <div>
-              <dt>Publicado por</dt>
-              <dd>{HOME_VIDEO.channel}</dd>
-            </div>
-          </dl>
-          <a href={HOME_VIDEO.watchUrl} target="_blank" rel="noopener noreferrer" className="home-inline-link home-video-link">
-            Ver en YouTube<span className="sr-only"> (se abre en otra pestaña)</span>
-          </a>
+    <section aria-label={`Video: ${HOME_VIDEO.title}`} className="home-video">
+      <figure className="home-video-figure">
+        <div className="home-video-frame">
+          {playing ? (
+            <iframe
+              src={`${HOME_VIDEO.embedUrl}?autoplay=1&rel=0`}
+              title={HOME_VIDEO.title}
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+              allowFullScreen
+              referrerPolicy="strict-origin-when-cross-origin"
+            />
+          ) : (
+            <button
+              type="button"
+              onClick={() => setPlaying(true)}
+              className="home-video-play"
+              aria-label={`Reproducir video: ${HOME_VIDEO.title}`}
+            >
+              <img src={thumbnailFailed ? '/home/entrada.webp' : HOME_VIDEO.thumbnailUrl} onError={() => setThumbnailFailed(true)} alt="" width="1280" height="720" loading="lazy" />
+              <span className="home-video-play-badge" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5-11-6.5Z" /></svg>
+              </span>
+            </button>
+          )}
         </div>
-      </div>
+      </figure>
     </section>
   )
 }
