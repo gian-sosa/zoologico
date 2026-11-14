@@ -1,9 +1,10 @@
 import { Link } from 'react-router-dom'
 import { useTariffs, formatTariff } from '../modules/tariffs/application/index'
-import { VISITOR_RULES } from '../features/zoo/visitor-rules'
 import { ZOO_HISTORY } from '../features/zoo/history.data'
+import { VISITOR_RULES } from '../features/zoo/visitor-rules'
 import { SITE } from '../shared/site'
 import './HomePage.css'
+import './HomeContent.css'
 import TariffStatus from '../components/TariffStatus'
 import VisitorVoices from '../components/VisitorVoices'
 import HomeVideo from '../components/HomeVideo'
@@ -20,7 +21,6 @@ const iconPaths = {
   ticket: <><path d="M4 5h16v5a2 2 0 0 0 0 4v5H4v-5a2 2 0 0 0 0-4V5Z" /><path d="M15 5v3m0 3v2m0 3v3" /></>,
   map: <><path d="m3 5 6-2 6 2 6-2v16l-6 2-6-2-6 2V5Z" /><path d="M9 3v16m6-14v16" /></>,
   school: <><path d="m2 9 10-5 10 5-10 5L2 9Zm4 2v6c4 3 8 3 12 0v-6m4-2v7" /></>,
-  check: <path d="m5 12 4 4L19 6" />,
 }
 
 function HomeIcon({ name }: { name: keyof typeof iconPaths }) {
@@ -66,137 +66,138 @@ export default function HomePage() {
         </dl>
       </div>
 
-      <section id="visita" aria-labelledby="visit-heading" className="home-visit">
-        <div className="home-container">
-          <div className="home-section-heading home-visit-heading">
-            <h2 id="visit-heading">Tu visita empieza aquí.</h2>
-            <p>Horarios, ingreso y parqueo. Toda la información práctica para preparar tu día en La Totorilla.</p>
-          </div>
-          <div className="home-visit-directory">
-            <section id="como-llegar" aria-label="Ubicación del zoológico" className="home-location">
-              <figure>
-                <img src="/home/entrada.webp" alt="Ingreso al Parque Zoológico La Totorilla, con su fachada verde y portón azul" width="1440" height="1084" loading="lazy" className="home-entrance-image" />
-                <figcaption>
-                  <h3>Te esperamos en Ayacucho</h3>
-                  <p>{SITE.hoursLong}</p>
-                  <a href={directionsUrl} target="_blank" rel="noopener noreferrer" className="home-button home-button--outline"><HomeIcon name="pin" />Cómo llegar en Google Maps<span className="sr-only"> (se abre en otra pestaña)</span></a>
-                </figcaption>
-              </figure>
-            </section>
-
-            <div id="tarifas" aria-labelledby="tariffs-heading" className="home-tariffs">
-              <h3 id="tariffs-heading"><HomeIcon name="ticket" />Tarifas de la visita</h3>
-              <div className="home-tariff-groups">
-                <div className="home-admission">
-                  <h4>Ingreso de visitantes</h4>
-                  <dl className="home-price-list">
-                    {tariffs.map((tariff) => (
-                      <div key={tariff.id}><dt>{tariff.name}</dt><dd>{formatTariff(tariff.price)}</dd></div>
-                    ))}
-                  </dl>
-                </div>
-                <div className="home-parking">
-                  <h4>Parqueo vehicular</h4>
-                  <dl className="home-price-list">
-                    {parking.map((tariff) => (
-                      <div key={tariff.id}><dt>{tariff.name}</dt><dd>{formatTariff(tariff.price)}</dd></div>
-                    ))}
-                  </dl>
-                </div>
-              </div>
-              <div className="home-tariff-footer">
-                <p className="home-payment-note">Entradas <strong>solo en boletería y en efectivo.</strong> No hay venta ni reserva online.</p>
-                <TariffStatus status={status} onRetry={refresh} />
-                <a href="#antes-de-venir" className="home-button home-button--on-ink">Recomendaciones para tu visita</a>
-              </div>
+      <div className="home-content">
+        <section aria-labelledby="encounter-heading" className="home-encounter">
+          <div className="home-container">
+            <div className="home-encounter-heading">
+              <h2 id="encounter-heading">Un día juntos.<br /><span>Un mundo por descubrir.</span></h2>
+              <Link to="/explorar#fauna" className="home-content-button">Descubre nuestra fauna</Link>
             </div>
-          </div>
-          <div className="home-school-visit">
-            <HomeIcon name="school" />
-            <div className="home-school-copy">
-              <h3>¿Vienes con tus estudiantes?</h3>
-              <p>Accede a un descuento especial para instituciones educativas públicas.</p>
-            </div>
-            <Link to="/mesadepartes" className="home-button home-button--outline">Solicitar visita educativa<span className="sr-only"> en Mesa de Partes</span></Link>
-          </div>
-        </div>
-      </section>
-
-      <section id="antes-de-venir" aria-labelledby="before-heading" className="home-practical home-container">
-        <div className="home-section-heading">
-          <h2 id="before-heading">Antes de venir</h2>
-          <p>Ten a mano esta información para disfrutar del recorrido y cuidar el entorno.</p>
-        </div>
-        <div className="home-practical-grid">
-          <div className="home-rules">
-            <h3 className="sr-only">Normativa del visitante</h3>
-            <ul>{VISITOR_RULES.map((rule) => <li key={rule}><HomeIcon name="check" /><span>{rule}</span></li>)}</ul>
-          </div>
-        </div>
-      </section>
-
-      <section aria-labelledby="experience-heading" className="home-experience">
-        <div className="home-container home-experience-grid">
-          <div className="home-experience-copy">
-            <h2 id="experience-heading">Conocer la fauna es el primer paso para cuidarla.</h2>
-            <p>Más que una visita, una conexión con la naturaleza. Un espacio educativo y recreativo para aprender sobre la vida silvestre y compartir en familia.</p>
-            <dl className="home-experience-points">
-              {experiencePoints.map((point) => <div key={point.title}><dt>{point.title}</dt><dd>{point.text}</dd></div>)}
+            <figure className="home-encounter-photo">
+              <img src="/home/familia.webp" alt="Representación de un mono choro entre montañas y vegetación" width="960" height="468" loading="lazy" />
+              <figcaption>
+                <p>Conocer la fauna es el primer paso para cuidarla.</p>
+              </figcaption>
+            </figure>
+            <dl className="home-experience-list">
+              {experiencePoints.map((point) => (
+                <div key={point.title}><dt>{point.title}</dt><dd>{point.text}</dd></div>
+              ))}
             </dl>
-            <Link to="/explorar#fauna" className="home-button home-button--sun">Descubre nuestra fauna</Link>
           </div>
-          <figure className="home-fauna-figure">
-            <img src="/home/monochoro.webp" alt="Representación de un mono choro entre montañas y vegetación" width="960" height="468" loading="lazy" />
-            <figcaption>Mono choro · Imagen ilustrativa del catálogo</figcaption>
-          </figure>
-        </div>
-      </section>
+        </section>
 
-      <section aria-labelledby="history-heading" className="home-history home-container">
-        <div className="home-section-heading">
-          <h2 id="history-heading">Nuestra historia</h2>
-          <p>{ZOO_HISTORY.affiliation}</p>
-        </div>
-        <div className="home-history-content">
-          <div className="home-history-intro">
-            <h3>{ZOO_HISTORY.title}</h3>
-            {ZOO_HISTORY.paragraphs.map((paragraph) => <p key={paragraph.slice(0, 24)}>{paragraph}</p>)}
-            <p className="home-editorial-note">Información histórica e institucional pendiente de validación.</p>
-          </div>
-          <div className="home-history-details">
-            <details>
-              <summary>Misión y visión <span className="home-disclosure-indicator" aria-hidden="true" /></summary>
-              <div className="home-disclosure-content">
-                <h4>Misión</h4><p>{ZOO_HISTORY.mission}</p>
-                <h4>Visión</h4><p>{ZOO_HISTORY.vision}</p>
+        <section id="visita" aria-labelledby="visit-heading" className="home-visit-guide home-container">
+          <div id="tarifas" className="home-visit-board">
+            <div className="home-visit-board-main">
+              <div className="home-visit-board-heading">
+                <h2 id="visit-heading">Prepara<br /><span>un gran día.</span></h2>
+                <p>Ingreso y parqueo, en un solo lugar.</p>
               </div>
-            </details>
-            <details>
-              <summary>Nuestros valores <span className="home-disclosure-indicator" aria-hidden="true" /></summary>
-              <dl className="home-disclosure-content home-values">
+              <section aria-labelledby="admission-heading" className="home-rate-group">
+                <h3 id="admission-heading">Ingreso al parque</h3>
+                <dl className="home-rate-list">
+                  {tariffs.map((tariff) => <div key={tariff.id}><dt>{tariff.name}</dt><dd>{formatTariff(tariff.price)}</dd></div>)}
+                </dl>
+              </section>
+              <section aria-labelledby="parking-heading" className="home-rate-group">
+                <h3 id="parking-heading">Parqueo vehicular</h3>
+                <dl className="home-rate-list">
+                  {parking.map((tariff) => <div key={tariff.id}><dt>{tariff.name}</dt><dd>{formatTariff(tariff.price)}</dd></div>)}
+                </dl>
+              </section>
+              <div className="home-visit-payment">
+                <p><HomeIcon name="ticket" /><span>Entradas <strong>solo en boletería y en efectivo.</strong> No hay venta ni reserva online.</span></p>
+                <TariffStatus status={status} onRetry={refresh} />
+              </div>
+            </div>
+            <div className="home-school-invitation">
+              <HomeIcon name="school" />
+              <div>
+                <h3>El aula también está en la naturaleza.</h3>
+                <p>Descuento especial para instituciones educativas públicas.</p>
+              </div>
+              <Link to="/mesadepartes" className="home-content-button">Solicitar visita educativa<span className="sr-only"> en Mesa de Partes</span></Link>
+            </div>
+          </div>
+
+          <section id="como-llegar" aria-labelledby="arrival-heading" className="home-arrival">
+            <img src="/home/entrada.webp" alt="Ingreso al Parque Zoológico La Totorilla, con su fachada verde y portón azul" width="1440" height="1084" loading="lazy" />
+            <div className="home-arrival-copy">
+              <h3 id="arrival-heading">Nos vemos en La Totorilla.</h3>
+              <p>{SITE.address}</p>
+              <p>{SITE.hoursLong}</p>
+              <p>Transporte público: Ruta 16 (Corredor Azul).</p>
+              <a href={directionsUrl} target="_blank" rel="noopener noreferrer" className="home-maps-link">
+                <svg className="home-maps-icon" viewBox="0 0 92.3 132.3" aria-hidden="true" focusable="false">
+                  <path fill="#1a73e8" d="M60.2 2.2C55.8.8 51 0 46.1 0 32 0 19.3 6.4 10.8 16.5l21.8 18.3L60.2 2.2z" />
+                  <path fill="#ea4335" d="M10.8 16.5C4.1 24.5 0 34.9 0 46.1c0 8.7 1.7 15.7 4.6 22l28-33.3-21.8-18.3z" />
+                  <path fill="#4285f4" d="M46.2 28.5c9.8 0 17.7 7.9 17.7 17.7 0 4.3-1.6 8.3-4.2 11.4 0 0 13.9-16.6 27.5-32.7-5.6-10.8-15.3-19-27-22.7L32.6 34.8c3.3-3.8 8.1-6.3 13.6-6.3" />
+                  <path fill="#fbbc04" d="M46.2 63.8c-9.8 0-17.7-7.9-17.7-17.7 0-4.3 1.5-8.3 4.1-11.3l-28 33.3c4.8 10.6 12.8 19.2 21 29.9l34.1-40.5c-3.3 3.9-8.1 6.3-13.5 6.3" />
+                  <path fill="#34a853" d="M59.1 109.2c15.4-24.1 33.3-35 33.3-63 0-7.7-1.9-14.9-5.2-21.3L25.6 98c2.6 3.4 5.3 7.3 7.9 11.3 9.4 14.5 6.8 23.1 12.8 23.1s3.4-8.7 12.8-23.2" />
+                </svg>
+                Cómo llegar en Google Maps<span className="sr-only"> (se abre en otra pestaña)</span>
+              </a>
+            </div>
+          </section>
+
+          <section id="antes-de-venir" aria-labelledby="before-heading" className="home-care">
+            <h2 id="before-heading">Antes de venir <br/><span>Recuerda.</span></h2>
+            <ul className="home-care-rules">
+              {VISITOR_RULES.map((rule) => <li key={rule}>{rule}</li>)}
+            </ul>
+          </section>
+        </section>
+
+        <section aria-labelledby="history-heading" className="home-history">
+          <div className="home-container">
+            <div className="home-history-heading">
+              <h2 id="history-heading">Nuestra historia.<br /><span>Lo que nos mueve.</span></h2>
+            </div>
+            <div className="home-history-intro">
+              <div className="home-history-copy">
+                <h3>{ZOO_HISTORY.title}</h3>
+                {ZOO_HISTORY.paragraphs.map((paragraph) => <p key={paragraph.slice(0, 24)}>{paragraph}</p>)}
+                <p className="home-affiliation">{ZOO_HISTORY.affiliation}</p>
+              </div>
+              <HomeVideo />
+            </div>
+
+            <div className="home-purpose-statements">
+              <section aria-labelledby="mission-heading">
+                <h3 id="mission-heading">Nuestra misión</h3>
+                <p>{ZOO_HISTORY.mission}</p>
+              </section>
+              <section aria-labelledby="vision-heading">
+                <h3 id="vision-heading">Nuestra visión</h3>
+                <p>{ZOO_HISTORY.vision}</p>
+              </section>
+            </div>
+
+            <section aria-labelledby="values-heading" className="home-values">
+              <h3 id="values-heading">Nuestros valores</h3>
+              <dl>
                 {ZOO_HISTORY.values.map((value) => <div key={value.title}><dt>{value.title}</dt><dd>{value.text}</dd></div>)}
               </dl>
-            </details>
-            <details>
-              <summary>Hitos del parque <span className="home-disclosure-indicator" aria-hidden="true" /></summary>
-              <ol className="home-disclosure-content home-timeline">
-                {ZOO_HISTORY.milestones.map((milestone) => <li key={milestone.year + milestone.title}><span>{milestone.year}</span><div><h4>{milestone.title}</h4><p>{milestone.text}</p></div></li>)}
+            </section>
+
+            <section aria-labelledby="milestones-heading" className="home-milestones">
+              <h3 id="milestones-heading">Hitos del parque</h3>
+              <ol>
+                {ZOO_HISTORY.milestones.map((milestone) => (
+                  <li key={milestone.year + milestone.title}>
+                    <span className="home-milestone-year">{milestone.year}</span>
+                    <h4>{milestone.title}</h4>
+                    <p>{milestone.text}</p>
+                  </li>
+                ))}
               </ol>
-            </details>
+            </section>
           </div>
-        </div>
-      </section>
+        </section>
 
-      <HomeVideo />
-
-      <VisitorVoices />
-
-      <section aria-labelledby="close-heading" className="home-close">
-        <div className="home-container home-close-inner">
-          <div><h2 id="close-heading">Tu próxima parada: La Totorilla.</h2><p>Ven con tu familia o amigos. Te esperamos todos los días.</p></div>
-          <a href="#visita" className="home-button home-button--ink">Planifica tu visita</a>
-        </div>
-      </section>
+        <VisitorVoices />
+      </div>
     </main>
   )
 }

@@ -38,11 +38,10 @@ export default function VisitorVoices() {
 
   return (
     <section ref={sectionRef} aria-labelledby="voices-heading" className="home-voices">
-      <div className="home-section-heading home-voices-heading home-container">
-        <h2 id="voices-heading">Lo que dicen los visitantes.</h2>
-        <p>Comentarios reales recopilados en la encuesta presencial a visitantes del parque.</p>
+      <div className="home-voices-heading home-container">
+        <h2 id="voices-heading">Hay paseos que<br /><span>se vuelven recuerdos.</span></h2>
       </div>
-      <div className={`home-voices-clip ${running ? 'is-running' : 'is-paused'}`}>
+      <div className={`home-voices-clip ${running ? 'is-running' : 'is-paused'}`} role="region" aria-label="Comentarios de visitantes" tabIndex={0}>
         <div className="home-voices-track-set">
           {[false, true].map((clone) => (
             <ul key={String(clone)} aria-hidden={clone} className="home-voices-track">
