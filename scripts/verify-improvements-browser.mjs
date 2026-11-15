@@ -199,27 +199,84 @@ try {
   assert.equal(await voices.page.locator('.home-voices-toggle').count(), 0)
   await voices.page.mouse.move(8, 8)
   await voices.page.locator('.home-voices').scrollIntoViewIfNeeded()
-  await voices.page.waitForFunction(sel => getComputedStyle(document.querySelector(sel)).animationPlayState === 'running', '.home-voices-track-set')
+  const voiceOffset = () => voices.page.evaluate(() => {
+    const track = document.querySelector('.home-voices-track-set')
+    return -new DOMMatrixReadOnly(getComputedStyle(track).transform).m41
+  })
+  await voices.page.waitForFunction(() => {
+    const track = document.querySelector('.home-voices-track-set')
+    return Math.abs(new DOMMatrixReadOnly(getComputedStyle(track).transform).m41) > 1
+  })
   const trackClip = await voices.page.locator('.home-voices-clip').boundingBox()
-  await voices.page.mouse.move(trackClip.x + trackClip.width / 2, trackClip.y + Math.min(trackClip.height, 200) / 2)
-  await voices.page.waitForFunction(sel => getComputedStyle(document.querySelector(sel)).animationPlayState === 'paused', '.home-voices-track-set')
+  const clipCenterY = trackClip.y + Math.min(trackClip.height, 200) / 2
+  await voices.page.mouse.move(trackClip.x + trackClip.width / 2, clipCenterY)
+  await voices.page.waitForTimeout(250)
+  const hoveredOffset = await voiceOffset()
+  await voices.page.waitForTimeout(500)
+  assert.ok(Math.abs((await voiceOffset()) - hoveredOffset) < 1, 'El carrusel debe pausarse al pasar el puntero')
   await voices.page.mouse.move(8, 8)
-  await voices.page.waitForFunction(sel => getComputedStyle(document.querySelector(sel)).animationPlayState === 'running', '.home-voices-track-set')
-  await voices.page.getByRole('region', { name: 'Comentarios de visitantes', exact: true }).focus()
-  await voices.page.waitForFunction(sel => getComputedStyle(document.querySelector(sel)).animationPlayState === 'paused', '.home-voices-track-set')
+  const releasedOffset = await voiceOffset()
+  await voices.page.waitForFunction(start => {
+    const track = document.querySelector('.home-voices-track-set')
+    return -new DOMMatrixReadOnly(getComputedStyle(track).transform).m41 > start + 1
+  }, releasedOffset)
+
+  await voices.page.mouse.move(trackClip.x + trackClip.width / 2, clipCenterY)
+  const dragStart = await voiceOffset()
+  await voices.page.mouse.down()
+  await voices.page.mouse.move(trackClip.x + trackClip.width / 2 - 220, clipCenterY, { steps: 10 })
+  await voices.page.mouse.up()
+  const dragEnd = await voiceOffset()
+  assert.ok(Math.abs(dragEnd - dragStart) > 150, 'El arrastre debe mover el carrusel')
+  await voices.page.mouse.move(8, 8)
+  await voices.page.waitForTimeout(250)
+  const afterDragOffset = await voiceOffset()
+  await voices.page.waitForFunction(start => {
+    const track = document.querySelector('.home-voices-track-set')
+    return -new DOMMatrixReadOnly(getComputedStyle(track).transform).m41 > start + 1
+  }, afterDragOffset)
+
+  await voices.page.keyboard.press('Tab')
+  const voicesRegion = voices.page.getByRole('region', { name: 'Comentarios de visitantes', exact: true })
+  await voicesRegion.focus()
+  await voices.page.waitForTimeout(250)
+  const focusOffset = await voiceOffset()
+  await voices.page.waitForTimeout(500)
+  assert.ok(Math.abs((await voiceOffset()) - focusOffset) < 1, 'El carrusel debe pausarse con foco de teclado')
+  await voices.page.keyboard.press('ArrowRight')
+  await voices.page.waitForFunction(start => {
+    const track = document.querySelector('.home-voices-track-set')
+    return -new DOMMatrixReadOnly(getComputedStyle(track).transform).m41 > start + 100
+  }, focusOffset)
+  const afterArrowOffset = await voiceOffset()
+  await voices.page.keyboard.press('ArrowLeft')
+  await voices.page.waitForFunction(start => {
+    const track = document.querySelector('.home-voices-track-set')
+    return -new DOMMatrixReadOnly(getComputedStyle(track).transform).m41 < start - 100
+  }, afterArrowOffset)
   await verifyViewport(voices.page, 'home')
-  checks.push('Home: testimonios reales de la encuesta en marquee sin control, con pausa al pasar el puntero, y sin desbordamiento')
+  checks.push('Home: testimonios en carrusel con avance automático, arrastre, flechas, pausa al interactuar y sin desbordamiento')
   await voices.context.close()
 
   const reduced = await fixture()
   await reduced.page.goto(`${base}/`)
   await reduced.page.getByRole('heading', { name: 'Hay paseos que se vuelven recuerdos.' }).waitFor()
-  assert.equal(await reduced.page.evaluate(() => getComputedStyle(document.querySelector('.home-voices-track-set')).animationDuration), '0s')
+  await reduced.page.locator('.home-voices').scrollIntoViewIfNeeded()
+  const reducedOffset = () => reduced.page.evaluate(() => {
+    const track = document.querySelector('.home-voices-track-set')
+    return -new DOMMatrixReadOnly(getComputedStyle(track).transform).m41
+  })
+  const stillOffset = await reducedOffset()
+  await reduced.page.waitForTimeout(600)
+  assert.ok(Math.abs((await reducedOffset()) - stillOffset) < 1, 'Con movimiento reducido no debe avanzar solo')
   const reducedVoices = reduced.page.getByRole('region', { name: 'Comentarios de visitantes', exact: true })
   await reducedVoices.focus()
   await reduced.page.keyboard.press('ArrowRight')
-  await reduced.page.waitForFunction(() => document.querySelector('.home-voices-clip').scrollLeft > 0)
-  checks.push('Home: testimonios pausables por foco; con movimiento reducido quedan estáticos y se pueden recorrer con teclado')
+  await reduced.page.waitForFunction(() => {
+    const track = document.querySelector('.home-voices-track-set')
+    return Math.abs(new DOMMatrixReadOnly(getComputedStyle(track).transform).m41) > 100
+  })
+  checks.push('Home: testimonios con movimiento reducido quedan estáticos y se recorren con flechas')
   await reduced.context.close()
 
   const video = await fixture()

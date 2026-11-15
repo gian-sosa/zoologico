@@ -1,17 +1,36 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type FocusEvent, type KeyboardEvent, type PointerEvent } from 'react'
 import { VISITOR_VOICES } from '../features/zoo/visitor-voices'
 
+const AUTO_SECONDS_PER_COPY = 100
+
+function normalize(value: number, width: number) {
+  return width > 0 ? ((value % width) + width) % width : 0
+}
+
+function paint(track: HTMLDivElement | null, offset: number) {
+  if (track) track.style.transform = `translate3d(${-offset}px, 0, 0)`
+}
+
 /**
- * Testimonios reales de la encuesta presencial, en un marquee continuo.
- * El movimiento corre solo mientras la sección es visible y la pestaña está
- * activa; se pausa mientras el puntero o el foco la recorren. Si el sistema
- * pide menos movimiento, la pista queda estática.
+ * Testimonios reales de la encuesta presencial, en un carrusel continuo.
+ * El avance automático corre solo mientras la sección es visible y la pestaña
+ * está activa. Se puede arrastrar con el puntero o recorrer con las flechas;
+ * al soltar, el movimiento automático se reanuda de inmediato.
  */
 export default function VisitorVoices() {
   const [reducedMotion, setReducedMotion] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches)
   const [inViewport, setInViewport] = useState(false)
   const [documentVisible, setDocumentVisible] = useState(() => document.visibilityState === 'visible')
+  const [dragging, setDragging] = useState(false)
   const sectionRef = useRef<HTMLElement>(null)
+  const trackRef = useRef<HTMLDivElement>(null)
+  const offsetRef = useRef(0)
+  const widthRef = useRef(0)
+  const draggingRef = useRef(false)
+  const hoveringRef = useRef(false)
+  const keyboardFocusRef = useRef(false)
+  const dragStartXRef = useRef(0)
+  const dragStartOffsetRef = useRef(0)
 
   useEffect(() => {
     const query = window.matchMedia('(prefers-reduced-motion: reduce)')
@@ -34,15 +53,116 @@ export default function VisitorVoices() {
     return () => document.removeEventListener('visibilitychange', update)
   }, [])
 
-  const running = !reducedMotion && inViewport && documentVisible
+  useEffect(() => {
+    const track = trackRef.current
+    if (!track) return
+    const measure = () => {
+      const lists = track.querySelectorAll<HTMLElement>('.home-voices-track')
+      if (lists.length < 2) return
+      const width = lists[1].getBoundingClientRect().left - lists[0].getBoundingClientRect().left
+      if (width <= 0) return
+      widthRef.current = width
+      offsetRef.current = normalize(offsetRef.current, width)
+      paint(track, offsetRef.current)
+    }
+    measure()
+    const observer = new ResizeObserver(measure)
+    observer.observe(track)
+    document.fonts?.ready.then(measure).catch(() => {})
+    return () => observer.disconnect()
+  }, [])
+
+  useEffect(() => {
+    let frame = 0
+    let last = performance.now()
+    const tick = (now: number) => {
+      const delta = Math.min(now - last, 64)
+      last = now
+      const canAdvance = !reducedMotion && inViewport && documentVisible
+        && !draggingRef.current && !hoveringRef.current && !keyboardFocusRef.current
+      const width = widthRef.current
+      if (canAdvance && width > 0) {
+        offsetRef.current = (offsetRef.current + (width / AUTO_SECONDS_PER_COPY) * (delta / 1000)) % width
+        paint(trackRef.current, offsetRef.current)
+      }
+      frame = requestAnimationFrame(tick)
+    }
+    frame = requestAnimationFrame(tick)
+    return () => cancelAnimationFrame(frame)
+  }, [reducedMotion, inViewport, documentVisible])
+
+  const handlePointerDown = (event: PointerEvent<HTMLDivElement>) => {
+    if (event.pointerType === 'mouse' && event.button !== 0) return
+    event.currentTarget.setPointerCapture(event.pointerId)
+    draggingRef.current = true
+    setDragging(true)
+    dragStartXRef.current = event.clientX
+    dragStartOffsetRef.current = offsetRef.current
+  }
+
+  const handlePointerMove = (event: PointerEvent<HTMLDivElement>) => {
+    if (!draggingRef.current) return
+    const width = widthRef.current
+    if (width <= 0) return
+    const next = dragStartOffsetRef.current - (event.clientX - dragStartXRef.current)
+    offsetRef.current = normalize(next, width)
+    paint(trackRef.current, offsetRef.current)
+  }
+
+  const endDrag = (event: PointerEvent<HTMLDivElement>) => {
+    if (!draggingRef.current) return
+    draggingRef.current = false
+    setDragging(false)
+    if (event.currentTarget.hasPointerCapture(event.pointerId)) {
+      event.currentTarget.releasePointerCapture(event.pointerId)
+    }
+  }
+
+  const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return
+    const width = widthRef.current
+    if (width <= 0) return
+    event.preventDefault()
+    const firstVoice = trackRef.current?.querySelector<HTMLElement>('.home-voice')
+    const list = trackRef.current?.querySelector<HTMLElement>('.home-voices-track')
+    const gap = list ? Number.parseFloat(getComputedStyle(list).columnGap) : 0
+    const step = (firstVoice?.getBoundingClientRect().width ?? 320) + (Number.isFinite(gap) ? gap : 0)
+    const direction = event.key === 'ArrowRight' ? 1 : -1
+    offsetRef.current = normalize(offsetRef.current + direction * step, width)
+    paint(trackRef.current, offsetRef.current)
+  }
+
+  const handleFocus = (event: FocusEvent<HTMLDivElement>) => {
+    keyboardFocusRef.current = event.currentTarget.matches(':focus-visible')
+  }
+
+  const handleBlur = () => {
+    keyboardFocusRef.current = false
+  }
 
   return (
     <section ref={sectionRef} aria-labelledby="voices-heading" className="home-voices">
       <div className="home-voices-heading home-container">
         <h2 id="voices-heading">Hay paseos que<br /><span>se vuelven recuerdos.</span></h2>
       </div>
-      <div className={`home-voices-clip ${running ? 'is-running' : 'is-paused'}`} role="region" aria-label="Comentarios de visitantes" tabIndex={0}>
-        <div className="home-voices-track-set">
+      <p id="voices-instructions" className="sr-only">Desliza horizontalmente o usa las flechas izquierda y derecha para recorrer los comentarios. El movimiento automático se detiene mientras interactúas y se reanuda al soltar.</p>
+      <div
+        className={`home-voices-clip${dragging ? ' is-dragging' : ''}`}
+        role="region"
+        aria-label="Comentarios de visitantes"
+        aria-describedby="voices-instructions"
+        tabIndex={0}
+        onPointerDown={handlePointerDown}
+        onPointerMove={handlePointerMove}
+        onPointerUp={endDrag}
+        onPointerCancel={endDrag}
+        onPointerEnter={(event) => { if (event.pointerType === 'mouse') hoveringRef.current = true }}
+        onPointerLeave={() => { hoveringRef.current = false }}
+        onKeyDown={handleKeyDown}
+        onFocus={handleFocus}
+        onBlur={handleBlur}
+      >
+        <div ref={trackRef} className="home-voices-track-set">
           {[false, true].map((clone) => (
             <ul key={String(clone)} aria-hidden={clone} className="home-voices-track">
               {VISITOR_VOICES.map((voice) => (
