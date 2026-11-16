@@ -9,13 +9,19 @@
   position: fixed;
   inset: 0 0 auto;
   z-index: 50;
-  border-bottom: 1px solid var(--nav-line);
+  border-bottom: 1px solid transparent;
   background: var(--nav-green);
   color: var(--nav-paper);
   font-family: var(--site-font-sans);
   line-height: 1.4;
+  transition: background-color 220ms ease-out, border-color 220ms ease-out;
   user-select: text;
   -webkit-user-select: text;
+}
+
+.site-navbar--over-hero {
+  border-bottom-color: transparent;
+  background: transparent;
 }
 
 .site-navbar ::selection {

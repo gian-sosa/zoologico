@@ -142,12 +142,13 @@ export default function VisitorVoices() {
 
   return (
     <section ref={sectionRef} aria-labelledby="voices-heading" className="home-voices">
-      <div className="home-voices-heading home-container">
+      <div className="home-voices-heading home-container" data-home-reveal="rise">
         <h2 id="voices-heading">Hay paseos que<br /><span>se vuelven recuerdos.</span></h2>
       </div>
       <p id="voices-instructions" className="sr-only">Desliza horizontalmente o usa las flechas izquierda y derecha para recorrer los comentarios. El movimiento automático se detiene mientras interactúas y se reanuda al soltar.</p>
       <div
         className={`home-voices-clip${dragging ? ' is-dragging' : ''}`}
+        data-home-reveal="fade"
         role="region"
         aria-label="Comentarios de visitantes"
         aria-describedby="voices-instructions"

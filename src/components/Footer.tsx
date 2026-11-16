@@ -17,7 +17,7 @@ export default function Footer() {
         <div className="grid gap-10 py-12 sm:grid-cols-2 sm:py-16 lg:grid-cols-[1.4fr_1fr_0.9fr] lg:gap-14">
           <div className="sm:col-span-2 lg:col-span-1">
             <Link to="/" aria-label={`${SITE.name} — inicio`} className="inline-flex max-w-full items-center gap-3 rounded-lg">
-              <img src="/logo-zoo.png" alt="" width={56} height={56} loading="lazy" className="size-14 shrink-0 rounded-full bg-white object-contain" />
+              <img src="/logo-zoo.webp" alt="" width={56} height={56} loading="lazy" className="size-14 shrink-0 rounded-full bg-white object-contain" />
               <span className="site-footer__brand text-xl leading-tight font-semibold">
                 <span className="site-footer__muted block text-sm font-normal">Parque Zoológico</span>
                 La Totorilla
