@@ -13,15 +13,29 @@ const links = [
 
 export default function Navbar() {
   const [open, setOpen] = useState(false)
+  const [overHero, setOverHero] = useState(false)
   const headerRef = useRef<HTMLElement>(null)
   const menuButtonRef = useRef<HTMLButtonElement>(null)
   const { pathname } = useLocation()
   const navigate = useNavigate()
   const { role, logout, loggingOut } = useAuth()
   const isAdmin = role === 'administrador'
+  const isHome = pathname === '/'
   const navigationLinks = isAdmin
     ? [...links, { to: '/administracion/panel', label: 'Panel', match: (p: string) => p.startsWith('/administracion') }]
     : links
+
+  // En la portada el navbar es transparente sobre la imagen y se vuelve verde al hacer scroll.
+  useEffect(() => {
+    if (!isHome) {
+      setOverHero(false)
+      return
+    }
+    const update = () => setOverHero(window.scrollY < 12)
+    update()
+    window.addEventListener('scroll', update, { passive: true })
+    return () => window.removeEventListener('scroll', update)
+  }, [isHome])
 
   // Cerrar el menú al navegar, con Escape o al volver a escritorio.
   useEffect(() => {
@@ -63,7 +77,7 @@ export default function Navbar() {
   }
 
   return (
-    <header ref={headerRef} className="site-navbar">
+    <header ref={headerRef} className={`site-navbar${isHome && overHero && !open ? ' site-navbar--over-hero' : ''}`}>
       <nav aria-label="Navegación principal">
         <div className="site-navbar__bar">
           <Link
@@ -72,7 +86,7 @@ export default function Navbar() {
             className="site-navbar__brand"
             aria-label="Zoológico La Totorilla — inicio"
           >
-            <img src="/logo-zoo.png" alt="" width="48" height="48" className="site-navbar__logo" />
+            <img src="/logo-zoo.webp" alt="" width="48" height="48" className="site-navbar__logo" />
             <span className="site-navbar__name">
               <span>Zoológico</span>
               <span>La Totorilla</span>

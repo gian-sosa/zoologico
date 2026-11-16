@@ -8,6 +8,7 @@ import './HomeContent.css'
 import TariffStatus from '../components/TariffStatus'
 import VisitorVoices from '../components/VisitorVoices'
 import HomeVideo from '../components/HomeVideo'
+import useHomeReveal from './useHomeReveal'
 
 const experiencePoints = [
   { title: 'Para toda la familia', text: 'Diversión y aprendizaje para todas las edades.' },
@@ -28,16 +29,17 @@ function HomeIcon({ name }: { name: keyof typeof iconPaths }) {
 }
 
 export default function HomePage() {
+  const homeRef = useHomeReveal()
   const { tariffs, parking, status, refresh } = useTariffs()
   const directionsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${SITE.name}, ${SITE.address}`)}`
 
   return (
-    <main className="home-page">
+    <main ref={homeRef} className="home-page">
       <section className="home-welcome" aria-labelledby="home-heading">
-        <img src="/home/bienvenida.webp" alt="Ilustración de una llama entre montañas y vegetación de los Andes" width="1920" height="789" fetchPriority="high" className="home-hero-image" />
+        <img src="/home/bienvenida.webp" alt="Jaguar caminando entre la vegetación de la selva" width="1957" height="804" fetchPriority="high" className="home-hero-image" />
         <div className="home-container home-hero-content">
           <div className="home-intro">
-            <h1 id="home-heading">Parque Zoológico <span>La Totorilla</span></h1>
+            <h1 id="home-heading">Parque Zoológico <span>La <span className="home-intro-name">Totorilla</span></span></h1>
             <div className="home-intro-copy">
               <p>Un encuentro con la vida silvestre en Ayacucho. Conservación, educación y naturaleza para toda la familia.</p>
               <div className="home-intro-actions">
@@ -51,15 +53,15 @@ export default function HomePage() {
 
       <div className="home-essentials">
         <dl className="home-container home-essentials-list">
-          <div>
+          <div data-home-reveal="rise">
             <dt><HomeIcon name="clock" />Horario de atención</dt>
             <dd>{SITE.hours}</dd>
           </div>
-          <div>
+          <div data-home-reveal="rise" data-home-order="1">
             <dt><HomeIcon name="pin" />Nos encuentras en</dt>
             <dd><a href="#como-llegar" className="home-inline-link">{SITE.address}</a></dd>
           </div>
-          <div>
+          <div data-home-reveal="rise" data-home-order="2">
             <dt><HomeIcon name="ticket" />Ingreso al parque</dt>
             <dd>En boletería · Pago en efectivo</dd>
           </div>
@@ -70,18 +72,18 @@ export default function HomePage() {
         <section aria-labelledby="encounter-heading" className="home-encounter">
           <div className="home-container">
             <div className="home-encounter-heading">
-              <h2 id="encounter-heading">Un día juntos.<br /><span>Un mundo por descubrir.</span></h2>
-              <Link to="/explorar#fauna" className="home-content-button">Descubre nuestra fauna</Link>
+              <h2 id="encounter-heading" data-home-reveal="rise">Un día juntos.<br /><span>Un mundo por descubrir.</span></h2>
+              <Link to="/explorar#fauna" className="home-content-button" data-home-reveal="rise" data-home-order="1">Descubre nuestra fauna</Link>
             </div>
-            <figure className="home-encounter-photo">
+            <figure className="home-encounter-photo" data-home-reveal="media">
               <img src="/home/familia.webp" alt="Representación de un mono choro entre montañas y vegetación" width="960" height="468" loading="lazy" />
               <figcaption>
                 <p>Conocer la fauna es el primer paso para cuidarla.</p>
               </figcaption>
             </figure>
             <dl className="home-experience-list">
-              {experiencePoints.map((point) => (
-                <div key={point.title}><dt>{point.title}</dt><dd>{point.text}</dd></div>
+              {experiencePoints.map((point, index) => (
+                <div key={point.title} data-home-reveal="rise" data-home-order={index}><dt>{point.title}</dt><dd>{point.text}</dd></div>
               ))}
             </dl>
           </div>
@@ -90,28 +92,28 @@ export default function HomePage() {
         <section id="visita" aria-labelledby="visit-heading" className="home-visit-guide home-container">
           <div id="tarifas" className="home-visit-board">
             <div className="home-visit-board-main">
-              <div className="home-visit-board-heading">
+              <div className="home-visit-board-heading" data-home-reveal="rise">
                 <h2 id="visit-heading">Prepara<br /><span>un gran día.</span></h2>
                 <p>Ingreso y parqueo, en un solo lugar.</p>
               </div>
               <section aria-labelledby="admission-heading" className="home-rate-group">
-                <h3 id="admission-heading">Ingreso al parque</h3>
+                <h3 id="admission-heading" data-home-reveal="rise">Ingreso al parque</h3>
                 <dl className="home-rate-list">
-                  {tariffs.map((tariff) => <div key={tariff.id}><dt>{tariff.name}</dt><dd>{formatTariff(tariff.price)}</dd></div>)}
+                  {tariffs.map((tariff, index) => <div key={tariff.id} data-home-reveal="row" data-home-order={Math.min(index, 3)}><dt>{tariff.name}</dt><dd>{formatTariff(tariff.price)}</dd></div>)}
                 </dl>
               </section>
               <section aria-labelledby="parking-heading" className="home-rate-group">
-                <h3 id="parking-heading">Parqueo vehicular</h3>
+                <h3 id="parking-heading" data-home-reveal="rise">Parqueo vehicular</h3>
                 <dl className="home-rate-list">
-                  {parking.map((tariff) => <div key={tariff.id}><dt>{tariff.name}</dt><dd>{formatTariff(tariff.price)}</dd></div>)}
+                  {parking.map((tariff, index) => <div key={tariff.id} data-home-reveal="row" data-home-order={Math.min(index, 3)}><dt>{tariff.name}</dt><dd>{formatTariff(tariff.price)}</dd></div>)}
                 </dl>
               </section>
-              <div className="home-visit-payment">
+              <div className="home-visit-payment" data-home-reveal="fade">
                 <p><HomeIcon name="ticket" /><span>Entradas <strong>solo en boletería y en efectivo.</strong> No hay venta ni reserva online.</span></p>
                 <TariffStatus status={status} onRetry={refresh} />
               </div>
             </div>
-            <div className="home-school-invitation">
+            <div className="home-school-invitation" data-home-reveal="fade">
               <HomeIcon name="school" />
               <div>
                 <h3>El aula también está en la naturaleza.</h3>
@@ -122,8 +124,8 @@ export default function HomePage() {
           </div>
 
           <section id="como-llegar" aria-labelledby="arrival-heading" className="home-arrival">
-            <img src="/home/entrada.webp" alt="Ingreso al Parque Zoológico La Totorilla, con su fachada verde y portón azul" width="1440" height="1084" loading="lazy" />
-            <div className="home-arrival-copy">
+            <img src="/home/entrada.webp" alt="Ingreso al Parque Zoológico La Totorilla, con su fachada verde y portón azul" width="1440" height="1084" loading="lazy" data-home-reveal="media" />
+            <div className="home-arrival-copy" data-home-reveal="from-right">
               <h3 id="arrival-heading">Nos vemos en La Totorilla.</h3>
               <p>{SITE.address}</p>
               <p>{SITE.hoursLong}</p>
@@ -142,20 +144,20 @@ export default function HomePage() {
           </section>
 
           <section id="antes-de-venir" aria-labelledby="before-heading" className="home-care">
-            <h2 id="before-heading">Antes de venir <br/><span>Recuerda.</span></h2>
+            <h2 id="before-heading" data-home-reveal="rise">Antes de venir <br/><span>Recuerda.</span></h2>
             <ul className="home-care-rules">
-              {VISITOR_RULES.map((rule) => <li key={rule}>{rule}</li>)}
+              {VISITOR_RULES.map((rule, index) => <li key={rule} data-home-reveal="rise" data-home-order={Math.min(index, 3)}>{rule}</li>)}
             </ul>
           </section>
         </section>
 
         <section aria-labelledby="history-heading" className="home-history">
           <div className="home-container">
-            <div className="home-history-heading">
+            <div className="home-history-heading" data-home-reveal="rise">
               <h2 id="history-heading">Nuestra historia.<br /><span>Lo que nos mueve.</span></h2>
             </div>
             <div className="home-history-intro">
-              <div className="home-history-copy">
+              <div className="home-history-copy" data-home-reveal="from-left">
                 <h3>{ZOO_HISTORY.title}</h3>
                 {ZOO_HISTORY.paragraphs.map((paragraph) => <p key={paragraph.slice(0, 24)}>{paragraph}</p>)}
                 <p className="home-affiliation">{ZOO_HISTORY.affiliation}</p>
@@ -164,28 +166,28 @@ export default function HomePage() {
             </div>
 
             <div className="home-purpose-statements">
-              <section aria-labelledby="mission-heading">
+              <section aria-labelledby="mission-heading" data-home-reveal="from-left">
                 <h3 id="mission-heading">Nuestra misión</h3>
                 <p>{ZOO_HISTORY.mission}</p>
               </section>
-              <section aria-labelledby="vision-heading">
+              <section aria-labelledby="vision-heading" data-home-reveal="from-right" data-home-order="1">
                 <h3 id="vision-heading">Nuestra visión</h3>
                 <p>{ZOO_HISTORY.vision}</p>
               </section>
             </div>
 
             <section aria-labelledby="values-heading" className="home-values">
-              <h3 id="values-heading">Nuestros valores</h3>
+              <h3 id="values-heading" data-home-reveal="rise">Nuestros valores</h3>
               <dl>
-                {ZOO_HISTORY.values.map((value) => <div key={value.title}><dt>{value.title}</dt><dd>{value.text}</dd></div>)}
+                {ZOO_HISTORY.values.map((value, index) => <div key={value.title} data-home-reveal="rise" data-home-order={index}><dt>{value.title}</dt><dd>{value.text}</dd></div>)}
               </dl>
             </section>
 
             <section aria-labelledby="milestones-heading" className="home-milestones">
-              <h3 id="milestones-heading">Hitos del parque</h3>
+              <h3 id="milestones-heading" data-home-reveal="rise">Hitos del parque</h3>
               <ol>
-                {ZOO_HISTORY.milestones.map((milestone) => (
-                  <li key={milestone.year + milestone.title}>
+                {ZOO_HISTORY.milestones.map((milestone, index) => (
+                  <li key={milestone.year + milestone.title} data-home-reveal="timeline" data-home-order={index}>
                     <span className="home-milestone-year">{milestone.year}</span>
                     <h4>{milestone.title}</h4>
                     <p>{milestone.text}</p>

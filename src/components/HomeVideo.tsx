@@ -11,7 +11,7 @@ export default function HomeVideo() {
   const [thumbnailFailed, setThumbnailFailed] = useState(false)
 
   return (
-    <section aria-label={`Video: ${HOME_VIDEO.title}`} className="home-video">
+    <section aria-label={`Video: ${HOME_VIDEO.title}`} className="home-video" data-home-reveal="media">
       <figure className="home-video-figure">
         <div className="home-video-frame">
           {playing ? (
