@@ -308,9 +308,9 @@ try {
   assert.equal(await practical.page.locator('.home-care-rules li').count(), 6)
   await practical.page.locator('footer').getByRole('link', { name: 'Ver tarifas de ingreso', exact: true }).click()
   await practical.page.waitForURL('**/entradas')
-  await practical.page.locator('.visit-rules').waitFor()
-  assert.equal(await practical.page.locator('.visit-rules li').count(), 6)
-  assert.equal(await practical.page.locator('.visit-price-list').nth(1).locator('div').count(), 3)
+  await practical.page.locator('.tickets-rules').waitFor()
+  assert.equal(await practical.page.locator('.tickets-rules li').count(), 6)
+  assert.equal(await practical.page.locator('.tickets-price-list').nth(1).locator('div').count(), 3)
   checks.push('Home: error y reintento conservan ingreso y parqueo; normas y precios completos tanto en Home como en Entradas')
   await practical.context.close()
 

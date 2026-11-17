@@ -1,8 +1,8 @@
 .home-page {
-  --home-primary: var(--site-forest);
-  --home-primary-hover: var(--site-forest-hover);
-  --home-sun: var(--site-sun);
-  --home-sun-hover: var(--site-sun-hover);
+  --home-primary: var(--site-forest-muted);
+  --home-primary-hover: var(--site-forest-muted-hover);
+  --home-sun: var(--site-sage-deep);
+  --home-sun-hover: var(--site-sage-deep-hover);
   --home-paper: var(--site-paper);
   --home-soft: var(--site-sage);
   --home-ink: var(--site-ink);
@@ -57,7 +57,7 @@
 .home-inline-link { display: inline-flex; min-height: 44px; align-items: center; border-radius: 4px; color: var(--home-primary); font-weight: 600; text-decoration: none; transition: background-color 180ms ease-out; }
 .home-inline-link:hover { background: var(--home-soft); }
 
-.home-welcome { --home-hero-text: #fff; --home-hero-accent: #7ac943; position: relative; isolation: isolate; overflow: clip; background: var(--home-paper); }
+.home-welcome { --home-hero-text: #fff; --home-hero-accent: var(--site-sage-accent); position: relative; isolation: isolate; overflow: clip; background: var(--home-paper); }
 .home-hero-image { position: absolute; z-index: -1; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center; }
 .home-hero-content { display: flex; min-height: max(600px, 100vh); min-height: max(600px, 100svh); align-items: center; padding-block: 64px; }
 .home-intro { width: 54%; max-width: 650px; }

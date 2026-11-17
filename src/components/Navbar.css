@@ -1,6 +1,6 @@
 .site-navbar {
-  --nav-green: var(--site-forest);
-  --nav-green-hover: var(--site-forest-hover);
+  --nav-green: var(--site-forest-chrome);
+  --nav-green-hover: var(--site-forest-chrome-hover);
   --nav-accent: var(--site-white);
   --nav-accent-hover: var(--site-sage);
   --nav-paper: var(--site-white);

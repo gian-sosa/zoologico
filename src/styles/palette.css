@@ -2,10 +2,21 @@
 :root {
   --site-forest: #0d4a2e;
   --site-forest-hover: #2c5c42;
+  /* Verde institucional sobrio: el tono de referencia del marco público. */
+  --site-forest-muted: #293f35;
+  --site-forest-muted-hover: #3b5548;
+  /* Verde de navegación: un paso más profundo para separarse del contenido. */
+  --site-forest-chrome: #1f342b;
+  --site-forest-chrome-hover: #2b473a;
   --site-sun: #ffd264;
   --site-sun-hover: #ffe298;
   --site-paper: #ffffff;
   --site-sage: #edf1e7;
+  /* Acento salvia de las superficies de contenido, en lugar del amarillo. */
+  --site-sage-deep: #e3e8df;
+  --site-sage-deep-hover: #d7dfd1;
+  /* Acento salvia sobre fotografía: conserva el verde sin virar al blanco. */
+  --site-sage-accent: #cfe1cb;
   --site-ink: #20382b;
   --site-secondary: #516456;
   --site-line: #ccd7c7;
