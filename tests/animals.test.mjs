@@ -130,10 +130,12 @@ test('reemplazo manual: cada ficha admite recursos propios sin cambiar los demá
 })
 
 test('identificaciones ambiguas no se inventan; búsquedas desconocidas no crean fichas', () => {
-  for (const slug of ['siwa', 'guaman', 'aguilucho', 'loro-andino', 'pavo-real-albino', 'tortugas', 'lagartos']) {
+  for (const slug of ['siwa', 'guaman', 'aguilucho', 'loro-andino', 'tortugas', 'lagartos']) {
     assert.ok(getAnimalBySlug(slug).identificationNote)
     assert.equal(getAnimalBySlug(slug).statusLevel, 'sin-determinar')
   }
+  assert.ok(getAnimalBySlug('pavo-real-albino').identificationNote)
+  assert.equal(getAnimalBySlug('pavo-real-albino').conservationStatus, getAnimalBySlug('pavo-real').conservationStatus)
   assert.equal(getAnimalBySlug('no-existe'), undefined)
   assert.equal(getAnimalByName('no-existe'), undefined)
   assert.equal(getOtherAnimals('puma').length, animals.length - 1)

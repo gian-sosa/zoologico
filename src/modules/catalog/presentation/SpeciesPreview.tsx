@@ -29,7 +29,7 @@ export default function SpeciesPreview({record, enclosures, verified, onClose}: 
       <div><h2 id={title}>Previsualización de la ficha</h2><p className="fauna-hint">Incluye los cambios sin guardar. No publica ni modifica el catálogo.</p></div>
       <div className="fauna-actions"><button type="button" autoFocus onClick={onClose}>Volver al editor</button></div>
     </header>
-    <AnimalProfileContent animal={record.profile} version={record.version} preview>
+    <AnimalProfileContent animal={record.profile} version={record.version} preview enclosureNumbers={enclosures.filter(e=>record.enclosureIds.includes(e.id)).map(e=>e.n).sort((a,b)=>a-b)}>
       <div className="mt-4"><VisitStatus status={visitState(record, enclosures, verified)}/>
         {record.publicNotice && <p className="mt-2">{record.publicNotice}</p>}
         <p className="mt-2 text-sm">{enclosureNotice(enclosures.filter(e => record.enclosureIds.includes(e.id)))}</p>
