@@ -151,7 +151,10 @@ function MapaContent({ enclosureFilter }: { enclosureFilter: string }) {
 
       <section id="fauna" aria-labelledby="map-fauna-heading" className="explore-fauna">
         <div className="explore-fauna-heading">
-          <h2 id="map-fauna-heading">Conoce a <span>nuestras especies.</span></h2>
+          <div className="explore-fauna-title">
+            <h2 id="map-fauna-heading">Conoce a <span>nuestras especies.</span></h2>
+            <a href="#croquis" className="discovery-link">Ver mapa</a>
+          </div>
           <div className="explore-search">
             <label htmlFor="map-search">Buscar por nombre o número</label>
             <div className="explore-search-field">

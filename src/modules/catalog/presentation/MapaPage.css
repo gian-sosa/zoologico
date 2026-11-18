@@ -59,6 +59,7 @@
 .explore-catalog-status { margin-top: 12px; color: var(--site-secondary); font-size: .9375rem; }
 .explore-fauna { margin-top: 88px; }
 .explore-fauna-heading { display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px; padding: 36px 40px; border: 1px solid var(--site-line); border-radius: 24px; background: var(--site-sage); }
+.explore-fauna-title { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px 24px; }
 .explore-page .explore-fauna-heading h2 { font-size: clamp(2rem, 3.2vw, 2.75rem); }
 .explore-search { min-width: 0; }
 .explore-search label { display: block; margin-bottom: 10px; font-size: .875rem; font-weight: 600; }
