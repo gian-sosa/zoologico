@@ -1,4 +1,5 @@
 import type { Animal } from '../animals.data'
+import { conservationFields } from '../conservation.data.ts'
 
 /** Una idea, su explicación y tres respuestas: la primera es la correcta. */
 export type LearningPoint = readonly [title: string, detail: string, question: string, correct: string, other: string, another: string]
@@ -30,10 +31,11 @@ export interface AnimalProfile {
 /** Los recursos prestados se declaran como provisionales, nunca como evidencia de la especie. */
 export function createAnimal(profile: AnimalProfile): Animal {
   const { group, activity, reproduction, trait, learning, ...details } = profile
+  const conservation = conservationFields(profile.slug)
   return {
     ...details,
-    conservationStatus: profile.conservationStatus ?? 'Pendiente de revisión',
-    statusLevel: profile.statusLevel ?? 'sin-determinar',
+    conservationStatus: profile.conservationStatus ?? conservation.conservationStatus,
+    statusLevel: profile.statusLevel ?? conservation.statusLevel,
     accentHex: '#0d4a2e',
     accentSoftHex: '#edf1e7',
     heroImage: profile.heroImage ?? '/vizcacha.png',

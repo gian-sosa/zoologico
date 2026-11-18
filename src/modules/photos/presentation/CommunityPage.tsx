@@ -1,23 +1,21 @@
-import { Link } from 'react-router-dom'
 import PhotoWall from './PhotoWall'
 import { useVisitorPhotos } from '../application/index'
-import PageHeader from '../../../components/PageHeader.tsx'
+import '../../../styles/discovery-pages.css'
+import './CommunityPage.css'
 
 export default function CommunityPage() {
   const api = useVisitorPhotos()
 
   return (
-    <main className="bg-background [&_:focus-visible]:outline-3">
-      <div className="inner-container">
-        <PageHeader title="Tu visita, en fotos" description="Comparte tus momentos favoritos del zoológico y descubre los recuerdos de nuestra comunidad." />
-
-        <PhotoWall api={api} />
-
-        <div className="mt-10 border-t border-border pt-5 text-sm text-muted-foreground">
-          <Link to="/entradas" className="inline-flex min-h-11 items-center gap-2 rounded-lg font-semibold transition-colors hover:text-primary">
-            ¿Aún no nos visitas? Horarios y tarifas
-          </Link>
+    <main className="discovery-page community-page">
+      <header className="discovery-intro">
+        <div className="discovery-container">
+          <h1>Momentos que<br /><span>se vuelven recuerdos.</span></h1>
         </div>
+      </header>
+
+      <div className="discovery-container discovery-content">
+        <PhotoWall api={api} />
       </div>
     </main>
   )

@@ -20,7 +20,7 @@ export default function AnimalPage() {
 
   return (
     <main>
-      <AnimalProfileContent animal={animal} version={record?.version}>
+      <AnimalProfileContent animal={animal} version={record?.version} enclosureNumbers={catalog.data.enclosures.filter(e=>record?.enclosureIds.includes(e.id)).map(e=>e.n).sort((a,b)=>a-b)}>
           {record&&<div><VisitStatus status={visitState(record,catalog.data.enclosures,catalog.source!=='error')}/>
             {record.publicNotice&&<p className="mt-2">{record.publicNotice}</p>}
             <p className="mt-2 text-sm">{enclosureNotice(catalog.data.enclosures.filter(e=>record.enclosureIds.includes(e.id)))}</p>

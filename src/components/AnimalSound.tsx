@@ -15,8 +15,9 @@ export default function AnimalSound({ src, label, accentHex }: Props) {
   // Al cambiar de animal (o desmontar), detener el audio anterior.
   useEffect(() => {
     setPlaying(false)
+    const audio = audioRef.current
     return () => {
-      audioRef.current?.pause()
+      audio?.pause()
     }
   }, [src])
 
@@ -37,7 +38,7 @@ export default function AnimalSound({ src, label, accentHex }: Props) {
   }
 
   return (
-    <span className="mt-4 inline-flex flex-wrap items-center gap-2">
+    <span className="animal-sound mt-4 inline-flex flex-wrap items-center gap-2">
       <button
         type="button"
         onClick={toggle}
@@ -47,7 +48,7 @@ export default function AnimalSound({ src, label, accentHex }: Props) {
         style={{ backgroundColor: accentHex }}
       >
         {playing ? <PauseIcon className="size-4" /> : <PlayIcon className="size-4" />}
-        {playing ? 'Pausar sonido' : 'Escuchar guía'}
+        {playing ? 'Pausar sonido' : 'Escuchar audio'}
       </button>
       <audio
         ref={audioRef}

@@ -1,4 +1,5 @@
 import { additionalAnimals } from './additional-animals.data.ts'
+import { conservationFields } from './conservation.data.ts'
 
 export interface QuizQuestion {
   question: string
@@ -27,7 +28,7 @@ export interface Animal {
   tagline: string
   description: string
   conservationStatus: string
-  statusLevel: 'estable' | 'vulnerable' | 'peligro' | 'sin-determinar' | 'domestico'
+  statusLevel: 'estable' | 'casi-amenazado' | 'vulnerable' | 'peligro' | 'sin-determinar' | 'domestico'
   accentHex: string
   accentSoftHex: string
   stats: AnimalStat[]
@@ -56,8 +57,7 @@ export const animals: Animal[] = [
     tagline: 'La saltadora de los roquedales andinos',
     description:
       'La vizcacha andina es un roedor de orejas largas y cola peluda que se mueve con agilidad entre las rocas. Vive en grupos y encuentra refugio en las grietas de los roquedales. Se alimenta de vegetación y suele aprovechar el sol durante el día.',
-    conservationStatus: 'Por confirmar según la especie',
-    statusLevel: 'sin-determinar',
+    ...conservationFields('vizcacha'),
     accentHex: '#d97706',
     accentSoftHex: '#fef3c7',
     // Recursos provisionales: sustituir manualmente la imagen y el sonido.
@@ -114,8 +114,7 @@ export const animals: Animal[] = [
     tagline: 'Una compañera de los pueblos andinos',
     description:
       'La alpaca es un camélido sudamericano domesticado desde hace miles de años en los Andes. Vive en rebaños, se alimenta de pastos y es conocida por su fibra suave y abrigadora. Forma parte de la vida y la cultura de muchas comunidades altoandinas.',
-    conservationStatus: 'Animal domesticado',
-    statusLevel: 'domestico',
+    ...conservationFields('alpaca'),
     accentHex: '#0369a1',
     accentSoftHex: '#e0f2fe',
     // Recursos provisionales: sustituir manualmente la imagen y el sonido.
@@ -171,8 +170,7 @@ export const animals: Animal[] = [
     tagline: 'La silueta silvestre de la puna',
     description:
       'La vicuña es un camélido silvestre de los Andes, de cuerpo esbelto y pelaje abrigador. Habita en los pastizales de altura y se alimenta de vegetación. A diferencia de la alpaca, no es un animal domesticado. Representa la riqueza animal en el escudo del Perú.',
-    conservationStatus: 'Preocupación menor (UICN)',
-    statusLevel: 'estable',
+    ...conservationFields('vicuna'),
     accentHex: '#15803d',
     accentSoftHex: '#dcfce7',
     // Recursos provisionales: sustituir manualmente la imagen y el sonido.

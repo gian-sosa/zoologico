@@ -66,7 +66,7 @@ export default function SpeciesEditor({initial,enclosures,ready,onSave,onCancel,
     </div></fieldset>
     <fieldset disabled={busy||uploading||!ready}><legend>Contenido educativo</legend><div className="fauna-fields">
       <TextField label="Estado de conservación (texto)" value={profile.conservationStatus} onChange={v=>patchProfile('conservationStatus',v)}/>
-      <ChoiceField label="Categoría de conservación" value={profile.statusLevel} onChange={v=>patchProfile('statusLevel',v as Animal['statusLevel'])} options={{estable:'Estable',vulnerable:'Vulnerable',peligro:'En peligro','sin-determinar':'Sin determinar',domestico:'Domesticado'}}/>
+      <ChoiceField label="Categoría de conservación" value={profile.statusLevel} onChange={v=>patchProfile('statusLevel',v as Animal['statusLevel'])} options={{estable:'Preocupación menor (LC)','casi-amenazado':'Casi amenazado (NT)',vulnerable:'Vulnerable (VU)',peligro:'En peligro (EN)','sin-determinar':'Sin determinar',domestico:'Domesticado'}}/>
       <TextField label="Hábitat (un dato por línea)" area value={profile.habitat.join('\n')} onChange={v=>changeList('habitat',v)}/>
       <TextField label="Alimentación (un dato por línea)" area value={profile.diet.join('\n')} onChange={v=>changeList('diet',v)}/>
     </div>
