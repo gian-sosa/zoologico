@@ -110,10 +110,21 @@ test('recursos: todas las imágenes y audios existen y los préstamos están se�
   }
   for (const profile of newProfiles) {
     const animal = getAnimalBySlug(profile.slug)
-    assert.equal(animal.imageIsPlaceholder, true)
+    assert.equal(animal.imageIsPlaceholder, animal.slug !== 'venado-gris')
     assert.equal(animal.soundIsPlaceholder, true)
     assert.match(animal.soundLabel, /provisional/)
   }
+})
+
+test('venado gris: imagen WebP en la ficha y miniatura propia en Explorar', () => {
+  const animal = getAnimalBySlug('venado-gris')
+  assert.equal(animalImageSrc(animal.heroImage), '/animals/venado.webp')
+  assert.equal(animalImageSrc(animal.heroImage, true), '/animals/venado-thumb.webp')
+  assert.equal(MAP_ANIMALS.find(({ href }) => href === '/fauna/venado-gris').image, '/animals/venado-thumb.webp')
+  assert.equal(animal.imageIsPlaceholder, false)
+  assert.equal(animal.soundIsPlaceholder, true)
+  assert.ok(animal.identificationNote)
+  assert.equal(animal.statusLevel, 'sin-determinar')
 })
 
 test('reemplazo manual: cada ficha admite recursos propios sin cambiar los demás', () => {
@@ -126,7 +137,7 @@ test('reemplazo manual: cada ficha admite recursos propios sin cambiar los demá
   assert.ok(!animal.soundLabel.includes('provisional'))
   assert.equal(animal.conservationStatus, 'Categoría revisada')
   assert.equal(animal.statusLevel, 'estable')
-  assert.equal(getAnimalBySlug(newProfiles[0].slug).imageIsPlaceholder, true)
+  assert.equal(getAnimalBySlug(newProfiles[1].slug).imageIsPlaceholder, true)
 })
 
 test('identificaciones ambiguas no se inventan; búsquedas desconocidas no crean fichas', () => {

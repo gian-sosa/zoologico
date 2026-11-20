@@ -2,6 +2,7 @@ const optimized: Record<string, string> = {
   '/vizcacha.png': 'vizcacha',
   '/alpaca.png': 'alpaca',
   '/vicuna.png': 'vicuna',
+  '/venado.png': 'venado',
 }
 
 /** Las rutas personalizadas siguen funcionando sin transformaciones implícitas. */
