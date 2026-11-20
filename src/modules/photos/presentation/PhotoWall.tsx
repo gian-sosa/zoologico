@@ -39,7 +39,7 @@ export default function PhotoWall({ api }: PhotoWallProps) {
             </div>
           </div>
 
-          <div className="photo-upload-fields">
+          <div className="photo-upload-fields" data-scroll-reveal>
             <label htmlFor="photo-author">Tu nombre <span>(opcional)</span></label>
             <input
               id="photo-author"
@@ -86,7 +86,7 @@ export default function PhotoWall({ api }: PhotoWallProps) {
       {notice && <p role="status" className="discovery-feedback discovery-feedback--success photo-notice"><CheckIcon className="size-5" />{notice}</p>}
 
       <section id="fotos" aria-labelledby="fotos-heading" aria-busy={loading} className="community-gallery">
-        <div className="community-gallery-heading">
+        <div className="community-gallery-heading" data-scroll-reveal>
           <h2 ref={headingRef} tabIndex={-1} id="fotos-heading">Recuerdos de<br /><span>la comunidad.</span></h2>
           <div className="community-gallery-controls">
             <p aria-live="polite">{loading ? 'Cargando…' : loadError ? 'Carga no confirmada' : `${total ?? photos.length} ${(total ?? photos.length) === 1 ? 'foto' : 'fotos'}`}</p>
@@ -102,7 +102,7 @@ export default function PhotoWall({ api }: PhotoWallProps) {
             <p>Usa «Reintentar carga de fotos» para volver a intentarlo.</p>
           </div>
         ) : photos.length === 0 ? (
-          <div className="photo-empty">
+          <div className="photo-empty" data-scroll-reveal>
             <div>
               <h3>Tu foto puede ser la primera</h3>
               <p>Súbela y la verás aquí cuando sea aprobada.</p>
@@ -111,8 +111,8 @@ export default function PhotoWall({ api }: PhotoWallProps) {
           </div>
         ) : (
           <ul className="community-photo-grid">
-            {photos.map((photo) => (
-              <li key={photo.id} className="community-photo">
+            {photos.map((photo, index) => (
+              <li key={photo.id} className="community-photo" data-scroll-reveal="media" data-scroll-order={index % 3}>
                 <figure>
                   <img src={photo.url} alt={`Foto de ${photo.author}`} loading="lazy" width={400} height={400} />
                   <figcaption className="community-photo-author">

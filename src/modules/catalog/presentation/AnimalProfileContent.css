@@ -1,5 +1,6 @@
 .species-container { width: min(100% - 80px, 1200px); margin-inline: auto; }
 .species-profile-intro { padding-top: 24px; background: var(--site-paper); }
+.species-profile-intro > .species-container { container: species-details / inline-size; }
 .species-return { display: inline-flex; min-height: 44px; align-items: center; margin-bottom: 20px; padding: 8px 4px; border-radius: 6px; color: var(--site-forest-muted); font-size: .9375rem; font-weight: 600; text-decoration: none; }
 .species-return:hover { background: var(--site-sage-deep-hover); }
 .species-sheet { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-areas: "heading heading enclosures" "portrait portrait portrait" "visit conservation audio" "summary summary summary"; overflow: hidden; border: 1px solid var(--site-line); border-radius: 24px; background: var(--site-forest-muted); }
@@ -11,25 +12,26 @@
 .species-description { max-width: 85ch; margin: 0; color: var(--site-ink); font-size: 1.0625rem; line-height: 1.75; }
 .species-identification { margin-top: 20px; color: var(--site-secondary); font-size: .9375rem; }
 .species-identification strong { color: var(--site-ink); }
-.species-conservation { grid-area: conservation; margin: 0; padding: 24px 28px; border-left: 1px solid var(--site-line-on-forest); color: var(--site-white); }
-.species-conservation dt { color: var(--site-on-forest); font-size: .8125rem; }
-.species-conservation dd { margin-top: 8px; color: var(--site-white); font-size: 1rem; font-weight: 600; line-height: 1.5; }
-.species-audio { grid-area: audio; padding: 24px 28px; border-left: 1px solid var(--site-line-on-forest); }
+.species-conservation { grid-area: conservation; min-width: 0; margin: 0; padding: 24px 28px; background: var(--site-paper); color: var(--site-ink); overflow-wrap: anywhere; }
+.species-conservation dt { color: var(--site-secondary); font-size: .875rem; }
+.species-conservation dd { margin-top: 6px; color: var(--site-ink); font-size: 1rem; font-weight: 600; line-height: 1.5; }
+.species-audio { grid-area: audio; min-width: 0; padding: 24px 28px; background: var(--site-paper); overflow-wrap: anywhere; }
 .species-profile .animal-sound { margin: 0; }
-.species-profile .animal-sound button { min-height: 48px; padding: 12px 20px; border-radius: 12px; color: var(--site-ink); font-size: .9375rem; }
-.species-audio :focus-visible { outline-color: var(--site-white); }
-.species-resource-note { max-width: 48ch; margin-top: 12px; color: var(--site-on-forest); font-size: .8125rem; }
+.species-profile .animal-sound button { min-height: 52px; max-width: 100%; flex-wrap: wrap; justify-content: center; padding: 12px 20px; border-radius: 12px; color: var(--site-white); font-size: 1rem; overflow-wrap: normal; }
+.species-audio :focus-visible { outline-color: var(--site-forest-muted); }
+.species-resource-note { max-width: 48ch; margin-top: 12px; color: var(--site-secondary); font-size: .875rem; line-height: 1.6; }
 .species-portrait { grid-area: portrait; min-width: 0; margin: 0; background: var(--site-sage-deep); }
-.species-portrait img { display: block; width: 100%; height: auto; max-height: 520px; object-fit: cover; object-position: 75% top; }
+.species-portrait img { display: block; width: 100%; height: auto; }
 .species-portrait figcaption { padding: 12px 40px; background: var(--site-sage-deep); color: var(--site-ink); font-size: .8125rem; }
 .species-visit-enclosures { grid-area: enclosures; display: flex; min-width: 0; flex-direction: column; align-items: end; justify-content: center; gap: 10px; padding: 32px 40px; }
 .species-visit-enclosures > span { color: var(--site-on-forest); font-size: .875rem; }
 .species-visit-enclosures > p { display: flex; flex-wrap: wrap; justify-content: end; gap: 8px; }
 .species-enclosure-number { display: inline-grid; min-width: 56px; min-height: 56px; place-items: center; padding: 8px 12px; border: 1px solid var(--site-line-on-forest); border-radius: 10px; color: var(--site-white); font-size: 2rem; font-weight: 650; line-height: 1; font-variant-numeric: tabular-nums; }
-.species-visit-status { grid-area: visit; min-width: 0; padding: 24px 28px 24px 40px; color: var(--site-on-forest); font-size: .875rem; }
+.species-visit-status { grid-area: visit; min-width: 0; padding: 24px 28px 24px 40px; background: var(--site-paper); color: var(--site-secondary); font-size: .9375rem; line-height: 1.6; overflow-wrap: anywhere; }
+.species-visit-status > :first-child { margin-top: 0; }
 .species-visit-status p:empty { display: none; }
-.species-visit-status .visit-status { padding: 8px 12px; border-radius: 8px; background: var(--site-paper); color: var(--site-ink); font-size: .8125rem; }
-.species-visit-status .inner-link { color: var(--site-white); text-decoration: underline; text-underline-offset: 4px; }
+.species-visit-status .visit-status { color: var(--site-ink); font-size: 1rem; font-weight: 600; }
+.species-visit-status .inner-link { color: var(--site-forest-muted); text-decoration: underline; text-underline-offset: 4px; }
 .species-content { display: grid; gap: 72px; padding-block: 56px 88px; }
 .species-key-data { padding: 36px 40px 40px; border-radius: 24px; background: var(--site-forest-muted); color: var(--site-white); }
 .species-profile .species-key-data h2 { color: var(--site-white); font-size: clamp(1.75rem, 2.5vw, 2.25rem); }
@@ -101,13 +103,17 @@
 }
 
 @media (max-width: 767px) {
-  .species-sheet { grid-template-columns: minmax(0, 1fr); grid-template-areas: "heading" "portrait" "enclosures" "visit" "conservation" "audio" "summary"; }
-  .species-sheet-heading { padding-bottom: 28px; }
-  .species-portrait img { height: auto; max-height: none; aspect-ratio: 1.35; }
-  .species-visit-enclosures { flex-direction: row; align-items: center; justify-content: space-between; padding-top: 24px; padding-bottom: 12px; }
-  .species-visit-enclosures > p { justify-content: end; }
-  .species-visit-status { padding: 12px 32px 24px; }
-  .species-conservation, .species-audio { padding: 24px 32px; border-top: 1px solid var(--site-line-on-forest); border-left: 0; }
+  .species-sheet { grid-template-columns: 104px minmax(0, 1fr); grid-template-areas: "heading heading" "portrait portrait" "enclosures visit" "conservation conservation" "audio audio" "summary summary"; background: var(--site-paper); }
+  .species-sheet-heading { padding-bottom: 28px; background: var(--site-forest-muted); }
+  .species-visit-enclosures { align-items: start; justify-content: start; gap: 6px; padding: 24px 0 20px 32px; }
+  .species-visit-enclosures > span { color: var(--site-secondary); }
+  .species-visit-enclosures > p { justify-content: start; }
+  .species-enclosure-number { border-color: var(--site-forest-muted); background: var(--site-forest-muted); }
+  .species-visit-status { display: grid; align-content: center; padding: 24px 32px 20px 16px; }
+  .species-conservation { margin-inline: 32px; padding: 20px 0 0; border-top: 1px solid var(--site-line); }
+  .species-sheet--no-audio .species-conservation { padding-bottom: 24px; }
+  .species-audio { padding: 20px 32px 28px; }
+  .species-profile .animal-sound, .species-profile .animal-sound button { width: 100%; }
   .species-challenge { grid-template-columns: 1fr; }
   .species-challenge-heading { padding: 28px 32px; }
   .species-challenge-heading h2 br { display: none; }
@@ -124,12 +130,13 @@
   .species-scientific { margin-top: 12px; font-size: 1rem; }
   .species-summary { padding: 24px; }
   .species-description { font-size: .9375rem; }
-  .species-conservation, .species-audio { padding: 20px 24px; }
+  .species-conservation { margin-inline: 24px; padding-top: 20px; }
+  .species-audio { padding: 20px 24px 24px; }
   .species-conservation dd { font-size: 1rem; }
   .species-portrait figcaption { padding: 12px 24px; }
-  .species-visit-enclosures { padding: 20px 24px 12px; }
+  .species-visit-enclosures { padding: 24px 0 20px 24px; }
   .species-enclosure-number { min-width: 48px; min-height: 48px; padding: 8px 10px; font-size: 1.75rem; }
-  .species-visit-status { padding: 8px 24px 24px; }
+  .species-visit-status { padding: 24px 24px 20px 8px; }
   .species-content { gap: 40px; padding-block: 32px 48px; }
   .species-key-data { padding: 28px 24px; border-radius: 20px; }
   .species-stats { gap: 24px 20px; margin-top: 24px; }
@@ -151,6 +158,13 @@
   .species-profile .animal-quiz-feedback > p { font-size: .875rem; }
   .species-profile .animal-quiz .animal-quiz-action { width: 100%; }
   .species-profile--preview .species-container { width: calc(100% - 32px); }
+}
+
+@container species-details (max-width: 16rem) {
+  .species-sheet { grid-template-columns: minmax(0, 1fr); grid-template-areas: "heading" "portrait" "enclosures" "visit" "conservation" "audio" "summary"; }
+  .species-visit-enclosures { flex-direction: row; align-items: center; justify-content: space-between; gap: 12px; padding: 24px 24px 16px; }
+  .species-visit-enclosures > p { justify-content: end; }
+  .species-visit-status { padding: 0 24px 20px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
