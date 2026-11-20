@@ -3,6 +3,8 @@ import type { AnimalProfile } from './profile'
 export const mammalProfiles: AnimalProfile[] = [
   {
     slug: 'venado-gris', name: 'Venado gris', scientificName: 'Cervidae · especie por confirmar',
+    heroImage: '/venado.png',
+    imageIsPlaceholder: false,
     identificationNote: 'El nombre del croquis no basta para confirmar la especie de venado. Esta ficha presenta características generales de los cérvidos.',
     tagline: 'Un herbívoro atento a su entorno',
     description: 'Los venados son mamíferos herbívoros de patas esbeltas, oído sensible y gran capacidad para detectar movimientos. Los distintos cérvidos ocupan ambientes muy variados. La identificación del venado gris del parque debe confirmarse antes de atribuirle una distribución o categoría de amenaza específica.',

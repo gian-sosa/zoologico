@@ -25,6 +25,14 @@
         "/public/animals/vicuna.webp",
         "/public/animals/vicuna-thumb.webp"
       ]
+    },
+    {
+      "source": "/public/venado.png",
+      "sourceSha256": "e3159186a65a9cf3df640cdfcc54b1e59333445bf259ab76c6e4f3f5dc8470a9",
+      "outputs": [
+        "/public/animals/venado.webp",
+        "/public/animals/venado-thumb.webp"
+      ]
     }
   ]
 }

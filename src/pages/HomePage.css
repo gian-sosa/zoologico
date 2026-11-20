@@ -151,14 +151,14 @@
   .home-welcome { background: var(--home-primary); }
   .home-welcome::after { content: ""; position: absolute; z-index: -1; inset: 0; background: linear-gradient(to top, rgba(7, 34, 21, .94) 0%, rgba(7, 34, 21, .62) 22%, rgba(7, 34, 21, 0) 48%), linear-gradient(90deg, rgba(7, 34, 21, .96) 0%, rgba(7, 34, 21, .86) 36%, rgba(7, 34, 21, .46) 64%, rgba(7, 34, 21, .08) 100%); }
   .home-hero-image { position: absolute; z-index: -1; inset: 0; height: 100%; aspect-ratio: auto; object-position: 68% center; }
-  .home-hero-content { min-height: max(540px, 100vh); min-height: max(540px, 100svh); align-items: flex-end; padding-block: 28px 22px; }
+  .home-hero-content { min-height: max(540px, 100vh); min-height: max(540px, 100svh); align-items: flex-end; padding-block: 28px 32px; }
   .home-intro { width: 100%; max-width: none; }
-  .home-page h1 { font-size: .9375rem; }
-  .home-page h1 > span { margin-top: 2px; font-size: clamp(1.75rem, 7.6vw, 2.25rem); }
-  .home-intro-copy { margin-top: 10px; }
-  .home-intro-copy p { max-width: 30ch; margin-bottom: 14px; font-size: .8125rem; line-height: 1.5; }
+  .home-page h1 { font-size: 1.125rem; }
+  .home-page h1 > span { margin-top: 8px; font-size: clamp(2.75rem, 11.5vw, 3.5rem); line-height: 1.08; }
+  .home-intro-copy { margin-top: 20px; }
+  .home-intro-copy p { max-width: 36ch; margin-bottom: 24px; font-size: 1rem; line-height: 1.65; }
   .home-intro-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; align-items: stretch; }
-  .home-intro-actions .home-button { min-height: 44px; padding: 8px 10px; font-size: .75rem; }
+  .home-intro-actions .home-button { min-height: 52px; padding: 12px 10px; font-size: 1rem; }
   .home-intro-actions .home-icon { display: none; }
   .home-essentials-list { grid-template-columns: 1fr; gap: 0; padding-block: 8px; }
   .home-essentials-list > div { padding-block: 18px; border-bottom: 1px solid var(--home-line); }
@@ -167,10 +167,6 @@
   .home-essentials dd { margin-top: 6px; margin-left: 30px; }
   .home-essentials dd .home-inline-link { min-height: 44px; margin-block: -8px; }
   .home-essentials-list > div:last-child dd { margin-left: 30px; }
-}
-
-@media (max-width: 359px) {
-  .home-intro-copy p { max-width: 27ch; }
 }
 
 @media (prefers-reduced-motion: reduce) {

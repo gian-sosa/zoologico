@@ -41,7 +41,7 @@ export default function AnimalProfileContent({ animal, version = 0, children, pr
             <div><dt>Estado de conservación</dt><dd>{animal.conservationStatus}</dd></div>
           </dl>
           {animal.soundFile && <div className="species-audio">
-            <AnimalSound key={animal.slug} src={animal.soundFile} label={animal.soundLabel || `Sonido de ${animal.name.toLowerCase()}`} accentHex="var(--site-sage-deep)" />
+            <AnimalSound key={animal.slug} src={animal.soundFile} label={animal.soundLabel || `Sonido de ${animal.name.toLowerCase()}`} accentHex="var(--site-forest-muted)" />
             {animal.soundIsPlaceholder && <p className="species-resource-note">Audio provisional reutilizado de otra especie. No es una grabación de {animal.name.toLowerCase()}.</p>}
           </div>}
           <div className="species-summary">

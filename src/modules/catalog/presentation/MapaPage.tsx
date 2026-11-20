@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
-import { MapPinIcon, XIcon } from '../../../components/icons.tsx'
+import { MapPinIcon, PawIcon, XIcon } from '../../../components/icons.tsx'
 import { matchesMapAnimal } from '../domain/index'
 import type { MapAnimal, VisitState } from '../domain/index'
 import { useCatalog } from '../application/index'
@@ -17,15 +17,11 @@ import './MapaPage.css'
 const MIN_ZOOM = 1
 const MAX_ZOOM = 3
 
-function SpeciesStateIcon({ status }: { status: VisitState }) {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      {status === 'available' && <path d="m5 12 4 4L19 6" />}
-      {status === 'unavailable' && <><path d="M12 3 4 6v6c0 5 8 9 8 9s8-4 8-9V6Z" /><path d="M8 12h8" /></>}
-      {status === 'maintenance' && <path d="M14.7 6.3a5.5 5.5 0 0 0-7.3 7.3L3 18a2.1 2.1 0 0 0 3 3l4.4-4.4a5.5 5.5 0 0 0 7.3-7.3L14 13l-3-3Z" />}
-      {status === 'unknown' && <><circle cx="12" cy="12" r="9" /><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.8.3-1 .8-1 1.7m0 3h.01" /></>}
-    </svg>
-  )
+const VISIT_LABELS: Record<VisitState, string> = {
+  available: 'Disponible',
+  unavailable: 'En cuarentena',
+  maintenance: 'Mantenimiento',
+  unknown: 'Por confirmar',
 }
 
 export default function MapaPage() {
@@ -68,7 +64,7 @@ function MapaContent({ enclosureFilter }: { enclosureFilter: string }) {
     if (!enclosure) return
     setQuery('')
     setSelected(animal.enclosures.map(({ n }) => n))
-    mapRef.current?.locate(enclosure.n)
+    mapRef.current?.locate(animal.enclosures.map(({ n }) => n))
   }
 
   useEffect(() => {
@@ -88,20 +84,24 @@ function MapaContent({ enclosureFilter }: { enclosureFilter: string }) {
       <div className="explore-toolbar">
         <h2>El mapa del zoo.</h2>
         <div className="explore-map-controls" role="group" aria-label="Controles del mapa">
-          <div className="explore-zoom">
-            <button type="button" disabled={zoom <= MIN_ZOOM} aria-label="Reducir zoom" onClick={() => setZoom((z) => Math.max(MIN_ZOOM, z - 0.5))} className="explore-map-control">−</button>
-            <output aria-live="polite">{zoom * 100} %</output>
-            <button type="button" disabled={zoom >= MAX_ZOOM} aria-label="Aumentar zoom" onClick={() => setZoom((z) => Math.min(MAX_ZOOM, z + 0.5))} className="explore-map-control">+</button>
+          <div className="explore-map-view-controls" role="group" aria-label="Zoom y encuadre">
+            <div className="explore-zoom">
+              <button type="button" disabled={zoom <= MIN_ZOOM} aria-label="Reducir zoom" onClick={() => setZoom((z) => Math.max(MIN_ZOOM, z - 0.5))} className="explore-map-control">−</button>
+              <output aria-label="Nivel de zoom" aria-live="polite">{zoom * 100} %</output>
+              <button type="button" disabled={zoom >= MAX_ZOOM} aria-label="Aumentar zoom" onClick={() => setZoom((z) => Math.min(MAX_ZOOM, z + 0.5))} className="explore-map-control">+</button>
+            </div>
+            <button type="button" onClick={() => {
+              setZoom(MIN_ZOOM)
+              mapRef.current?.reset()
+              expandedMapRef.current?.reset()
+            }} className="explore-map-control explore-map-control--fit">Ajustar</button>
           </div>
-          <button type="button" onClick={() => {
-            setZoom(MIN_ZOOM)
-            mapRef.current?.reset()
-            expandedMapRef.current?.reset()
-          }} className="explore-map-control">Ajustar</button>
-          <button type="button" onClick={() => setFullscreen(!expanded)} className="explore-map-control">
-            {expanded ? 'Cerrar' : 'Ampliar pantalla'}
-          </button>
-          <button type="button" onClick={downloadMap} className="explore-map-control">Descargar</button>
+          <div className="explore-map-actions" role="group" aria-label="Acciones del mapa">
+            <button type="button" onClick={() => setFullscreen(!expanded)} className="explore-map-control explore-map-control--primary">
+              {expanded ? 'Cerrar' : 'Ampliar pantalla'}
+            </button>
+            <button type="button" onClick={downloadMap} className="explore-map-control">Descargar</button>
+          </div>
         </div>
       </div>
     )
@@ -163,22 +163,28 @@ function MapaContent({ enclosureFilter }: { enclosureFilter: string }) {
         {results.length ? (
           <ul className="explore-directory">
             {results.map((animal) => (
-              <li key={animal.id} className={`explore-species explore-species--${animal.visitStatus}${animal.image ? '' : ' explore-species--no-image'}`}>
-                {animal.image&&<img src={animal.image} alt="" width={160} height={200} loading="lazy" />}
+              <li key={animal.id} className={`explore-species explore-species--${animal.visitStatus}`}>
+                <div className="explore-species-media">
+                  {animal.image
+                    ? <img src={animal.image} alt="" width={320} height={320} loading="lazy" decoding="async" />
+                    : <span className="explore-species-fallback" aria-hidden="true"><PawIcon className="size-8" /></span>}
+                </div>
                 <div className="explore-species-copy">
-                  <div className="explore-species-header">
-                    <p className="explore-enclosures">
-                      <span className="explore-enclosures-label">{animal.enclosures.length === 1 ? 'Recinto' : 'Recintos'}</span>
+                  <div className="explore-species-head">
+                    <h3>
+                      {animal.href
+                        ? <Link to={animal.href} className="explore-species-link">{animal.name}</Link>
+                        : animal.name}
+                    </h3>
+                    <span className="explore-enclosures">
+                      <span className="sr-only">{animal.enclosures.length === 1 ? 'Recinto' : 'Recintos'}: </span>
                       {animal.enclosures.map(({ n }, index) => <span key={n} className="explore-enclosure-number">{n}{index < animal.enclosures.length - 1 && <span className="sr-only">, </span>}</span>)}
-                    </p>
-                    <span className="explore-species-state" title={VISIT_STATES[animal.visitStatus]} aria-hidden="true"><SpeciesStateIcon status={animal.visitStatus} /></span>
+                    </span>
                   </div>
-                  <h3>
-                    {animal.href ? (
-                      <Link to={animal.href} aria-describedby={`visit-state-${animal.id}`} className="explore-species-link">{animal.name}</Link>
-                    ) : animal.name}
-                  </h3>
-                  <span id={`visit-state-${animal.id}`} className="sr-only">{VISIT_STATES[animal.visitStatus]}</span>
+                  <span className="explore-species-state" title={VISIT_STATES[animal.visitStatus]}>
+                    <span className="explore-species-dot" aria-hidden="true" />
+                    {VISIT_LABELS[animal.visitStatus]}
+                  </span>
                   {animal.publicNotice&&<p className="explore-species-notice">{animal.publicNotice}</p>}
                   {animal.enclosures.filter(e=>e.status==='maintenance'&&e.publicNotice).map(e=><p key={e.id} className="explore-species-notice">Recinto {e.n}: {e.publicNotice}.</p>)}
                   <div className="explore-species-actions">

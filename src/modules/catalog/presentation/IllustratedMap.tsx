@@ -9,7 +9,7 @@ type Enclosure = ReturnType<typeof buildCatalogMap>['enclosures'][number]
 
 export interface IllustratedMapHandle {
   reset: () => void
-  locate: (n: number) => void
+  locate: (ns: number[]) => void
 }
 
 interface IllustratedMapProps {
@@ -40,6 +40,8 @@ export default function IllustratedMap({ ref, enclosures, highlighted, zoom, exp
   const [center, setCenter] = useState({ x: .5, y: .5 })
   const [dragging, setDragging] = useState(false)
   const [fitWidth, setFitWidth] = useState<number | null>(null)
+  const [locatingKey, setLocatingKey] = useState<{ ns: number[]; id: number } | null>(null)
+  const locatingTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
   const byNumber = new Map(enclosures.map(enclosure => [enclosure.n, enclosure]))
   const offsetX = clamp(.5 - center.x * zoom, 1 - zoom, 0)
   const offsetY = clamp(.5 - center.y * zoom, 1 - zoom, 0)
@@ -81,12 +83,16 @@ export default function IllustratedMap({ ref, enclosures, highlighted, zoom, exp
       setCenter({ x: .5, y: .5 })
       viewportRef.current?.scrollTo({ left: 0, top: 0 })
     },
-    locate(n) {
-      const point = illustratedMapPoint(n)
-      if (!point) return
+    locate(ns) {
+      const first = ns.find((n) => illustratedMapPoint(n))
+      if (first === undefined) return
+      const point = illustratedMapPoint(first)!
       revealPoint(point[1] / ILLUSTRATED_MAP.width, point[2] / ILLUSTRATED_MAP.height)
       viewportRef.current?.scrollIntoView({ block: 'start' })
       viewportRef.current?.focus({ preventScroll: true })
+      if (locatingTimer.current) clearTimeout(locatingTimer.current)
+      setLocatingKey({ ns, id: Date.now() })
+      locatingTimer.current = setTimeout(() => setLocatingKey(null), 2800)
     },
   }))
 
@@ -177,11 +183,12 @@ export default function IllustratedMap({ ref, enclosures, highlighted, zoom, exp
               <Link
                 key={`${n}-${index}`}
                 to={enclosure.href}
-                className={`illustrated-map-point map-number--${enclosure.statusForVisit}${highlighted.has(n) ? ' is-highlighted' : ''}`}
+                className={`illustrated-map-point map-number--${enclosure.statusForVisit}${highlighted.has(n) ? ' is-highlighted' : ''}${locatingKey?.ns.includes(n) ? ' is-locating' : ''}`}
                 style={{ left: `${x / ILLUSTRATED_MAP.width * 100}%`, top: `${y / ILLUSTRATED_MAP.height * 100}%` }}
                 aria-label={label}
                 title={`${n}. ${enclosure.name}. ${VISIT_STATES[enclosure.statusForVisit as VisitState]}`}
                 data-enclosure={n}
+                data-locate-id={locatingKey?.ns.includes(n) ? locatingKey.id : undefined}
                 onClick={() => onChoose(enclosure)}
                 onFocus={(event) => {
                   if (event.currentTarget.matches(':focus-visible') && (mobile || zoom > 1)) revealPoint(x / ILLUSTRATED_MAP.width, y / ILLUSTRATED_MAP.height)

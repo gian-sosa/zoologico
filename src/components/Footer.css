@@ -1,6 +1,8 @@
 .site-footer {
   border-top: 1px solid var(--site-line-on-forest);
-  background: var(--site-forest-chrome);
+  background:
+    radial-gradient(58% 80% at 6% 0%, rgb(255 255 255 / .05), transparent 72%),
+    var(--site-forest-chrome);
   color: var(--site-white);
   font-family: var(--site-font-sans);
   user-select: text;
@@ -10,24 +12,40 @@
 .site-footer h2,
 .site-footer__brand { font-family: var(--site-font-sans); }
 
+.site-footer__heading { font-size: 1rem; font-weight: 600; line-height: 1.4; letter-spacing: .01em; }
+
 .site-footer__muted,
 .site-footer__link { color: var(--site-on-forest); }
 
 .site-footer__link { text-decoration: none; transition: background-color 180ms ease-out, color 180ms ease-out; }
 .site-footer__link:hover { color: var(--site-white); background: var(--site-forest-chrome-hover); }
-.site-footer__bottom { border-color: var(--site-line-on-forest); }
+.site-footer__bottom { border-color: color-mix(in srgb, var(--site-line-on-forest) 55%, transparent); }
 
-.site-footer__cta {
-  border-radius: 12px;
-  background: var(--site-sage-deep);
-  color: var(--site-ink);
-  transition: background-color 180ms ease-out;
+.site-footer__label { color: var(--site-on-forest); font-size: .6875rem; font-weight: 600; line-height: 1.4; letter-spacing: .08em; text-transform: uppercase; }
+.site-footer__facts { display: grid; gap: 20px; font-size: .9375rem; }
+
+.site-footer__links { border-top: 1px solid color-mix(in srgb, var(--site-line-on-forest) 40%, transparent); }
+.site-footer__links li + li { border-top: 1px solid color-mix(in srgb, var(--site-line-on-forest) 40%, transparent); }
+.site-footer__nav-link {
+  display: flex;
+  width: 100%;
+  min-height: 48px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding-block: 10px;
+  color: var(--site-on-forest);
+  text-decoration: none;
+  transition: color 180ms ease-out;
 }
+.site-footer__nav-link svg { opacity: .55; transition: transform 180ms ease-out, opacity 180ms ease-out; }
+.site-footer__nav-link:hover { color: var(--site-white); }
+.site-footer__nav-link:hover svg { opacity: 1; transform: translateX(3px); }
 
-.site-footer__cta:hover { background: var(--site-sage-deep-hover); }
 .site-footer :focus-visible { outline: 3px solid var(--site-white); outline-offset: 5px; }
 .site-footer ::selection { background: var(--site-sage-deep); color: var(--site-ink); }
 
 @media (prefers-reduced-motion: reduce) {
   .site-footer * { transition: none; }
+  .site-footer__nav-link:hover svg { transform: none; }
 }
