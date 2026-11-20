@@ -5,13 +5,15 @@ import { VISITOR_RULES } from '../../../features/zoo/visitor-rules.ts'
 import { SITE } from '../../../shared/site.ts'
 import TariffStatus from '../../../components/TariffStatus.tsx'
 import './TicketsPage.css'
+import useScrollReveal from '../../../shared/useScrollReveal'
 
 export default function TicketsPage() {
+  const revealRef = useScrollReveal()
   const { tariffs, parking, status, refresh } = useTariffs()
   const directionsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${SITE.name}, ${SITE.address}`)}`
 
   return (
-    <main className="tickets-page">
+    <main ref={revealRef} className="tickets-page">
       <header className="tickets-intro">
         <div className="tickets-container">
           <h1>Entradas<br /><span>y un gran día.</span></h1>
@@ -25,11 +27,11 @@ export default function TicketsPage() {
               <h2 id="visit-tariffs-heading">Tarifas<br /><span>de la visita.</span></h2>
               <p>Ingreso y parqueo, en un solo lugar.</p>
             </div>
-            <section className="tickets-rate-group" aria-labelledby="admission-heading">
+            <section className="tickets-rate-group" aria-labelledby="admission-heading" data-scroll-reveal>
               <h3 id="admission-heading">Ingreso de visitantes</h3>
               <dl className="tickets-price-list">{tariffs.map((t) => <div key={t.id}><dt>{t.name}</dt><dd>{formatTariff(t.price)}</dd></div>)}</dl>
             </section>
-            <section className="tickets-rate-group" aria-labelledby="parking-heading">
+            <section className="tickets-rate-group" aria-labelledby="parking-heading" data-scroll-reveal>
               <h3 id="parking-heading">Parqueo vehicular</h3>
               <dl className="tickets-price-list">{parking.map((t) => <div key={t.id}><dt>{t.name}</dt><dd>{formatTariff(t.price)}</dd></div>)}</dl>
             </section>
@@ -38,7 +40,7 @@ export default function TicketsPage() {
               <TariffStatus status={status} onRetry={refresh} />
             </div>
           </div>
-          <div className="tickets-school">
+          <div className="tickets-school" data-scroll-reveal>
             <div>
               <h3>¿Vienes con tus estudiantes?</h3>
               <p>Descuento especial para instituciones educativas públicas.</p>
@@ -47,7 +49,7 @@ export default function TicketsPage() {
           </div>
         </section>
 
-        <section id="como-llegar" className="tickets-journey" aria-labelledby="visit-guide-heading">
+        <section id="como-llegar" className="tickets-journey" aria-labelledby="visit-guide-heading" data-scroll-reveal>
           <h2 id="visit-guide-heading">Prepara tu visita.</h2>
           <div className="tickets-visit-layout">
             <div className="tickets-visit-location">
@@ -78,10 +80,10 @@ export default function TicketsPage() {
         </section>
 
         <section className="tickets-care" aria-labelledby="visit-rules-heading">
-          <div className="tickets-care-heading">
+          <div className="tickets-care-heading" data-scroll-reveal>
             <h2 id="visit-rules-heading">Antes de venir.<br /><span>Recuerda.</span></h2>
           </div>
-          <ul className="tickets-rules">{VISITOR_RULES.map((rule) => <li key={rule}><CheckIcon /><span>{rule}</span></li>)}</ul>
+          <ul className="tickets-rules">{VISITOR_RULES.map((rule, index) => <li key={rule} data-scroll-reveal="item" data-scroll-order={index % 3}><CheckIcon /><span>{rule}</span></li>)}</ul>
         </section>
       </div>
     </main>

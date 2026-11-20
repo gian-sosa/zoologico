@@ -13,6 +13,7 @@ import { ILLUSTRATED_MAP, illustratedMapPoint } from './illustrated-map'
 import '../../../features/catalog/catalog.css'
 import '../../../styles/discovery-pages.css'
 import './MapaPage.css'
+import useScrollReveal from '../../../shared/useScrollReveal'
 
 const MIN_ZOOM = 1
 const MAX_ZOOM = 3
@@ -31,6 +32,7 @@ export default function MapaPage() {
 }
 
 function MapaContent({ enclosureFilter }: { enclosureFilter: string }) {
+  const revealRef = useScrollReveal()
   const catalog=useCatalog()
   const { animals: mapAnimals, enclosures } = useMemo(() => {
     const map = buildCatalogMap(catalog.data, catalog.source === 'database' || catalog.source === 'seed')
@@ -131,7 +133,7 @@ function MapaContent({ enclosureFilter }: { enclosureFilter: string }) {
   }
 
   return (
-    <main className="discovery-page explore-page">
+    <main ref={revealRef} className="discovery-page explore-page">
       <header className="discovery-intro">
         <div className="discovery-container">
           <h1>Un mundo vivo<br /><span>por descubrir.</span></h1>
@@ -142,7 +144,7 @@ function MapaContent({ enclosureFilter }: { enclosureFilter: string }) {
       <section id="croquis" aria-label="Croquis interactivo del zoológico" className="explore-map">
         {renderControls()}
         {renderMap()}
-        <div className="explore-map-guide">
+        <div className="explore-map-guide" data-scroll-reveal="fade">
           <VisitLegend />
         </div>
       </section>
@@ -150,7 +152,7 @@ function MapaContent({ enclosureFilter }: { enclosureFilter: string }) {
       {catalog.error&&<p role="alert" className="discovery-feedback discovery-feedback--error">{catalog.error} <button type="button" onClick={()=>void catalog.refresh()} className="discovery-link">Actualizar catálogo</button></p>}
 
       <section id="fauna" aria-labelledby="map-fauna-heading" className="explore-fauna">
-        <div className="explore-fauna-heading">
+        <div className="explore-fauna-heading" data-scroll-reveal>
           <div className="explore-fauna-title">
             <h2 id="map-fauna-heading">Conoce a <span>nuestras especies.</span></h2>
             <a href="#croquis" className="discovery-link">Ver mapa</a>
@@ -165,8 +167,8 @@ function MapaContent({ enclosureFilter }: { enclosureFilter: string }) {
         </div>
         {results.length ? (
           <ul className="explore-directory">
-            {results.map((animal) => (
-              <li key={animal.id} className={`explore-species explore-species--${animal.visitStatus}`}>
+            {results.map((animal, index) => (
+              <li key={animal.id} className={`explore-species explore-species--${animal.visitStatus}`} data-scroll-reveal="item" data-scroll-order={index % 3}>
                 <div className="explore-species-media">
                   {animal.image
                     ? <img src={animal.image} alt="" width={320} height={320} loading="lazy" decoding="async" />
