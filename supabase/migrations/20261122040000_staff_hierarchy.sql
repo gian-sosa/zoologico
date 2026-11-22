@@ -120,3 +120,75 @@ comment on table public.photo_admins is
   'Tres niveles: administrador_general (único), administrador_zoologico y colaborador. Solo el backend con service_role administra membresías; jamás el navegador.';
 comment on table public.staff_invitations is
   'Invitaciones por correo institucional a cuentas Google, canjeadas al iniciar sesión; no exponer a clientes.';
+
+-- Las altas y bajas son transacciones indivisibles. La función es invocable
+-- únicamente mediante service_role desde el backend; no se expone a visitantes.
+create function public.manage_staff(
+  p_actor_id uuid, p_operation text, p_email text, p_role text default null
+) returns jsonb language plpgsql security invoker set search_path = '' as $$
+declare
+  actor_role text;
+  target_role text;
+  target_id uuid;
+  pending_role text;
+begin
+  select role into actor_role from public.photo_admins
+    where user_id=p_actor_id for share;
+  if actor_role is null or actor_role not in ('administrador_general','administrador_zoologico') then
+    raise exception 'Permiso de personal insuficiente' using errcode='42501';
+  end if;
+  if p_email is null or p_email <> lower(btrim(p_email))
+     or p_email !~ '^[a-z0-9._%+\-]+@unsch[.]edu[.]pe$' then
+    raise exception 'Correo institucional inválido' using errcode='22023';
+  end if;
+  if p_operation = 'invite' then
+    if not (
+      (actor_role = 'administrador_general' and p_role in ('administrador_zoologico','colaborador'))
+      or (actor_role = 'administrador_zoologico' and p_role = 'colaborador')
+    ) then
+      raise exception 'No puedes asignar roles de tu nivel o superior' using errcode='42501';
+    end if;
+    if exists(select 1 from public.photo_admins where email=p_email)
+       or exists(select 1 from public.staff_invitations where email=p_email) then
+      raise exception 'La cuenta ya está autorizada o invitada' using errcode='23505';
+    end if;
+    insert into public.staff_invitations(email,role,invited_by)
+      values (p_email,p_role,p_actor_id);
+    insert into public.staff_audit(actor_id,operation,target_email,target_role)
+      values (p_actor_id,'invite',p_email,p_role);
+  elsif p_operation = 'revoke' then
+    select user_id, role into target_id, target_role from public.photo_admins
+      where email=p_email for update;
+    if target_role is null then
+      select role into pending_role from public.staff_invitations
+        where email=p_email for update;
+      target_role := pending_role;
+    end if;
+    if target_role is null then
+      raise exception 'Cuenta inexistente' using errcode='P0002';
+    end if;
+    if not (
+      (actor_role = 'administrador_general' and target_role in ('administrador_zoologico','colaborador'))
+      or (actor_role = 'administrador_zoologico' and target_role = 'colaborador')
+    ) then
+      raise exception 'No puedes revocar cuentas de tu nivel o superior' using errcode='42501';
+    end if;
+    if target_id is not null then
+      delete from public.photo_admins where user_id=target_id and role=target_role;
+      insert into public.staff_audit(actor_id,operation,target_email,target_role)
+        values(p_actor_id,'revoke',p_email,target_role);
+    else
+      delete from public.staff_invitations where email=p_email and role=target_role;
+      insert into public.staff_audit(actor_id,operation,target_email,target_role)
+        values(p_actor_id,'cancel_invite',p_email,target_role);
+    end if;
+  else
+    raise exception 'Operación inválida' using errcode='22023';
+  end if;
+  return jsonb_build_object('ok',true);
+end;
+$$;
+revoke all on function public.manage_staff(uuid,text,text,text) from public, anon, authenticated;
+grant execute on function public.manage_staff(uuid,text,text,text) to service_role;
+comment on function public.manage_staff(uuid,text,text,text)
+  is 'Operaciones atómicas y jerárquicas; solo service_role tras validar Google JWT en servidor. No conceder a authenticated.';

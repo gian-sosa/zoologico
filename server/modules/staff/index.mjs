@@ -82,7 +82,7 @@ export function staffModule({ client, identity }) {
           invitations:pending.data.filter(row=>canRevoke(actor.role,row.role)),
         })
       }
-      let email, targetRole, operation
+      let email, targetRole = null, operation
       if (req.method === 'POST') {
         const body = await parse(req)
         if (!body) return reject(res,400,'Se requiere un JSON válido.')
@@ -91,45 +91,24 @@ export function staffModule({ client, identity }) {
         if (!validEmail(email) || !canAssign(actor.role,targetRole)) {
           return reject(res,403,'Solo puedes invitar cuentas institucionales de niveles inferiores.')
         }
-        const [member,pending] = await Promise.all([
-          db.from('photo_admins').select('role').eq('email',email).maybeSingle(),
-          db.from('staff_invitations').select('role').eq('email',email).maybeSingle(),
-        ])
-        if (member.error) throw member.error
-        if (pending.error) throw pending.error
-        if (member.data || pending.data) return reject(res,409,'Esta cuenta ya está autorizada o tiene una invitación pendiente.')
-        const inserted = await db.from('staff_invitations').insert({
-          email,role:targetRole,invited_by:actor.user_id
-        })
-        if (inserted.error) {
-          if (inserted.error.code === '23505') return reject(res,409,'Ya existe una invitación para esta cuenta.')
-          throw inserted.error
-        }
         operation='invite'
       } else {
         email = normalize(new URL(req.url,'https://local.invalid').searchParams.get('email'))
         if (!validEmail(email) || email === actor.email) return reject(res,400,'Cuenta no válida.')
-        const [member,pending] = await Promise.all([
-          db.from('photo_admins').select('user_id,role').eq('email',email).maybeSingle(),
-          db.from('staff_invitations').select('role').eq('email',email).maybeSingle(),
-        ])
-        if (member.error) throw member.error
-        if (pending.error) throw pending.error
-        const target = member.data ?? pending.data
-        if (!target) return reject(res,404,'No se encontró la cuenta.')
-        if (!canRevoke(actor.role,target.role)) return reject(res,403,'No puedes modificar a una cuenta de tu nivel o superior.')
-        targetRole=target.role
-        const removed = member.data
-          ? await db.from('photo_admins').delete().eq('user_id',member.data.user_id).eq('role',targetRole).select('user_id')
-          : await db.from('staff_invitations').delete().eq('email',email).eq('role',targetRole).select('email')
-        if (removed.error) throw removed.error
-        if (!removed.data?.length) return reject(res,409,'La cuenta cambió. Actualiza la lista.')
-        operation=member.data?'revoke':'cancel_invite'
+        operation='revoke'
       }
-      const audit = await db.from('staff_audit').insert({
-        actor_id:actor.user_id,operation,target_email:email,target_role:targetRole
+      // La función SQL vuelve a comprobar jerarquía y ejecuta cambio+auditoría
+      // de manera atómica, bloqueando filas del actor/objetivo.
+      const result = await db.rpc('manage_staff',{
+        p_actor_id:actor.user_id,p_operation:operation,p_email:email,p_role:targetRole
       })
-      if (audit.error) console.error('Staff audit failed',audit.error.code??'unknown')
+      if (result.error) {
+        if (result.error.code === '42501') return reject(res,403,'No puedes modificar una cuenta de tu nivel o superior.')
+        if (result.error.code === '23505') return reject(res,409,'La cuenta ya está autorizada o tiene una invitación.')
+        if (result.error.code === 'P0002') return reject(res,404,'No se encontró la cuenta.')
+        if (result.error.code === '22023') return reject(res,400,'Datos inválidos.')
+        throw result.error
+      }
       return res.status(200).json({ok:true})
     } catch (error) { return failure(error,res) }
   }
