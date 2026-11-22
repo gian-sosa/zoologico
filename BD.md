@@ -5,6 +5,16 @@ El esquema se aplicó mediante el MCP de Supabase. Las migraciones versionadas
 en `supabase/migrations/` reflejan los mismos identificadores del historial remoto.
 No volver a ejecutar estos archivos manualmente sobre el proyecto ya migrado.
 
+Las versiones canónicas de mantenimiento y personal son
+`20261030064105_species_maintenance_status.sql` y
+`20261122054054_staff_hierarchy_role_management.sql`.
+Sus versiones locales anteriores (`20261030064038` y `20261122040000`) se
+corrigieron comparando el SQL con `supabase_migrations.schema_migrations`:
+el contenido coincidía, pero los identificadores no. Solo se renombraron
+archivos; no se modificaron datos ni el historial de producción.
+Al aplicar una migración por MCP, guardar el archivo con la versión que
+devuelva el historial remoto, no con una fecha estimada.
+
 ## Datos y permisos
 
 | Tabla | Lectura | Escritura |
