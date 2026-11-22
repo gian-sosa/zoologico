@@ -207,6 +207,24 @@ npm run test:browser
 
 El script inicia y cierra Vite automáticamente, simula los servicios y comprueba tarifas, perfiles del equipo, recuperación de errores, formularios y navegación por teclado a 320, 390, 768 y 1440 px. `node scripts/verify-team-browser.mjs` comprueba además el alta, edición, fotos y eliminación de trabajadores. No realiza escrituras remotas. Puede usar un Chrome ya instalado mediante `PLAYWRIGHT_CHANNEL=chrome`; `TEST_SCREENSHOT_DIR` permite guardar capturas y `TEST_BASE_URL` reutilizar un Vite local. CI ejecuta estas verificaciones en pull requests y al actualizar las ramas principal y de refactorización configuradas.
 
+Para comprobar build, lint, pruebas y navegador antes de subir cambios:
+
+```bash
+npx playwright install chromium
+npm run check
+```
+
+En CI, un fallo de navegador conserva en el artefacto `ci-screenshots` la captura
+`failure-*.png`, el árbol accesible `failure-*.aria.txt`, el diagnóstico
+`failure.json` y la traza `failure-*-trace.zip` antes de cerrar el navegador.
+La traza se abre con `npx playwright show-trace <archivo.zip>`. Son pruebas con
+datos simulados; no deben utilizarse estas capturas para registrar sesiones reales.
+El workflow imprime el commit validado: repetir una ejecución antigua no prueba
+el último commit. Las acciones de tarifas usan identificadores de prueba estables
+para que un cambio de texto no rompa su localización; se siguen verificando sus
+estados, validación y escrituras. Los cambios funcionales sí requieren actualizar
+las pruebas correspondientes.
+
 Para obtener la versión estática compilada: `npm run preview`. **La vista previa estática no sustituye la ejecución de las API privadas.**
 
 Variables utilizadas según el flujo, sin publicar valores:

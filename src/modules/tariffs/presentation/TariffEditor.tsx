@@ -109,6 +109,7 @@ export default function TariffEditor({ onBusyChange }: { onBusyChange: (busy: bo
             {!ready && !loading && (
               <button
                 type="button"
+                data-testid="tariff-retry"
                 onClick={() => void load()}
                 className="inline-flex items-center gap-1.5 rounded-xl border border-border px-3.5 py-2 text-xs font-semibold text-primary hover:bg-muted"
               >
@@ -185,6 +186,7 @@ export default function TariffEditor({ onBusyChange }: { onBusyChange: (busy: bo
         <div className="mt-8 flex flex-wrap items-center gap-3 border-t border-border pt-6">
           <button
             type="submit"
+            data-testid="tariff-save"
             disabled={saving || loading || !ready}
             className="inline-flex items-center gap-2 rounded-xl bg-primary px-6 py-3 text-sm font-semibold text-on-primary shadow-sm transition-opacity hover:opacity-95 focus-visible:outline-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-50"
           >
