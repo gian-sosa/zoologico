@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
-import { deleteTeamMember, removeTeamPhoto, saveTeamMember, uploadTeamPhoto, useTeam } from '../application'
+import { team, useTeam } from '../application/useTeam'
 import type { TeamDraft, TeamMember } from '../domain'
 import TeamPhoto from './TeamPhoto'
 import './Team.css'
@@ -50,11 +50,7 @@ export default function TeamManager({ onEditingChange }: { onEditingChange: (val
     if (inFlight.current || !window.confirm('¿Descartar los cambios de este perfil?')) return
     inFlight.current = true
     setBusy(true)
-    if (draft.foto_path && draft.foto_path !== editing?.original?.foto_path) {
-      // RLS impide borrar una imagen que un guardado de resultado incierto
-      // haya dejado referenciada por un perfil.
-      await removeTeamPhoto(draft.foto_path)
-    }
+    await team.discard(draft, editing?.original ?? null)
     closeEditor()
     refresh()
     inFlight.current = false
@@ -69,19 +65,10 @@ export default function TeamManager({ onEditingChange }: { onEditingChange: (val
     setActionError('')
     setNotice('')
     try {
-      let next = { ...draft }
-      if (file) {
-        const path = await uploadTeamPhoto(file)
-        if (draft.foto_path && draft.foto_path !== editing.original?.foto_path) {
-          await removeTeamPhoto(draft.foto_path)
-        }
-        next = { ...next, foto_path: path }
-        setDraft(next)
+      const cleaned = await team.save(editing.id, editing.original, draft, file, uploaded => {
+        setDraft(uploaded)
         setFile(null)
-      }
-      await saveTeamMember(editing.id, next, Boolean(editing.original))
-      const previous = editing.original?.foto_path
-      const cleaned = !previous || previous === next.foto_path || await removeTeamPhoto(previous)
+      })
       setNotice(cleaned ? 'Perfil guardado. Ya está disponible en Nosotros.' : 'Perfil guardado. No se pudo retirar la foto anterior del almacenamiento.')
       closeEditor()
       refresh()
@@ -97,8 +84,7 @@ export default function TeamManager({ onEditingChange }: { onEditingChange: (val
     setActionError('')
     setNotice('')
     try {
-      await deleteTeamMember(member.id)
-      const cleaned = await removeTeamPhoto(member.foto_path)
+      const cleaned = await team.remove(member)
       setNotice(cleaned ? 'Perfil eliminado.' : 'Perfil eliminado. No se pudo retirar su foto del almacenamiento.')
       refresh()
     } catch (cause) {

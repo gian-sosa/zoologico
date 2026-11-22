@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { teamPhotoUrl } from '../application'
+import { team } from '../application/useTeam'
 
 export default function TeamPhoto({ path, name }: { path: string; name: string }) {
   const [failed, setFailed] = useState(false)
@@ -23,7 +23,7 @@ export default function TeamPhoto({ path, name }: { path: string; name: string }
   ) : (
     <img
       className="team-photo"
-      src={teamPhotoUrl(path)}
+      src={team.photoUrl(path)}
       alt={`Retrato de ${name}`}
       loading="lazy"
       width={600}

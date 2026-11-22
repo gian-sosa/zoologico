@@ -1,78 +1,22 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useState } from 'react'
 import type { FormEvent } from 'react'
-import { getSupabase } from '../../../shared/supabase'
+import { useStaff } from '../application/useStaff'
+import type { LowerRole } from '../application/useStaff'
 import type { Role } from '../../../features/auth/roles'
 
-type LowerRole = 'administrador_zoologico' | 'colaborador'
-type Member = { user_id: string; email: string; role: LowerRole; created_at: string }
-type Invitation = { email: string; role: LowerRole; expires_at: string; created_at: string }
-type ListResponse = { members: Member[]; invitations: Invitation[] }
 const nameFor = (role: LowerRole) => role === 'administrador_zoologico' ? 'Administrador del Zoológico' : 'Colaborador'
 
 export default function StaffManagement({role}: {role: Role}) {
   const [email, setEmail] = useState('')
   const [newRole, setNewRole] = useState<LowerRole>('colaborador')
-  const [members, setMembers] = useState<Member[]>([])
-  const [invitations, setInvitations] = useState<Invitation[]>([])
-  const [busy, setBusy] = useState(false)
-  const [loading, setLoading] = useState(true)
+  const { members, invitations, busy, loading, error, notice, reload, change } = useStaff()
   const [confirmEmail, setConfirmEmail] = useState<string | null>(null)
-  const [error, setError] = useState('')
-  const [notice, setNotice] = useState('')
-
-  const request = useCallback(async (method: 'GET' | 'POST' | 'DELETE', url: string, body?: object) => {
-    const supabase = getSupabase()
-    if (!supabase) throw new Error('Supabase no está configurado.')
-    const { data, error: authError } = await supabase.auth.getSession()
-    if (authError || !data.session?.access_token) throw new Error('La sesión ha expirado. Inicia sesión de nuevo.')
-    const response = await fetch(url, {
-      method, cache: 'no-store',
-      headers: {
-        Authorization: `Bearer ${data.session.access_token}`,
-        ...(body ? { 'Content-Type': 'application/json' } : {}),
-      },
-      ...(body ? { body: JSON.stringify(body) } : {}),
-    })
-    const result = await response.json().catch(() => ({}))
-    if (!response.ok) throw new Error(result.error ?? 'No se pudo completar la operación.')
-    return result
-  }, [])
-
-  const reload = useCallback(async () => {
-    setLoading(true)
-    try {
-      const result = await request('GET', '/api/staff') as ListResponse
-      setMembers(result.members ?? [])
-      setInvitations(result.invitations ?? [])
-      setError('')
-    } catch (e) {
-      setError(e instanceof Error ? e.message : 'No se pudo consultar el personal.')
-    } finally { setLoading(false) }
-  }, [request])
-
-  useEffect(() => { void reload() }, [reload])
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
-    if (busy) return
-    setBusy(true); setError(''); setNotice('')
-    try {
-      await request('POST', '/api/staff', { email:email.trim().toLowerCase(), role:newRole })
-      setEmail('')
-      setNotice('Invitación registrada. La cuenta tendrá que iniciar sesión con Google en los próximos 14 días.')
-      await reload()
-    } catch (e) { setError(e instanceof Error ? e.message : 'No fue posible invitar al usuario.') }
-    finally { setBusy(false) }
+    if (await change('POST', email, newRole)) setEmail('')
   }
   const remove = async (targetEmail: string) => {
-    if (busy) return
-    setBusy(true); setError(''); setNotice('')
-    try {
-      await request('DELETE', `/api/staff?email=${encodeURIComponent(targetEmail)}`)
-      setConfirmEmail(null)
-      setNotice('Acceso o invitación revocada.')
-      await reload()
-    } catch (e) { setError(e instanceof Error ? e.message : 'No se pudo revocar el acceso.') }
-    finally { setBusy(false) }
+    if (await change('DELETE', targetEmail)) setConfirmEmail(null)
   }
   const options: LowerRole[] = role === 'administrador_general'
     ? ['administrador_zoologico','colaborador'] : ['colaborador']

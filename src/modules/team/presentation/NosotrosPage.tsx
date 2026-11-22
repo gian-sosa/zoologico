@@ -1,4 +1,4 @@
-import { useTeam } from '../application'
+import { useTeam } from '../application/useTeam'
 import TeamPhoto from './TeamPhoto'
 import '../../../styles/discovery-pages.css'
 import './Team.css'

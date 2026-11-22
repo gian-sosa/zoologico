@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useState } from 'react'
-import { listTeam } from '../infrastructure/team.store'
+import * as repository from '../infrastructure/team.store'
+import { createTeam } from './team'
 import type { TeamMember } from '../domain'
 
-export { saveTeamMember, deleteTeamMember, teamPhotoUrl, uploadTeamPhoto, removeTeamPhoto } from '../infrastructure/team.store'
+export const team = createTeam(repository)
 
 export function useTeam() {
   const [members, setMembers] = useState<TeamMember[]>([])
@@ -16,7 +17,7 @@ export function useTeam() {
   }, [])
   useEffect(() => {
     let active = true
-    listTeam().then(data => { if (active) setMembers(data) })
+    repository.listTeam().then(data => { if (active) setMembers(data) })
       .catch(() => { if (active) setError('No se pudo cargar el equipo. Comprueba tu conexión y vuelve a intentarlo.') })
       .finally(() => { if (active) setLoading(false) })
     return () => { active = false }

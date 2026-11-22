@@ -1,7 +1,24 @@
 # Parque Zoológico La Totorilla · Plataforma web
 
 **Proyecto académico — Ingeniería de Sistemas, UNSCH · IS-488 Arquitectura de Software (2026-II)**<br>
-**Ubicación:** Ayacucho, Perú · **Aplicación:** [Zoológico La Totorilla](https://zoologico-totorilla.vercel.app) · **Documentación:** [docs/README.md](docs/README.md)
+**Ubicación:** Ayacucho, Perú · **Aplicación:** [Zoológico La Totorilla](https://www.zoototorilla.lat) · **Documentación:** [docs/README.md](docs/README.md)
+
+### Retorno de Google en producción
+
+En Supabase → Authentication → URL Configuration, configura **Site URL** como
+`https://www.zoototorilla.lat` y autoriza en **Redirect URLs**:
+
+- `https://www.zoototorilla.lat/administracion/panel`
+- `https://zoototorilla.vercel.app/administracion/panel` (si se utiliza ese dominio alternativo).
+
+El frontend envía el origen actual y la ruta del panel como `redirectTo`.
+Autoriza también cualquier otra ruta administrativa utilizada como destino de
+inicio de sesión, usando rutas exactas en producción.
+Si ese destino no está permitido, el retorno puede terminar en la Site URL
+predeterminada. El antiguo dominio `zoologico-totorilla.vercel.app` devuelve
+`404 DEPLOYMENT_NOT_FOUND`: no debe usarse como Site URL ni como retorno.
+Después de cambiar de dominio, verifica el acceso completo con Google; que la
+portada cargue no comprueba la configuración de OAuth.
 
 Plataforma web responsive para consultar especies y recintos, planificar visitas, conocer al equipo del zoológico y presentar documentos o reclamaciones. El personal autorizado administra fauna, recintos, tarifas, perfiles de trabajadores y bandejas de atención.
 
@@ -54,11 +71,13 @@ flowchart LR
       DOC["Documentos"]
       CL["Reclamaciones"]
       TAR["Tarifas"]
+      STAFF["Personal y accesos"]
     end
     API --> CAT
     API --> DOC
     API --> CL
     API --> TAR
+    API --> STAFF
     MOD --> DB[("Supabase PostgreSQL<br/>RLS · RPC")]
     MOD --> ST["Supabase Storage<br/>fotos · PDF · multimedia"]
     MOD --> AU["Supabase Auth"]
@@ -68,13 +87,24 @@ flowchart LR
     SPA -->|"Sesiones OAuth / anónimas"| AU
 ```
 
-**Lectura del diagrama:** las cuatro cajas son **módulos de un mismo backend**, no microservicios; PostgreSQL es **una base compartida**. Vercel hospeda frontend y entrada backend; Supabase es un proveedor externo.
+**Lectura del diagrama:** las cajas son **módulos de un mismo backend**, no microservicios; PostgreSQL es **una base compartida**. Vercel hospeda frontend y entrada backend; Supabase es un proveedor externo.
 
 ## Modularidad de la aplicación completa
 
 La aplicación está organizada **de extremo a extremo por capacidades de negocio**. Las vistas React se han ubicado en `src/modules/<modulo>/presentation/` y sus interfaces de aplicación, dominio e infraestructura en las carpetas homónimas. Los módulos del backend permanecen bajo `server/modules/<modulo>/`, con Clean Architecture e inyección de dependencias. **Son módulos lógicos de una sola solución**, no microservicios ni despliegues separados.
 
-Las rutas históricas de `src/pages/`, `src/components/` y `src/features/` que fueron trasladadas siguen disponibles como reexportaciones de compatibilidad. Se mantienen también algunas implementaciones de stores/hook existentes como adaptadores de transición para no modificar sus contratos ni introducir regresiones; la separación Clean más estricta sigue garantizada en el backend.
+Se eliminaron las fachadas raíz de módulos y los componentes históricos sin consumidores que solo reexportaban vistas. Se mantienen algunos stores/hooks en `src/features/` y sus entradas de transición: no se ha completado esa migración. La separación más estricta está en el backend.
+
+### Reglas simples para mantener la estructura
+
+- **Un módulo por capacidad**, no un servicio desplegable por carpeta.
+- **Dominio:** reglas puras; **aplicación:** operaciones de negocio; **infraestructura:** SDK, HTTP y persistencia; **presentación:** interacción y respuesta.
+- No crear capas vacías, un `index.ts` por carpeta ni interfaces para cada función. Importar archivos concretos; extraer un contrato cuando permita aislar un caso de uso real.
+- Los `server/modules/*/index.mjs` sí tienen una función: conectan repositorios, casos de uso y controladores. No son fachadas de reexportación.
+- En personal, `application/staff.mjs` recibe un repositorio; no conoce HTTP ni Supabase. El repositorio traduce errores SQL y conserva la operación transaccional `manage_staff`.
+- En Nosotros, `application/team.ts` coordina guardado y limpieza de fotos mediante un repositorio inyectado; el componente conserva únicamente estado e interacción. `useTeam.ts` conecta esa operación con el store y React.
+- Los hooks React son adaptadores pragmáticos: pueden conectar la aplicación con infraestructura. No se presenta todo el frontend como Clean Architecture estricta.
+- Mantener rutas y contratos de API; ejecutar las pruebas de arquitectura, casos de uso y navegador al mover responsabilidades.
 
 ## Módulos y capas
 
@@ -92,10 +122,15 @@ server/
     documents/
     claims/
     tariffs/
+    staff/
       (cada módulo: domain/, application/, infrastructure/, presentation/, index.mjs)
   vite-api.mjs                   # adapta el mismo backend a Vite en desarrollo
 src/
   app/ pages/ components/ features/ shared/
+  modules/
+    catalog/ documents/ claims/ tariffs/ auth/
+    staff/                        # hook, cliente HTTP y vista
+    team/                         # perfiles, casos de uso, store y vistas
 shared/
   fauna.mjs claims.mjs           # reglas puras reutilizadas entre entornos
 supabase/
