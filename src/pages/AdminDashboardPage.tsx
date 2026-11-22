@@ -824,7 +824,7 @@ function ManagementDashboard() {
                           <span className="text-xs text-muted-foreground">·</span>
                           <span className="text-xs text-muted-foreground flex items-center gap-1">
                             <ClockIcon className="size-3" />
-                            {formatDateES(r.createdAt)}
+                            Recibido: {formatDateES(r.createdAt)}
                           </span>
                         </div>
 

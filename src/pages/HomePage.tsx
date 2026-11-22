@@ -180,7 +180,7 @@ export default function HomePage() {
               <HomeIcon name="school" />
               <div>
                 <h3>El aula también está en la naturaleza.</h3>
-                <p>Convenios y tarifas preferenciales para colegios e instituciones educativas públicas.</p>
+                <p>Descuento especial para instituciones educativas públicas.</p>
               </div>
               <Link to="/mesadepartes" className="home-content-button">
                 Solicitar visita educativa<span className="sr-only"> en Mesa de Partes</span>
