@@ -382,6 +382,7 @@ function ManagementDashboard() {
               key={t.id}
               type="button"
               disabled={isNavLocked}
+              aria-label={t.label}
               onClick={() => {
                 setTab(t.id)
                 setConfirmClearRequests(null)
