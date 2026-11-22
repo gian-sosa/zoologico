@@ -1,5 +1,5 @@
 import { readBody } from '../../core/http/body.mjs'
-import { GENERAL, ADMIN, canAssign, canRevoke, isManager, validEmail } from './hierarchy.mjs'
+import { canAssign, canRevoke, isManager, validEmail } from './hierarchy.mjs'
 
 const reject = (res, code, message) => res.status(code).json({ error: message })
 const normalize = value => typeof value === 'string' ? value.trim().toLowerCase() : ''

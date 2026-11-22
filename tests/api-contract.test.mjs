@@ -12,7 +12,7 @@ async function request(url, method, body = '') {
 }
 
 test('contratos: métodos y cuerpos de error previos, también a través de los rewrites', async () => {
-  const contracts = { fauna: 'GET, POST', 'fauna-media': 'POST', photos: 'POST, PATCH', documents: 'POST, DELETE', claims: 'GET, POST', tariffs: 'POST' }
+  const contracts = { fauna: 'GET, POST', 'fauna-media': 'POST', photos: 'POST, PATCH', documents: 'POST, DELETE', claims: 'GET, POST', tariffs: 'POST', staff: 'GET, POST, DELETE', 'staff-access': 'POST' }
   for (const [endpoint, allow] of Object.entries(contracts)) {
     for (const url of [`/api/${endpoint}`, `/api/index?__route=${endpoint}`]) {
       const res = await request(url, 'PUT')
@@ -34,7 +34,7 @@ test('contratos: configuración ausente falla cerrada, sin realizar peticiones e
   for (const key of keys) delete process.env[key]
   globalThis.fetch = () => { throw new Error('No debe acceder a servicios externos') }
   try {
-    for (const [endpoint, method] of [['fauna', 'GET'], ['fauna-media', 'POST'], ['photos', 'POST'], ['documents', 'POST'], ['claims', 'POST'], ['tariffs', 'POST']]) {
+    for (const [endpoint, method] of [['fauna', 'GET'], ['fauna-media', 'POST'], ['photos', 'POST'], ['documents', 'POST'], ['claims', 'POST'], ['tariffs', 'POST'], ['staff', 'GET'], ['staff-access', 'POST']]) {
       const res = await request(`/api/${endpoint}`, method)
       assert.equal(res.statusCode, 503, endpoint)
       assert.ok(res.body.error)

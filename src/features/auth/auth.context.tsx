@@ -57,6 +57,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (!sessionUser || sessionUser.is_anonymous) {
         if (!mounted) return
         setUser(null)
+        setRole('visitante')
+        setUnauthorizedEmail(null)
         setLoading(false)
         return
       }
@@ -70,10 +72,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         }) : null
         const data: { role?: Role } | null = response?.ok ? await response.json() : null
         if (!mounted || currentRevision !== authRevision.current) return
-        const accepted = data && data.role && isStaff(data.role)
-        setUser(accepted ? sessionUser : null)
-        setRole(accepted ? data.role! : 'visitante')
-        setUnauthorizedEmail(accepted ? null : sessionUser.email ?? 'desconocido')
+        const nextRole: Role = data?.role && isStaff(data.role) ? data.role : 'visitante'
+        setUser(isStaff(nextRole) ? sessionUser : null)
+        setRole(nextRole)
+        setUnauthorizedEmail(isStaff(nextRole) ? null : sessionUser.email ?? 'desconocido')
       } catch {
         if (!mounted || currentRevision !== authRevision.current) return
         setUser(null)

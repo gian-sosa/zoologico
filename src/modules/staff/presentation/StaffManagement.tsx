@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
+import type { FormEvent } from 'react'
 import { getSupabase } from '../../../shared/supabase'
 import type { Role } from '../../../features/auth/roles'
 
@@ -50,7 +51,7 @@ export default function StaffManagement({role}: {role: Role}) {
   }, [request])
 
   useEffect(() => { void reload() }, [reload])
-  const submit = async (event: React.FormEvent<HTMLFormElement>) => {
+  const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     if (busy) return
     setBusy(true); setError(''); setNotice('')
