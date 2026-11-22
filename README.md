@@ -3,9 +3,9 @@
 **Proyecto académico — Ingeniería de Sistemas, UNSCH · IS-488 Arquitectura de Software (2026-II)**<br>
 **Ubicación:** Ayacucho, Perú · **Aplicación:** [Zoológico La Totorilla](https://zoologico-totorilla.vercel.app) · **Documentación:** [docs/README.md](docs/README.md)
 
-Plataforma web responsive para consultar especies y recintos, planificar visitas, participar en un muro fotográfico moderado y presentar documentos o reclamaciones. El personal autorizado administra fauna, recintos, tarifas, fotografías y bandejas de atención.
+Plataforma web responsive para consultar especies y recintos, planificar visitas, conocer al equipo del zoológico y presentar documentos o reclamaciones. El personal autorizado administra fauna, recintos, tarifas, perfiles de trabajadores y bandejas de atención.
 
-> **Arquitectura implementada en el código:** backend **monolítico modular por capas**, con una única entrada HTTP y cinco módulos de negocio; enfoque **Clean Architecture pragmático** en el servidor; frontend SPA React y **Supabase** como plataforma administrada. La estructura de código no equivale a una certificación del despliegue ni a pruebas de carga ejecutadas.
+> **Arquitectura implementada en el código:** backend **monolítico modular por capas**, con una única entrada HTTP y cuatro módulos de negocio; enfoque **Clean Architecture pragmático** en el servidor; frontend SPA React y **Supabase** como plataforma administrada. La estructura de código no equivale a una certificación del despliegue ni a pruebas de carga ejecutadas.
 
 ## Contenido
 
@@ -25,7 +25,7 @@ Plataforma web responsive para consultar especies y recintos, planificar visitas
 | Información y visita | Horarios, ubicación, tarifas de entradas y estacionamiento; croquis interactivo y búsqueda de recintos. | No hay compra, reserva ni cobro electrónico. |
 | Fauna y educación | Fichas por `/fauna/:slug`, información, audio y actividades educativas disponibles. | Las fichas y su cobertura pueden variar; no todos los animales tienen una ficha. |
 | Catálogo administrable | Lectura y CRUD de especies/recintos, estado de visita, publicación, medios WebP/audio, versionado y auditoría SQL. | Requiere base configurada y administrador autorizado. |
-| Comunidad | Subida de fotos, procesamiento seguro, aprobación/rechazo, solicitud de retirada y galería de publicadas. | Sesión válida (puede ser anónima) y moderación. |
+| Nosotros | Fotos, nombres, ocupaciones y biografías del equipo; alta, edición y eliminación desde el panel. | Lectura pública y edición exclusiva de administradores. |
 | Mesa de Partes | Registro de solicitudes, PDF opcional, bandeja privada y eliminación autorizada. | Sesión y configuración de Supabase. |
 | Libro de Reclamaciones | Registro idempotente, hoja imprimible y bandeja autorizada. | Alta condicionada a datos del proveedor y correo configurados. |
 | Administración | Inicio de sesión con Google/Supabase y autorización por membresía; tarifas, catálogo y bandejas. | Un correo institucional **no** concede privilegios automáticamente. |
@@ -51,13 +51,11 @@ flowchart LR
     SPA -->|"HTTPS /api/*"| API["Monolito modular<br/>api/index.mjs + router"]
     subgraph MOD["Módulos del backend"]
       CAT["Catálogo"]
-      PH["Fotografías"]
       DOC["Documentos"]
       CL["Reclamaciones"]
       TAR["Tarifas"]
     end
     API --> CAT
-    API --> PH
     API --> DOC
     API --> CL
     API --> TAR
@@ -65,11 +63,12 @@ flowchart LR
     MOD --> ST["Supabase Storage<br/>fotos · PDF · multimedia"]
     MOD --> AU["Supabase Auth"]
     CL -. "Si está configurado" .-> MAIL["Resend"]
-    SPA -->|"Consultas con SDK público + RLS"| DB
+    SPA -->|"Consultas y gestión de Nosotros con SDK público + RLS"| DB
+    SPA -->|"Fotos del personal + RLS"| ST
     SPA -->|"Sesiones OAuth / anónimas"| AU
 ```
 
-**Lectura del diagrama:** las cinco cajas son **módulos de un mismo backend**, no cinco microservicios; PostgreSQL es **una base compartida**. Vercel hospeda frontend y entrada backend; Supabase es un proveedor externo.
+**Lectura del diagrama:** las cuatro cajas son **módulos de un mismo backend**, no microservicios; PostgreSQL es **una base compartida**. Vercel hospeda frontend y entrada backend; Supabase es un proveedor externo.
 
 ## Modularidad de la aplicación completa
 
@@ -90,7 +89,6 @@ server/
     auth/ database/ errors/ http/
   modules/
     catalog/
-    photos/
     documents/
     claims/
     tariffs/
@@ -107,7 +105,7 @@ tests/
 
 | Capa interna | Responsabilidad | Ejemplo |
 |---|---|---|
-| `domain` | Validaciones y decisiones puras. | `server/modules/photos/domain/photo.mjs` |
+| `domain` | Validaciones y decisiones puras. | `src/modules/team/domain/index.ts` |
 | `application` | Casos de uso y orquestación por contratos. | `server/modules/catalog/application/catalog.mjs` |
 | `infrastructure` | Persistencia y servicios concretos. | `server/modules/tariffs/infrastructure/repository.mjs` |
 | `presentation` | Métodos HTTP, payloads, estado y errores. | `server/modules/documents/presentation/controller.mjs` |
@@ -124,7 +122,9 @@ Las dependencias se componen en `server/app/bootstrap.mjs`. El test `tests/archi
 | Despliegue y métricas | Configuración Vercel, Vercel Analytics, Speed Insights |
 | Desarrollo y calidad | Git/GitHub, Oxlint, TypeScript, Node Test Runner y pruebas SQL |
 
-**Persistencia relacional compartida:** el esquema contiene, entre otras, `zoo_species`, `zoo_enclosures`, `zoo_species_enclosures`, `visitor_photos`, `discount_requests` (nombre histórico de Mesa de Partes), `consumer_claims`, `tariff_overrides` y `photo_admins`; también existe control privado de cuotas. **Storage:** buckets `species-media`, `visitor-photos` y `request-documents`, con políticas distintas.
+**Persistencia relacional compartida:** el esquema contiene, entre otras, `zoo_species`, `zoo_enclosures`, `zoo_species_enclosures`, `nosotros`, `discount_requests` (nombre histórico de Mesa de Partes), `consumer_claims`, `tariff_overrides` y `photo_admins`; también existe control privado de cuotas. **Storage:** buckets `species-media`, `nosotros` y `request-documents`, con políticas distintas.
+
+**Nosotros:** `/nosotros` presenta las fotos, nombres, ocupaciones y biografías del personal. El módulo `src/modules/team/` administra los perfiles mediante Data API y Storage con RLS; solo los administradores pueden crear, editar y eliminar. Sustituye al antiguo Blog.
 
 **Integraciones condicionadas:** Resend tiene código de envío de copias, pero no debe afirmarse que opera sin credenciales y configuración legal. La presencia de `wrangler` en scripts/dependencias no prueba un despliegue Cloudflare en producción; Redis no forma parte del backend implementado.
 
@@ -136,7 +136,6 @@ Todas estas rutas llegan a `api/index.mjs` por el enrutador y las reescrituras c
 |---|---|---|
 | `/api/fauna` | GET, POST | Catálogo público/administrativo y cambios de fauna. |
 | `/api/fauna-media` | POST | Subida autorizada de medios de especies. |
-| `/api/photos` | POST, PATCH | Alta, moderación y solicitudes de retirada. |
 | `/api/documents` | POST, DELETE | Registro de documentos y borrado autorizado. |
 | `/api/claims` | GET, POST | Estado/configuración del libro y registro idempotente. |
 | `/api/tariffs` | POST | Modificación/restablecimiento autorizado de tarifas. |
@@ -160,7 +159,7 @@ npm run build
 npm test
 npm run test:architecture
 npm run test:api
-npm run test:photos
+npm run test:team
 npm run test:animals
 ```
 
@@ -171,7 +170,7 @@ npx playwright install chromium
 npm run test:browser
 ```
 
-El script inicia y cierra Vite automáticamente, simula los servicios y comprueba tarifas, paginación de fotos, recuperación de errores, formularios y navegación por teclado a 320, 390, 768 y 1440 px. No realiza escrituras remotas. Puede usar un Chrome ya instalado mediante `PLAYWRIGHT_CHANNEL=chrome`; `TEST_SCREENSHOT_DIR` permite guardar capturas y `TEST_BASE_URL` reutilizar un Vite local. CI ejecuta estas verificaciones en pull requests y al actualizar las ramas principal y de refactorización configuradas.
+El script inicia y cierra Vite automáticamente, simula los servicios y comprueba tarifas, perfiles del equipo, recuperación de errores, formularios y navegación por teclado a 320, 390, 768 y 1440 px. `node scripts/verify-team-browser.mjs` comprueba además el alta, edición, fotos y eliminación de trabajadores. No realiza escrituras remotas. Puede usar un Chrome ya instalado mediante `PLAYWRIGHT_CHANNEL=chrome`; `TEST_SCREENSHOT_DIR` permite guardar capturas y `TEST_BASE_URL` reutilizar un Vite local. CI ejecuta estas verificaciones en pull requests y al actualizar las ramas principal y de refactorización configuradas.
 
 Para obtener la versión estática compilada: `npm run preview`. **La vista previa estática no sustituye la ejecución de las API privadas.**
 

@@ -1,6 +1,6 @@
 import { useId, useRef, useState } from 'react'
 import { getSupabase } from '../../../shared/supabase.ts'
-import { fileToCompressedWebP } from '../../../features/community/image.ts'
+import { fileToCompressedWebP } from '../../../shared/image.ts'
 
 export function TextField({label,value,onChange,area=false,wide=false,type='text',required=false,disabled=false,min,max,step}:{label:string;value:string;onChange:(value:string)=>void;area?:boolean;wide?:boolean;type?:string;required?:boolean;disabled?:boolean;min?:number;max?:number;step?:string}) {
   const id=useId()

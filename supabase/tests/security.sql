@@ -6,12 +6,10 @@ declare
   owner_uuid uuid := gen_random_uuid();
   stranger_uuid uuid := gen_random_uuid();
   admin_uuid uuid := gen_random_uuid();
-  photo_uuid uuid := gen_random_uuid();
-  pending_uuid uuid := gen_random_uuid();
+  member_uuid uuid := gen_random_uuid();
   document_uuid uuid := gen_random_uuid();
   claim_uuid uuid := gen_random_uuid();
   submission_uuid uuid := gen_random_uuid();
-  fixture_uuid uuid;
   found integer;
   i integer;
 begin
@@ -22,9 +20,8 @@ begin
   insert into public.photo_admins(user_id) values (admin_uuid);
 
   set local role service_role;
-  insert into public.visitor_photos(id, owner_id, author, object_path, width, height, byte_size, status)
-    values (photo_uuid, owner_uuid, 'Prueba', owner_uuid::text || '/' || photo_uuid::text || '.webp', 100, 100, 1000, 'published'),
-           (pending_uuid, owner_uuid, 'Prueba', owner_uuid::text || '/' || pending_uuid::text || '.webp', 100, 100, 1000, 'pending');
+  insert into public.nosotros(id, nombre, biografia, ocupacion, foto_path)
+    values (member_uuid, 'Persona de prueba', 'Biografía de prueba.', 'Cuidador', member_uuid::text || '.webp');
   insert into public.discount_requests(id, owner_id, name, email, document_type, subject, message, consent_at)
     values (document_uuid, owner_uuid, 'Prueba local', 'prueba@example.test', 'Solicitud', 'Asunto ficticio', 'Contenido ficticio para verificar permisos.', now());
   insert into public.consumer_claims(id, sequence_number, submission_key, payload_hash, details, provider)
@@ -47,19 +44,6 @@ begin
     raise exception 'FAIL: service_role pudo borrar una reclamación';
   exception when insufficient_privilege then null;
   end;
-  -- Hay dos reservas de fotos: diez más completan la cuota de doce.
-  for i in 1..10 loop
-    fixture_uuid := gen_random_uuid();
-    insert into public.visitor_photos(id, owner_id, author, object_path, width, height, byte_size)
-      values (fixture_uuid, owner_uuid, 'Prueba', owner_uuid::text || '/' || fixture_uuid::text || '.webp', 100, 100, 1000);
-  end loop;
-  begin
-    fixture_uuid := gen_random_uuid();
-    insert into public.visitor_photos(id, owner_id, author, object_path, width, height, byte_size)
-      values (fixture_uuid, owner_uuid, 'Prueba', owner_uuid::text || '/' || fixture_uuid::text || '.webp', 100, 100, 1000);
-    raise exception 'FAIL: cuota de fotos no aplicada' using errcode = 'P0002';
-  exception when raise_exception then null;
-  end;
   for i in 1..9 loop
     insert into public.discount_requests(owner_id, name, email, document_type, subject, message, consent_at)
       values (owner_uuid, 'Prueba local', 'prueba@example.test', 'Solicitud', 'Asunto ficticio', 'Contenido ficticio para verificar cuotas.', now());
@@ -73,8 +57,13 @@ begin
 
   reset role;
   set local role anon;
-  select count(*) into found from public.visitor_photos where id in (photo_uuid, pending_uuid);
-  if found <> 1 then raise exception 'FAIL: público accede a fotos sin aprobar'; end if;
+  select count(*) into found from public.nosotros where id = member_uuid;
+  if found <> 1 then raise exception 'FAIL: público no puede leer Nosotros'; end if;
+  begin
+    delete from public.nosotros where id = member_uuid;
+    raise exception 'FAIL: público puede borrar perfiles';
+  exception when insufficient_privilege then null;
+  end;
   perform price from public.tariff_overrides;
   begin
     perform id from public.consumer_claims;
@@ -90,8 +79,12 @@ begin
   reset role;
   perform set_config('request.jwt.claims', jsonb_build_object('sub', stranger_uuid, 'role', 'authenticated', 'is_anonymous', true)::text, true);
   set local role authenticated;
-  select count(*) into found from public.visitor_photos where id in (photo_uuid, pending_uuid);
-  if found <> 1 then raise exception 'FAIL: visitante lee fotos pendientes ajenas'; end if;
+  update public.nosotros set nombre = 'No autorizado' where id = member_uuid;
+  get diagnostics found = row_count;
+  if found <> 0 then raise exception 'FAIL: visitante editó Nosotros'; end if;
+  delete from public.nosotros where id = member_uuid;
+  get diagnostics found = row_count;
+  if found <> 0 then raise exception 'FAIL: visitante eliminó Nosotros'; end if;
   select count(*) into found from public.discount_requests where id = document_uuid;
   if found <> 0 then raise exception 'FAIL: visitante lee datos personales'; end if;
   select count(*) into found from public.consumer_claims where id = claim_uuid;
@@ -107,17 +100,29 @@ begin
   exception when insufficient_privilege then null;
   end;
   begin
-    update public.visitor_photos set status = 'published' where id = pending_uuid;
-    raise exception 'FAIL: visitante publicó una foto directamente';
+    insert into public.nosotros(nombre, biografia, ocupacion, foto_path)
+      values ('No autorizado', 'Biografía', 'Ocupación', gen_random_uuid()::text || '.webp');
+    raise exception 'FAIL: visitante publicó un perfil';
   exception when insufficient_privilege then null;
   end;
 
-  perform set_config('request.jwt.claims', jsonb_build_object('sub', owner_uuid, 'role', 'authenticated', 'is_anonymous', true)::text, true);
-  select count(*) into found from public.visitor_photos where id in (photo_uuid, pending_uuid);
-  if found <> 2 then raise exception 'FAIL: propietario no ve sus fotos pendientes'; end if;
-
   perform set_config('request.jwt.claims', jsonb_build_object('sub', admin_uuid, 'role', 'authenticated', 'is_anonymous', false)::text, true);
   if not private.is_admin() then raise exception 'FAIL: membresía no reconocida'; end if;
+  insert into public.nosotros(id, nombre, biografia, ocupacion, foto_path)
+    values (member_uuid, 'Nombre editado', 'Biografía editada', 'Veterinario', member_uuid::text || '.webp')
+    on conflict (id) do update set id = excluded.id, nombre = excluded.nombre,
+      biografia = excluded.biografia, ocupacion = excluded.ocupacion, foto_path = excluded.foto_path;
+  if not exists (select 1 from public.nosotros where id = member_uuid and nombre = 'Nombre editado') then
+    raise exception 'FAIL: administrador no puede guardar Nosotros';
+  end if;
+  begin
+    update public.nosotros set nombre = ' ' where id = member_uuid;
+    raise exception 'FAIL: nombre vacío aceptado';
+  exception when check_violation then null;
+  end;
+  delete from public.nosotros where id = member_uuid;
+  get diagnostics found = row_count;
+  if found <> 1 then raise exception 'FAIL: administrador no puede eliminar Nosotros'; end if;
   select count(*) into found from public.discount_requests where id = document_uuid;
   if found <> 1 then raise exception 'FAIL: administrador no lee documentos'; end if;
   select count(*) into found from public.consumer_claims where id = claim_uuid;
@@ -129,18 +134,24 @@ begin
   end if;
   delete from public.tariff_overrides where id = 'adulto';
   reset role;
-  if exists (select 1 from storage.buckets where id in ('visitor-photos', 'request-documents') and public) then
+  if exists (select 1 from storage.buckets where id = 'request-documents' and public) then
     raise exception 'FAIL: bucket público';
   end if;
   if not exists (select 1 from pg_policies where schemaname = 'storage'
-    and policyname = 'visitor_reads_allowed_objects' and qual like '%d.attachment_path = objects.name%') then
+    and policyname = 'admin_reads_request_documents' and qual like '%d.attachment_path = objects.name%') then
     raise exception 'FAIL: política de adjuntos no correlacionada con el objeto';
   end if;
   if exists (select 1 from pg_class c join pg_namespace n on n.oid = c.relnamespace
-    where n.nspname = 'public' and c.relname in ('photo_admins','tariff_overrides','visitor_photos','discount_requests','consumer_claims') and not c.relrowsecurity) then
+    where n.nspname = 'public' and c.relname in ('photo_admins','tariff_overrides','nosotros','discount_requests','consumer_claims') and not c.relrowsecurity) then
     raise exception 'FAIL: tabla sin RLS';
   end if;
-  raise notice 'PASS: roles, privacidad, cuotas, tarifas, idempotencia, retención y buckets privados';
+  if to_regclass('public.visitor_photos') is not null or exists (select 1 from storage.buckets where id = 'visitor-photos') then
+    raise exception 'FAIL: Blog no fue retirado';
+  end if;
+  if not exists (select 1 from storage.buckets where id = 'nosotros' and public and file_size_limit = 307200) then
+    raise exception 'FAIL: bucket de Nosotros incorrecto';
+  end if;
+  raise notice 'PASS: Nosotros, roles, privacidad, cuotas, tarifas, idempotencia, retención y almacenamiento';
 end;
 $$;
 rollback;

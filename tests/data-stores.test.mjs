@@ -5,7 +5,6 @@ import { importTs } from './helpers/import-ts.mjs'
 const stub = `data:text/javascript,export const getSupabase=()=>globalThis.__auditStoreClient`
 const overrides = { '../../shared/supabase': stub }
 const requests = await importTs(new URL('../src/features/requests/requests.store.ts', import.meta.url), overrides)
-const photos = await importTs(new URL('../src/features/community/photos.store.ts', import.meta.url), overrides)
 const prices = await importTs(new URL('../src/features/tickets/prices.store.ts', import.meta.url), {
   ...overrides, './tickets.config': new URL('../src/features/tickets/tickets.config.ts', import.meta.url).href,
 })
@@ -46,22 +45,6 @@ test('borrado de documentos: usa solo los IDs seleccionados y no recarga por ele
     assert.equal(calls.length, 3)
     assert.ok(calls.every(url => url.startsWith('/api/documents?id=')))
   } finally { globalThis.fetch = before }
-})
-
-test('fotos: firma solo la página cargada y devuelve el total real', async () => {
-  let signedCount = 0
-  const rows = Array.from({ length: 101 }, (_, index) => ({ id: String(index), object_path: `${index}.webp`, status: 'published', owner_id: 'owner', author: 'Prueba' }))
-  const query = { select(_value, options) { assert.equal(options.count, 'exact'); return this }, order() { return this }, range() { return this }, eq() { return this }, then(resolve) { return Promise.resolve({ data: rows, count: 250, error: null }).then(resolve) } }
-  globalThis.__auditStoreClient = {
-    auth: { getSession: async () => ({ data: { session: null }, error: null }) },
-    from: () => query,
-    storage: { from: () => ({ createSignedUrls: async paths => { signedCount = paths.length; return { data: paths.map(path => ({ path, signedUrl: `https://test.invalid/${path}` })), error: null } } }) },
-  }
-  const result = await photos.listPhotos()
-  assert.equal(result.photos.length, 100)
-  assert.equal(result.total, 250)
-  assert.equal(result.hasMore, true)
-  assert.equal(signedCount, 100)
 })
 
 test('tarifas: un fallo de actualización conserva los últimos valores disponibles', async () => {

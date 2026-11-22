@@ -122,18 +122,6 @@
 .document-aside > section.bg-jungle-deep :focus-visible { outline-color: var(--site-sun); }
 .provider-information { border: 0; border-radius: 12px; padding: 24px; background: var(--site-sage); }
 
-.community-upload { border: 0; border-radius: 20px; }
-.community-upload > div:first-child { background: var(--site-sage); padding: 36px; }
-.community-upload > div:first-child > div:first-child > span { display: none; }
-.community-upload > div:last-child { padding: 20px 32px; border-bottom: 1px solid var(--site-line); }
-.community-upload h2 { font-size: 1.75rem; }
-.community-upload label[class] { font-size: var(--inner-label); }
-.community-upload .text-sm { font-size: var(--inner-detail); }
-.community-empty { border: 1px dashed var(--site-line-on-forest); border-radius: 16px; background: var(--site-paper); }
-.community-empty > span { display: none; }
-.community-empty .font-heading { font-size: 1.5rem; }
-.community-photo { border: 0; box-shadow: none; }
-.community-photo-author { display: block; padding: 10px 12px; background: var(--site-sage); font-size: .9375rem; color: var(--site-ink); }
 
 .animal-return { width: min(100% - 80px, 1200px); margin-inline: auto; padding-block: 16px; }
 .animal-intro { display: grid; grid-template-columns: 1fr 1.1fr; align-items: center; gap: 64px; padding-top: 48px; padding-bottom: 0; }
@@ -226,8 +214,6 @@
   .document-aside > section { padding: 24px; }
   .document-form legend[class] { font-size: 1.125rem; }
   .document-aside { margin-top: 8px; }
-  .community-upload > div:first-child { padding: 24px 20px; }
-  .community-upload > div:last-child { padding: 16px 20px; }
   .animal-intro { display: flex; flex-direction: column; align-items: stretch; gap: 24px; padding-top: 28px; }
   .animal-intro-copy { padding-block: 8px 0; }
   .animal-figure img { height: 280px; border-radius: 16px; }

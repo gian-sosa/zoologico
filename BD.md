@@ -10,7 +10,7 @@ No volver a ejecutar estos archivos manualmente sobre el proyecto ya migrado.
 | Tabla | Lectura | Escritura |
 |---|---|---|
 | `tariff_overrides` | Pública | Administradores autorizados mediante RLS |
-| `visitor_photos` | Público: publicadas; propietario: sus fotos; administrador: todas | Solo API del servidor |
+| `nosotros` | Pública | Solo administradores autorizados mediante RLS |
 | `discount_requests` | Solo administradores | Solo API del servidor |
 | `consumer_claims` | Solo administradores; no expone claves de idempotencia ni hashes | Alta solo desde API; actualización limitada a correo, acciones y respuesta |
 | `photo_admins` | Cada usuario consulta únicamente su propia membresía | Solo gestión confiable desde SQL/servidor |
@@ -22,48 +22,39 @@ una fila en `photo_admins`; las políticas son la barrera real de autorización.
 Se conserva el nombre histórico `discount_requests` para Mesa de Partes.
 El contenido educativo, mapa y cuestionarios siguen siendo estáticos.
 
-Las fotos publicadas exponen el autor, ID de propietario (UUID pseudónimo), ruta
-y estado necesarios para la interfaz actual, pero no correos ni datos de Auth.
-No publicar datos personales en el campo de autor.
+`nosotros` almacena `id`, `nombre`, `biografia`, `ocupacion`, `foto_path`,
+`created_at` y `updated_at`. El panel permite agregar, editar y eliminar perfiles.
+Nombre y ocupación admiten hasta 150 caracteres; la biografía, hasta 2000.
+Blog fue retirado: se eliminaron `visitor_photos`, su bucket vacío y `/api/photos`.
+Se conserva `photo_admins`, que autoriza todas las secciones administrativas.
 
-## Archivos privados
+## Archivos
 
-* `visitor-photos`: solo WebP, máximo 300 KiB. La API Node recodifica la imagen,
-  elimina metadatos y reserva el registro antes de subirla. Solo una foto aprobada
-  es accesible al público mediante URL firmada; el propietario/personal puede
-  consultar las fotos que le correspondan.
+* `nosotros`: bucket público, solo WebP, máximo 300 KiB. El administrador
+  selecciona JPG, PNG o WebP de hasta 10 MiB; el navegador valida y optimiza
+  los píxeles antes de subir. RLS limita altas y bajas a administradores e
+  impide eliminar fotos todavía referenciadas por un perfil.
 * `request-documents`: solo PDF, máximo 3 MiB. Solo el personal autorizado puede
   generar una URL de descarga, y únicamente después de completar la recepción.
-* No hay políticas de subida, modificación ni eliminación de objetos desde el
-  navegador. Estas operaciones usan las API existentes en `api/`.
+* Los documentos se suben y eliminan mediante la API del servidor. Las fotos
+  del personal se gestionan con Supabase Storage y la sesión del administrador.
 * Las URL firmadas son credenciales temporales: no registrarlas en logs ni
   compartirlas indebidamente. La revocación de un permiso no invalida una URL ya
-  emitida antes de su vencimiento (fotos: una hora; documentos: un minuto).
+  emitida antes de su vencimiento (documentos: un minuto).
 * La validación PDF existente **no es antivirus**. Para operación institucional,
   incorporar análisis de archivos antes de habilitar su descarga si se requiere.
 
-### Subida de visitantes y aprobación
+### Gestión del equipo
 
-El visitante selecciona originales JPG, PNG o WebP de hasta **10 MiB por archivo**
-(la interfaz los denomina 10 MB). Se validan tamaño, MIME y firma binaria antes de
-decodificar; no se aceptan SVG, GIF, vídeos ni documentos. El navegador convierte
-los píxeles a WebP de hasta 300 KiB antes del envío. El servidor no confía en MIME
-ni extensión: vuelve a decodificar y recodificar el WebP recibido con Sharp.
-El endpoint acepta **solo el archivo procesado**, no originales de 10 MB; así no
-se aumenta innecesariamente el límite del bucket ni se depende de aceptar cuerpos
-grandes en Vercel. El almacenamiento no conserva EXIF, GPS ni otros metadatos.
+La página `/nosotros` muestra únicamente perfiles reales registrados por el
+administrador; inicialmente presenta un estado vacío. El alta requiere nombre,
+ocupación, biografía y fotografía. Cada alta usa un UUID estable para que un
+reintento no duplique el perfil. Al reemplazar una foto se guarda primero el
+perfil y después se retira el archivo anterior. Las fotos sin referencia tras
+una interrupción pueden conciliarse mediante Storage API; no borrar objetos con SQL.
 
-La API reserva `uploading` y confirma `pending` después de Storage. Ninguna subida
-publica automáticamente. Solo `PATCH /api/photos?action=approve` con un usuario
-no anónimo, token verificado y membresía en `photo_admins` puede aprobar; registra
-`reviewed_by` y `reviewed_at`. El muro público consulta únicamente `published`.
-Esta aprobación es editorial: no hay un detector automático de contenido inapropiado.
-
-Ejecutar `npm run test:photos` con Node 22.18+ (recomendado Node 24). Las pruebas
-usan el runner integrado, Sharp y peticiones Supabase simuladas; no suben fotos
-reales. Cubren tamaño de originales, archivos disfrazados, recodificación, estado
-pendiente y denegación de aprobación a visitantes. La prueba del navegador usa un
-canvas simulado, por lo que no sustituye la prueba manual en el sitio desplegado.
+Pruebas: `npm run test:team`, `node scripts/verify-team-browser.mjs` y
+`supabase/tests/security.sql` (transaccional, termina con `ROLLBACK`).
 
 ## Configuración pendiente de despliegue
 
@@ -73,7 +64,7 @@ canvas simulado, por lo que no sustituye la prueba manual en el sitio desplegado
    es secreta: **nunca** colocarla en una variable `VITE_*`, repositorio o navegador.
    El MCP no proporciona esta clave; debe configurarla el responsable en el host.
 3. En Supabase Auth, configurar Google, las URL de redirección exactas de producción
-   y localhost, y las sesiones anónimas usadas para fotos/Mesa de Partes.
+    y localhost, y las sesiones anónimas usadas para Mesa de Partes.
    Habilitar CAPTCHA y límites de Auth para evitar creación masiva de identidades.
    **Estado comprobado:** Google y `anonymous_users` están habilitados. La opción
    de sesiones anónimas fue activada por el responsable en el Dashboard.
@@ -113,7 +104,7 @@ SQL confiable; no eliminar automáticamente el usuario ni los documentos asociad
 * Tarifas: IDs restringidos y precios entre S/ 0 y S/ 100 000, con dos decimales.
   No se duplican las tarifas base: la ausencia de un override conserva los valores
   definidos en `tickets.config.ts` y permite restablecerlos.
-* Cuotas iniciales: 12 reservas de fotos y 10 documentos por identidad/día
+* Cuotas: 10 documentos por identidad/día
   (`America/Lima`), incluidas subidas incompletas. Los contadores atómicos no se
   reinician al borrar una fila. No son protección suficiente ante muchas identidades:
   aplicar también CAPTCHA/rate limiting en el host de las API antes de producción.
@@ -138,13 +129,18 @@ temporales, cambia a los roles `anon`, `authenticated` y `service_role`, y final
 con `ROLLBACK`. No deja usuarios, reclamaciones, archivos ni tarifas de prueba y
 no consume numeración real del libro. Cualquier aserción fallida produce un error.
 
-Comprueba RLS, lectura pública de aprobadas, aislamiento de fotos pendientes,
-denegación de autoalta y publicación directa, privacidad de documentos/reclamos,
-cuotas, upsert administrativo, idempotencia, retención y buckets privados.
+Comprueba RLS, lectura pública de Nosotros, escritura exclusiva de administradores,
+denegación de autoalta, privacidad de documentos/reclamos, cuotas, upsert
+administrativo, idempotencia, retención y configuración de almacenamiento.
 No sustituye una prueba completa de Google OAuth, correo ni antivirus.
 
-Los advisors no detectaron problemas del esquema de seguridad. Queda el aviso
-preexistente de **protección contra contraseñas filtradas deshabilitada**, configurable
+Los permisos de Nosotros y la regresión de seguridad se verificaron con roles
+reales dentro de transacciones revertidas, incluyendo visitantes anónimos.
+El advisor señala políticas dirigidas a `authenticated` porque ese rol incluye
+sesiones anónimas; la autorización adicional `private.is_admin()` impide sus
+escrituras, como comprueban las pruebas:
+[detalle del aviso](https://supabase.com/docs/guides/database/database-advisors?queryGroups=lint&lint=0012_auth_allow_anonymous_sign_ins).
+Continúa el aviso preexistente de **protección contra contraseñas filtradas deshabilitada**, configurable
 en Auth según el plan: [guía oficial](https://supabase.com/docs/guides/auth/password-security#password-strength-and-leaked-password-protection).
 Los índices recién creados pueden aparecer como «sin uso» hasta que haya tráfico;
 no eliminarlos solo por ese aviso inicial: [explicación del advisor](https://supabase.com/docs/guides/database/database-linter?lint=0005_unused_index).

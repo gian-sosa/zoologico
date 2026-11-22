@@ -41,10 +41,6 @@
       "destination": "/api/index?__route=fauna-media"
     },
     {
-      "source": "/api/photos",
-      "destination": "/api/index?__route=photos"
-    },
-    {
       "source": "/api/documents",
       "destination": "/api/index?__route=documents"
     },

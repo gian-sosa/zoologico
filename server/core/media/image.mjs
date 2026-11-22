@@ -1,7 +1,6 @@
 import sharp from 'sharp'
 
-import { MAX_PHOTO_BYTES } from '../domain/photo.mjs'
-export { MAX_PHOTO_BYTES } from '../domain/photo.mjs'
+export const MAX_PHOTO_BYTES = 300 * 1024
 sharp.cache(false)
 sharp.concurrency(1)
 

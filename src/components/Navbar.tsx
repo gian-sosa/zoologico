@@ -9,7 +9,7 @@ const links = [
   { to: '/', label: 'Inicio', match: (p: string) => p === '/' },
   { to: '/entradas', label: 'Entradas', match: (p: string) => p.startsWith('/entradas') },
   { to: '/explorar', label: 'Explorar', match: (p: string) => p.startsWith('/explorar') || p === '/explora' || p.startsWith('/mapa') || p.startsWith('/croquis') || p.startsWith('/fauna') },
-  { to: '/blog', label: 'Blog', match: (p: string) => p.startsWith('/blog') },
+  { to: '/nosotros', label: 'Nosotros', match: (p: string) => p.startsWith('/nosotros') },
 ]
 
 export default function Navbar() {

@@ -78,7 +78,7 @@ test('conservación: el CMS conserva las categorías nuevas al validar y guardar
 })
 
 test('conservación: la actualización SQL coincide con las 57 fichas y sus fuentes', () => {
-  const sql = readFileSync(new URL('../supabase/migrations/20261118030332_fauna_conservation_review.sql', import.meta.url), 'utf8')
+  const sql = readFileSync(new URL('../supabase/migrations/20261118030332_fauna_conservation_review.sql', import.meta.url), 'utf8').replaceAll('\r\n', '\n')
   const literal = value => value == null ? 'null' : `'${value.replaceAll("'", "''")}'`
   const expectedRows = animals.map(a => `  (${[a.slug, a.scientificName, a.conservationStatus, a.statusLevel, conservationReviews[a.slug].sourceUrl ?? null].map(literal).join(', ')})`).join(',\n')
   assert.ok(sql.includes(expectedRows))
