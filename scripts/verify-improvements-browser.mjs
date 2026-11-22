@@ -4,6 +4,7 @@ import { mkdir } from 'node:fs/promises'
 import { join } from 'node:path'
 import { chromium } from 'playwright'
 import { createServer } from 'vite'
+import { saveBrowserFailure } from './browser-evidence.mjs'
 
 const server = process.env.TEST_BASE_URL ? null : await createServer({ server: { host: '127.0.0.1', port: 0 } })
 await server?.listen()
@@ -12,6 +13,7 @@ assert.ok(['127.0.0.1', 'localhost', '[::1]'].includes(new URL(base).hostname), 
 let browser
 const failures = []
 const checks = []
+const browserLog = []
 const screenshots = process.env.TEST_SCREENSHOT_DIR
 if (screenshots) await mkdir(screenshots, { recursive: true })
 
@@ -59,6 +61,7 @@ export const getSupabase = () => client;
 
 async function fixture({ admin = false, tariffError = false, teamError = false, reducedMotion = 'reduce' } = {}) {
   const context = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion, serviceWorkers: 'block' })
+  if (screenshots) await context.tracing.start({ screenshots: true, snapshots: true })
   await context.addInitScript(value => { window.__fixture = value }, { admin, tariffError, teamError })
   const state = { tariffFailure: false, claimsFailure: true, writes: [] }
   await context.route('**/*', async route => {
@@ -80,6 +83,12 @@ async function fixture({ admin = false, tariffError = false, teamError = false, 
   const page = await context.newPage()
   page.setDefaultTimeout(10000)
   page.on('pageerror', error => failures.push(error.message))
+  page.on('console', message => {
+    if (message.type() === 'error') {
+      browserLog.push(message.text())
+      if (browserLog.length > 100) browserLog.shift()
+    }
+  })
   return { context, page, state }
 }
 
@@ -112,13 +121,17 @@ try {
   const admin = await fixture({ admin: true, tariffError: true })
   await admin.page.goto(`${base}/administracion/panel`)
   await admin.page.getByRole('button', { name: 'Tarifas', exact: true }).click()
-  const save = admin.page.getByRole('button', { name: 'Guardar tarifas', exact: true })
-  await admin.page.getByRole('button', { name: 'Reintentar carga de tarifas' }).waitFor()
+  const tariffs = admin.page.getByRole('region', { name: 'Gestión de tarifas', exact: true })
+  // Identificar acciones por su función, no por textos que cambian con el diseño.
+  const save = tariffs.getByRole('button').and(tariffs.getByTestId('tariff-save'))
+  const retry = tariffs.getByRole('button').and(tariffs.getByTestId('tariff-retry'))
+  await tariffs.getByRole('alert').filter({ hasText: 'No se pudieron cargar las tarifas vigentes' }).waitFor()
+  await retry.waitFor()
   assert.equal(await save.isDisabled(), true)
   assert.equal(await admin.page.locator('#price-adulto').inputValue(), '')
   await verifyViewport(admin.page, 'tarifas-error')
   await admin.page.evaluate(() => { window.__fixture.tariffError = false })
-  await admin.page.getByRole('button', { name: 'Reintentar carga de tarifas' }).click()
+  await retry.click()
   await admin.page.waitForFunction(() => !document.querySelector('#price-adulto').disabled)
   await admin.page.locator('#price-adulto').fill('9.25')
   await admin.page.getByRole('button', { name: 'Resumen', exact: true }).click()
@@ -336,6 +349,9 @@ try {
   await visitor.context.close()
   assert.deepEqual(failures, [])
   console.log(JSON.stringify({ checks, pageErrors: failures, widths: [320, 390, 768, 1440], remoteWrites: false }, null, 2))
+} catch (error) {
+  await saveBrowserFailure(browser, screenshots, error, { checks, pageErrors: failures, consoleErrors: browserLog })
+  throw error
 } finally {
   await browser?.close()
   await server?.close()

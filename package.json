@@ -7,6 +7,7 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "lint": "oxlint src server api shared tests scripts vite.config.ts",
+    "check": "npm run build && npm run lint && npm test && npm run test:browser",
     "test": "node --test tests/*.test.mjs server/*.test.mjs",
     "optimize:animals": "node scripts/optimize-animal-images.mjs",
     "test:team": "node --test tests/team.test.mjs",
