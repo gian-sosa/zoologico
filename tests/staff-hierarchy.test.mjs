@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { GENERAL, ADMIN, COLLABORATOR, canAssign, canRevoke, validEmail } from '../server/modules/staff/hierarchy.mjs'
+import { GENERAL, ADMIN, COLLABORATOR, canAssign, canRevoke, validEmail } from '../server/modules/staff/domain/hierarchy.mjs'
 
 test('solo un nivel superior puede invitar o revocar un nivel inferior',()=>{
   assert.equal(canAssign(GENERAL,ADMIN),true)

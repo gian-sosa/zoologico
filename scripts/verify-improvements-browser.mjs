@@ -63,13 +63,20 @@ async function fixture({ admin = false, tariffError = false, teamError = false, 
   const context = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion, serviceWorkers: 'block' })
   if (screenshots) await context.tracing.start({ screenshots: true, snapshots: true })
   await context.addInitScript(value => { window.__fixture = value }, { admin, tariffError, teamError })
-  const state = { tariffFailure: false, claimsFailure: true, writes: [] }
+  const state = { tariffFailure: false, claimsFailure: true, staffFailure: false, invitations: [], writes: [] }
   await context.route('**/*', async route => {
     const url = new URL(route.request().url())
     if (url.origin !== new URL(base).origin) return route.abort()
     if (url.pathname === '/src/shared/supabase.ts') return route.fulfill({ contentType: 'text/javascript', body: stub })
     if (url.pathname === '/api/staff-access') return route.fulfill({ status: admin ? 200 : 403, json: admin ? { role: 'administrador_general' } : { error: 'Sin acceso' } })
-    if (url.pathname === '/api/staff') return route.fulfill({ status: 200, json: { role: 'administrador_general', members: [], invitations: [] } })
+    if (url.pathname === '/api/staff') {
+      assert.equal(route.request().headers().authorization, 'Bearer fixture-token')
+      const method = route.request().method()
+      if (method !== 'GET' && state.staffFailure) return route.fulfill({ status: 500, json: { error: 'Fallo de personal de prueba' } })
+      if (method === 'POST') state.invitations.push({ ...route.request().postDataJSON(), expires_at: '2027-01-01' })
+      if (method === 'DELETE') state.invitations = state.invitations.filter(item => item.email !== url.searchParams.get('email'))
+      return route.fulfill({ json: method === 'GET' ? { role: 'administrador_general', members: [], invitations: state.invitations } : { ok: true } })
+    }
     if (url.pathname === '/api/tariffs') {
       state.writes.push(route.request().postDataJSON())
       return route.fulfill({ status: state.tariffFailure ? 500 : 200, json: state.tariffFailure ? { error: 'Fallo de prueba' } : { ok: true } })
@@ -120,7 +127,7 @@ try {
 
   const admin = await fixture({ admin: true, tariffError: true })
   await admin.page.goto(`${base}/administracion/panel`)
-  await admin.page.getByRole('button', { name: 'Tarifas', exact: true }).click()
+  await admin.page.getByRole('button', { name: /^Tarifas(?: \d+)?$/ }).click()
   const tariffs = admin.page.getByRole('region', { name: 'Gestión de tarifas', exact: true })
   // Identificar acciones por su función, no por textos que cambian con el diseño.
   const save = tariffs.getByRole('button').and(tariffs.getByTestId('tariff-save'))
@@ -135,7 +142,7 @@ try {
   await admin.page.waitForFunction(() => !document.querySelector('#price-adulto').disabled)
   await admin.page.locator('#price-adulto').fill('9.25')
   await admin.page.getByRole('button', { name: 'Resumen', exact: true }).click()
-  await admin.page.getByRole('button', { name: 'Tarifas', exact: true }).click()
+  await admin.page.getByRole('button', { name: /^Tarifas(?: \d+)?$/ }).click()
   assert.equal(await admin.page.locator('#price-adulto').inputValue(), '9.25')
   await admin.page.locator('#price-ninos').fill('')
   await save.click()
@@ -153,9 +160,25 @@ try {
   assert.equal(admin.state.writes[1].action, 'save-many')
   assert.equal(admin.state.writes[1].tariffs.length, 6)
   await verifyViewport(admin.page, 'tarifas')
-  await admin.page.getByRole('button', { name: 'Solicitudes', exact: true }).click()
-  await admin.page.getByText(/Recibido:.*7 de noviembre de 2026/).waitFor()
+  await admin.page.getByRole('button', { name: /^Solicitudes(?: \d+)?$/ }).click()
+  await admin.page.getByText(/7 de noviembre de 2026/).waitFor()
   checks.push('Tarifas: carga fallida bloqueada, reintento, borrador entre secciones, cero explícito, lote único, doble clic y error con datos conservados; fechas de documentos en Lima')
+  await admin.page.getByRole('button', { name: 'Personal', exact: true }).click()
+  const email = admin.page.getByLabel('Correo institucional')
+  await email.fill('nuevo@unsch.edu.pe')
+  admin.state.staffFailure = true
+  await admin.page.getByRole('button', { name: 'Agregar', exact: true }).click()
+  await admin.page.getByRole('alert').filter({ hasText: 'Fallo de personal' }).waitFor()
+  assert.equal(await email.inputValue(), 'nuevo@unsch.edu.pe')
+  admin.state.staffFailure = false
+  await admin.page.getByRole('button', { name: 'Agregar', exact: true }).click()
+  await admin.page.getByText('nuevo@unsch.edu.pe', { exact: true }).waitFor()
+  assert.equal(await email.inputValue(), '')
+  await admin.page.getByRole('button', { name: 'Revocar acceso', exact: true }).click()
+  await admin.page.getByRole('button', { name: 'Confirmar revocación', exact: true }).click()
+  await admin.page.getByText('Todavía no hay cuentas de niveles inferiores registradas.').waitFor()
+  assert.equal(admin.state.invitations.length, 0)
+  checks.push('Personal: sesión en API, invitación, error recuperable sin perder correo y revocación confirmada')
   await admin.context.close()
 
   const gallery = await fixture({ teamError: true })

@@ -9,4 +9,4 @@ export const validStaffRole = role => Object.hasOwn(rank, role)
 export const canAssign = (actor, next) => isManager(actor) && next !== GENERAL && validStaffRole(next) && rank[next] > rank[actor]
 export const canRevoke = (actor, target) => isManager(actor) && validStaffRole(target) && rank[target] > rank[actor]
 export const validEmail = email => typeof email === 'string'
-  && /^[a-z0-9._%+\-]+@unsch\.edu\.pe$/.test(email)
+  && /^[a-z0-9._%+-]+@unsch\.edu\.pe$/.test(email)

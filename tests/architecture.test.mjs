@@ -50,6 +50,9 @@ test('arquitectura: dominio puro, aplicación sin adaptadores y presentación si
     const file = name(path)
     if (!file.startsWith('server/modules/')) continue
     const layer = file.split('/')[3]
+    if (file.endsWith('/index.mjs') && file.split('/').length === 4) {
+      assert.doesNotMatch(source, /\bdb\.(from|rpc|storage|auth)\b|\b(req|res)\./, `La composición no debe contener controladores ni consultas: ${file}`)
+    }
     for (const target of graph.get(path)) {
       const destination = name(target)
       if (layer === 'domain') assert.ok(destination.includes('/domain/') || destination.startsWith('shared/'), `${file} -> ${destination}`)

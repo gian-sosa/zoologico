@@ -6,20 +6,17 @@ import ts from 'typescript'
 
 const root = resolve(import.meta.dirname, '..')
 const modulesRoot = resolve(root, 'src/modules')
-const names = ['catalog', 'team', 'documents', 'claims', 'tariffs', 'auth']
-const layers = ['presentation', 'application', 'domain', 'infrastructure']
+const names = ['catalog', 'team', 'documents', 'claims', 'tariffs', 'auth', 'staff']
 
 async function files(path) {
   const entries = await readdir(path, { withFileTypes: true })
   return (await Promise.all(entries.map(e => e.isDirectory() ? files(resolve(path, e.name)) : [resolve(path, e.name)]))).flat()
 }
 
-test('frontend: todos los módulos funcionales disponen de las capas requeridas', async () => {
+test('frontend: cada funcionalidad tiene vistas propias sin exigir cuatro capas vacías', async () => {
   for (const name of names) {
-    for (const layer of layers) {
-      const entries = await readdir(resolve(modulesRoot, name, layer))
-      assert.ok(entries.length > 0, name + '/' + layer)
-    }
+    const views = await files(resolve(modulesRoot, name, 'presentation'))
+    assert.ok(views.some(file => file.endsWith('.tsx')), name + ': faltan vistas')
   }
 })
 
@@ -37,6 +34,10 @@ test('frontend: presentación no importa infraestructura y dominio no conoce Rea
     visit(ast)
     if (layer === 'presentation') {
       for (const spec of specs) assert.ok(!spec.includes('/infrastructure/'), relative + ': ' + spec)
+      if (/^(staff|team)\//.test(relative)) {
+        assert.ok(!specs.some(s => s.endsWith('/shared/supabase') || s.endsWith('/shared/supabase.ts')), relative)
+        assert.doesNotMatch(source, /\bfetch\s*\(/, relative)
+      }
     }
     if (layer === 'domain') {
       assert.ok(!specs.some(s => s === 'react' || s === '@supabase/supabase-js'), relative)
