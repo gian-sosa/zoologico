@@ -8,12 +8,14 @@ import { attachmentUrl } from '../modules/documents/application/index'
 import { useDocumentRequests } from '../modules/documents/application/index'
 import { useAuth } from '../modules/auth/application/index'
 import { getUserFullName } from '../features/auth/user-name'
+import { roleLabel, isManager } from '../features/auth/roles'
+import StaffManagement from '../modules/staff/presentation/StaffManagement'
 import { formatDateES } from '../shared/format'
 
 const FaunaManager = lazy(() => import('../modules/catalog/presentation/FaunaManager'))
 const ClaimsInbox = lazy(() => import('../modules/claims/presentation/ClaimsInbox'))
 
-type Tab = 'resumen' | 'entradas' | 'solicitudes' | 'reclamaciones' | 'comunidad' | 'animales' | 'cuenta'
+type Tab = 'resumen' | 'entradas' | 'solicitudes' | 'reclamaciones' | 'comunidad' | 'animales' | 'personal' | 'cuenta'
 
 const TABS: { id: Tab; label: string }[] = [
   { id: 'resumen', label: 'Resumen' },
@@ -22,6 +24,7 @@ const TABS: { id: Tab; label: string }[] = [
   { id: 'reclamaciones', label: 'Reclamaciones' },
   { id: 'comunidad', label: 'Blog' },
   { id: 'animales', label: 'Fauna' },
+  { id: 'personal', label: 'Personal' },
   { id: 'cuenta', label: 'Cuenta' },
 ]
 
@@ -35,8 +38,8 @@ function Card({ label, value, hint }: { label: string; value: string; hint?: str
   )
 }
 
-export default function AdminDashboardPage() {
-  const { user, logout, loggingOut, logoutError } = useAuth()
+function ManagementDashboard() {
+  const { user, role, logout, loggingOut, logoutError } = useAuth()
   const fullName = getUserFullName(user)
   const navigate = useNavigate()
   const [tab, setTab] = useState<Tab>('resumen')
@@ -123,7 +126,7 @@ export default function AdminDashboardPage() {
             Panel de gestión
           </h1>
           <p className="mt-2 text-sm text-muted-foreground">
-            Hola <strong className="text-foreground">{fullName}</strong> · Rol administrador
+            Hola <strong className="text-foreground">{fullName}</strong> · {roleLabel(role)}
           </p>
         </div>
         <button
@@ -140,7 +143,7 @@ export default function AdminDashboardPage() {
 
       {/* Tabs */}
       <nav aria-label="Secciones del panel" className="admin-tabs mt-8 flex flex-wrap gap-2">
-        {TABS.map((t) => (
+        {TABS.filter(t => t.id !== 'personal' || isManager(role)).map((t) => (
           <button
             key={t.id}
             type="button"
@@ -314,6 +317,8 @@ export default function AdminDashboardPage() {
         {tab === 'animales' && <FaunaManager onEditingChange={setFaunaEditing}/>}
       </Suspense>
 
+      {tab === 'personal' && isManager(role) && <StaffManagement role={role} />}
+
       {tab === 'cuenta' && (
         <section aria-label="Cuenta" className="mt-6 max-w-md rounded-3xl border border-border bg-card p-6 sm:p-8">
           <h2 className="font-heading text-lg font-semibold text-foreground">Sesión actual</h2>
@@ -324,7 +329,7 @@ export default function AdminDashboardPage() {
             </div>
             <div className="flex justify-between gap-2">
               <dt className="text-muted-foreground">Rol</dt>
-              <dd className="font-semibold text-foreground">administrador</dd>
+              <dd className="font-semibold text-foreground">{roleLabel(role)}</dd>
             </div>
           </dl>
           <p className="mt-3 text-xs leading-relaxed text-muted-foreground">
@@ -342,4 +347,27 @@ export default function AdminDashboardPage() {
       )}
     </main>
   )
+}
+
+function CollaboratorDashboard() {
+  const { role, user, logout, loggingOut } = useAuth()
+  const navigate = useNavigate()
+  return (
+    <main className="inner-container py-10">
+      <section className="max-w-2xl rounded-3xl border border-border bg-card p-6 sm:p-9">
+        <h1 className="font-heading text-3xl font-bold text-foreground">Acceso del personal</h1>
+        <p className="mt-3 text-muted-foreground">Bienvenido, {getUserFullName(user)}.</p>
+        <p className="mt-2 text-sm text-muted-foreground">Tu rol es <strong>{roleLabel(role)}</strong>. Las funciones administrativas están reservadas para los administradores del zoológico. Las funciones específicas de colaboradores se habilitarán cuando estén definidas.</p>
+        <p className="mt-5 text-sm text-foreground">Cuenta: {user?.email}</p>
+        <button type="button" disabled={loggingOut} className="mt-6 rounded-full bg-primary px-6 py-3 text-on-primary" onClick={async () => {
+          if (await logout()) navigate('/', { replace: true })
+        }}>{loggingOut ? 'Cerrando sesión…' : 'Cerrar sesión'}</button>
+      </section>
+    </main>
+  )
+}
+
+export default function AdminDashboardPage() {
+  const { role } = useAuth()
+  return role === 'colaborador' ? <CollaboratorDashboard/> : <ManagementDashboard/>
 }

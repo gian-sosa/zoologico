@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../features/auth/auth.context'
 import { MapPinIcon } from './icons'
+import { isStaff } from '../features/auth/roles'
 import './Navbar.css'
 
 const links = [
@@ -19,7 +20,7 @@ export default function Navbar() {
   const { pathname } = useLocation()
   const navigate = useNavigate()
   const { role, logout, loggingOut } = useAuth()
-  const isAdmin = role === 'administrador'
+  const isAdmin = isStaff(role)
   const isHome = pathname === '/'
   const navigationLinks = isAdmin
     ? [...links, { to: '/administracion/panel', label: 'Panel', match: (p: string) => p.startsWith('/administracion') }]

@@ -21,6 +21,8 @@ test('Vite: rutas SPA y API unificada funcionan sin enviar configuración privad
     assert.equal((await fetch(base + '/api/photos', { method: 'PUT' })).status, 405)
     assert.equal((await fetch(base + '/api/documents', { method: 'POST' })).status, 503)
     assert.equal((await fetch(base + '/api/tariffs', { method: 'POST' })).status, 503)
+    assert.equal((await fetch(base + '/api/staff')).status, 503)
+    assert.equal((await fetch(base + '/api/staff-access', { method: 'POST' })).status, 503)
     assert.equal((await fetch(base + '/api/no-existe')).status, 404)
     const settings = await (await fetch(base + '/api/claims')).json()
     assert.equal(settings.ready, false)

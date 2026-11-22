@@ -5,6 +5,7 @@ import { useLocation, useNavigate } from 'react-router-dom'
 import AppRouter from './app/router'
 import { consumePostLoginNext, useAuth } from './features/auth/auth.context'
 import RouteMetadata from './app/RouteMetadata'
+import { isStaff } from './features/auth/roles'
 
 /**
  * Tras volver de Google, Supabase puede aterrizar en cualquier ruta
@@ -17,7 +18,7 @@ function PostLoginRedirect() {
   const navigate = useNavigate()
 
   useEffect(() => {
-    if (loading || logoutError || role !== 'administrador') return
+    if (loading || logoutError || !isStaff(role)) return
     const next = consumePostLoginNext()
     if (next && location.pathname !== next) {
       navigate(next, { replace: true })
