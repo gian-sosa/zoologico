@@ -3,6 +3,7 @@ import { Navigate, useLocation } from 'react-router-dom'
 import PageHeader from '../../../components/PageHeader.tsx'
 import { useAuth } from '../application/index'
 import { safePostLoginPath } from '../../../features/auth/redirect'
+import { isStaff } from '../../../features/auth/roles'
 
 function GoogleIcon() {
   return (
@@ -35,7 +36,7 @@ export default function AdminLoginPage() {
 
   const destination = safePostLoginPath(location.state?.from)
 
-  if (!loading && role === 'administrador' && !logoutError) {
+  if (!loading && isStaff(role) && !logoutError) {
     return <Navigate to={destination} replace />
   }
 

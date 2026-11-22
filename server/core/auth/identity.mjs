@@ -10,7 +10,7 @@ export function createIdentity(db) {
       return user
     },
     async membership(userId) {
-      const { data, error } = await db.from('photo_admins').select('user_id').eq('user_id', userId).maybeSingle()
+      const { data, error } = await db.from('photo_admins').select('user_id,role').eq('user_id', userId).in('role', ['administrador_general', 'administrador_zoologico']).maybeSingle()
       if (error) throw error
       return data
     },

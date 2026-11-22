@@ -65,6 +65,8 @@ async function fixture({ admin = false, tariffError = false, teamError = false, 
     const url = new URL(route.request().url())
     if (url.origin !== new URL(base).origin) return route.abort()
     if (url.pathname === '/src/shared/supabase.ts') return route.fulfill({ contentType: 'text/javascript', body: stub })
+    if (url.pathname === '/api/staff-access') return route.fulfill({ status: admin ? 200 : 403, json: admin ? { role: 'administrador_general' } : { error: 'Sin acceso' } })
+    if (url.pathname === '/api/staff') return route.fulfill({ status: 200, json: { role: 'administrador_general', members: [], invitations: [] } })
     if (url.pathname === '/api/tariffs') {
       state.writes.push(route.request().postDataJSON())
       return route.fulfill({ status: state.tariffFailure ? 500 : 200, json: state.tariffFailure ? { error: 'Fallo de prueba' } : { ok: true } })

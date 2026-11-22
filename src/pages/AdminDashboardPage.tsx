@@ -8,6 +8,8 @@ import { useDocumentRequests } from '../modules/documents/application/index'
 import { useAuth } from '../modules/auth/application/index'
 import { useTeam } from '../modules/team/application/index'
 import { getUserFullName } from '../features/auth/user-name'
+import { roleLabel, isManager } from '../features/auth/roles'
+import StaffManagement from '../modules/staff/presentation/StaffManagement'
 import { formatDateES } from '../shared/format'
 import {
   AlertCircleIcon,
@@ -36,7 +38,7 @@ const FaunaManager = lazy(() => import('../modules/catalog/presentation/FaunaMan
 const ClaimsInbox = lazy(() => import('../modules/claims/presentation/ClaimsInbox'))
 const TeamManager = lazy(() => import('../modules/team/presentation/TeamManager'))
 
-type Tab = 'resumen' | 'animales' | 'entradas' | 'solicitudes' | 'reclamaciones' | 'nosotros' | 'cuenta'
+type Tab = 'resumen' | 'animales' | 'entradas' | 'solicitudes' | 'reclamaciones' | 'nosotros' | 'personal' | 'cuenta'
 
 interface TabConfig {
   id: Tab
@@ -99,8 +101,8 @@ function MetricCard({
   )
 }
 
-export default function AdminDashboardPage() {
-  const { user, logout, loggingOut, logoutError } = useAuth()
+function ManagementDashboard() {
+  const { user, role, logout, loggingOut, logoutError } = useAuth()
   const fullName = getUserFullName(user)
   const navigate = useNavigate()
   const [tab, setTab] = useState<Tab>('resumen')
@@ -255,6 +257,16 @@ export default function AdminDashboardPage() {
       badge: teamMembers.length || undefined,
       description: 'Equipo institucional del zoológico',
     },
+    ...(isManager(role)
+      ? [
+          {
+            id: 'personal' as const,
+            label: 'Personal',
+            icon: ShieldCheckIcon,
+            description: 'Gestión jerárquica y accesos del personal',
+          },
+        ]
+      : []),
     {
       id: 'cuenta',
       label: 'Cuenta',
@@ -326,7 +338,7 @@ export default function AdminDashboardPage() {
               <p className="mt-1.5 text-sm text-muted-foreground">
                 Conectado como <strong className="font-semibold text-foreground">{fullName}</strong>{' '}
                 <span className="inline-flex items-center rounded-md bg-muted px-2 py-0.5 text-xs font-medium text-muted-foreground">
-                  Rol administrador
+                  {roleLabel(role)}
                 </span>
               </p>
             </div>
@@ -951,6 +963,13 @@ export default function AdminDashboardPage() {
         {tab === 'animales' && <FaunaManager onEditingChange={setFaunaEditing} />}
       </Suspense>
 
+      {/* TAB: PERSONAL (STAFF & HIERARCHY MANAGEMENT) */}
+      {tab === 'personal' && isManager(role) && (
+        <section aria-label="Gestión de personal y jerarquía" className="mt-8">
+          <StaffManagement role={role} />
+        </section>
+      )}
+
       {/* TAB 7: CUENTA (PROFILE & SESSION SETTINGS) */}
       {tab === 'cuenta' && (
         <section
@@ -964,14 +983,14 @@ export default function AdminDashboardPage() {
             <div>
               <div className="flex items-center gap-2">
                 <span className="rounded-md bg-emerald-100 px-2.5 py-0.5 text-xs font-bold text-emerald-800">
-                  Superadmin
+                  {roleLabel(role)}
                 </span>
                 <span className="text-xs text-muted-foreground">Sesión local activa</span>
               </div>
               <h2 className="mt-1 font-heading text-xl font-bold text-foreground sm:text-2xl">
                 {fullName}
               </h2>
-              <p className="text-xs text-muted-foreground">Acceso de administración general</p>
+              <p className="text-xs text-muted-foreground">{user?.email ?? 'Acceso administrativo'}</p>
             </div>
           </div>
 
@@ -987,7 +1006,7 @@ export default function AdminDashboardPage() {
                 </div>
                 <div className="flex justify-between gap-4">
                   <dt className="text-muted-foreground">Rol en el sistema</dt>
-                  <dd className="font-semibold text-foreground">administrador</dd>
+                  <dd className="font-semibold text-foreground text-right">{roleLabel(role)}</dd>
                 </div>
                 <div className="flex justify-between gap-4">
                   <dt className="text-muted-foreground">Permisos</dt>
@@ -1029,4 +1048,27 @@ export default function AdminDashboardPage() {
       )}
     </main>
   )
+}
+
+function CollaboratorDashboard() {
+  const { role, user, logout, loggingOut } = useAuth()
+  const navigate = useNavigate()
+  return (
+    <main className="inner-container py-10">
+      <section className="max-w-2xl rounded-3xl border border-border bg-card p-6 sm:p-9">
+        <h1 className="font-heading text-3xl font-bold text-foreground">Acceso del personal</h1>
+        <p className="mt-3 text-muted-foreground">Bienvenido, {getUserFullName(user)}.</p>
+        <p className="mt-2 text-sm text-muted-foreground">Tu rol es <strong>{roleLabel(role)}</strong>. Las funciones administrativas están reservadas para los administradores del zoológico. Las funciones específicas de colaboradores se habilitarán cuando estén definidas.</p>
+        <p className="mt-5 text-sm text-foreground">Cuenta: {user?.email}</p>
+        <button type="button" disabled={loggingOut} className="mt-6 rounded-full bg-primary px-6 py-3 text-on-primary" onClick={async () => {
+          if (await logout()) navigate('/', { replace: true })
+        }}>{loggingOut ? 'Cerrando sesión…' : 'Cerrar sesión'}</button>
+      </section>
+    </main>
+  )
+}
+
+export default function AdminDashboardPage() {
+  const { role } = useAuth()
+  return role === 'colaborador' ? <CollaboratorDashboard/> : <ManagementDashboard/>
 }
