@@ -113,7 +113,7 @@ export default function TariffEditor({ onBusyChange }: { onBusyChange: (busy: bo
                 className="inline-flex items-center gap-1.5 rounded-xl border border-border px-3.5 py-2 text-xs font-semibold text-primary hover:bg-muted"
               >
                 <RefreshIcon className="size-3.5" />
-                <span>Reintentar carga</span>
+                <span>Reintentar carga de tarifas</span>
               </button>
             )}
           </div>
@@ -189,7 +189,7 @@ export default function TariffEditor({ onBusyChange }: { onBusyChange: (busy: bo
             className="inline-flex items-center gap-2 rounded-xl bg-primary px-6 py-3 text-sm font-semibold text-on-primary shadow-sm transition-opacity hover:opacity-95 focus-visible:outline-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-50"
           >
             <TicketIcon className="size-4" />
-            <span>{saving ? 'Guardando tarifas…' : 'Guardar y publicar tarifas'}</span>
+            <span>{saving ? 'Guardando tarifas…' : 'Guardar tarifas'}</span>
           </button>
 
           <button
