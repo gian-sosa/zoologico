@@ -10,7 +10,7 @@ const AnimalPage = lazy(() => import('../modules/catalog/presentation/AnimalPage
 const TicketsPage = lazy(() => import('../modules/tariffs/presentation/TicketsPage'))
 const MesaDePartesPage = lazy(() => import('../modules/documents/presentation/MesaDePartesPage'))
 const ClaimsPage = lazy(() => import('../modules/claims/presentation/ClaimsPage'))
-const CommunityPage = lazy(() => import('../modules/photos/presentation/CommunityPage'))
+const NosotrosPage = lazy(() => import('../modules/team/presentation/NosotrosPage'))
 const MapaPage = lazy(() => import('../modules/catalog/presentation/MapaPage'))
 const AdminLoginPage = lazy(() => import('../modules/auth/presentation/AdminLoginPage'))
 const AdminDashboardPage = lazy(() => import('../pages/AdminDashboardPage'))
@@ -42,11 +42,10 @@ export default function AppRouter() {
           <Route path="mesadepartes" element={<MesaDePartesPage />} />
           <Route path="mesa-de-partes" element={<Navigate to="/mesadepartes" replace />} />
           <Route path="libro-de-reclamaciones" element={<ClaimsPage />} />
-          <Route path="blog" element={<CommunityPage />} />
+          <Route path="nosotros" element={<NosotrosPage />} />
           {/* Redirecciones desde rutas anteriores */}
           <Route path="animales" element={<Navigate to="/explorar#fauna" replace />} />
           <Route path="animales/:slug" element={<LegacyAnimalRedirect />} />
-          <Route path="comunidad" element={<Navigate to="/blog" replace />} />
           {/* Administración (rol administrador) */}
           <Route path="administracion" element={<AdminLoginPage />} />
           <Route

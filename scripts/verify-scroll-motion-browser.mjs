@@ -1,4 +1,4 @@
-// Navegador real con catálogo y fotos simulados; no realiza escrituras ni peticiones externas.
+// Navegador real con catálogo simulado; no realiza escrituras ni peticiones externas.
 import assert from 'node:assert/strict'
 import { mkdir } from 'node:fs/promises'
 import { join } from 'node:path'
@@ -24,15 +24,11 @@ export const getSupabase = () => ({
     onAuthStateChange: () => ({ data: { subscription: { unsubscribe() {} } } }),
   },
   from(table) {
-    let start = 0, end = 11;
     return {
       select() { return this; }, eq() { return this; }, neq() { return this; }, order() { return this; },
-      range(a, b) { start = a; end = b; return this; },
+      range() { return this; },
       then(resolve, reject) {
-        const data = table === 'visitor_photos'
-          ? Array.from({ length: 24 }, (_, i) => ({ id: String(i), author: 'Visitante ' + i, owner_id: 'otro', object_path: i + '.webp', status: 'published', deletion_requested: false })).slice(start, end + 1)
-          : [];
-        return Promise.resolve({ data, count: table === 'visitor_photos' ? 24 : 0, error: null }).then(resolve, reject);
+        return Promise.resolve({ data: [], count: 0, error: null }).then(resolve, reject);
       },
     };
   },
@@ -73,7 +69,6 @@ async function fixture(width, reducedMotion = 'no-preference', fallback = false)
 async function open(page, path) {
   await page.goto(`${base}${path}`, { waitUntil: 'domcontentloaded' })
   await page.locator('main h1').waitFor()
-  if (path.startsWith('/blog')) await page.locator('.community-photo').first().waitFor()
   await page.evaluate(async () => { await document.fonts.ready })
 }
 
@@ -97,11 +92,11 @@ async function finish(page) {
 try {
   browser = await chromium.launch({ headless: true, ...(process.env.PLAYWRIGHT_CHANNEL ? { channel: process.env.PLAYWRIGHT_CHANNEL } : {}) })
   for (const width of [1440, 390, 320]) {
-    for (const path of ['/entradas', '/explorar', '/blog']) {
+    for (const path of ['/entradas', '/explorar']) {
       const { context, page } = await fixture(width)
       await open(page, path)
       if (screenshots) {
-        const selector = path === '/entradas' ? '.tickets-journey' : path === '/explorar' ? '.explore-fauna-heading' : '.community-photo:nth-child(7)'
+        const selector = path === '/entradas' ? '.tickets-journey' : '.explore-fauna-heading'
         await page.locator(selector).evaluate(el => window.scrollTo({ top: el.getBoundingClientRect().top + scrollY - 140, behavior: 'instant' }))
         await page.waitForFunction(selector => window.__scrollMotion.some(entry => entry.className === document.querySelector(selector)?.className), selector)
         await page.locator(selector).evaluate(el => el.getAnimations().forEach(animation => {
@@ -143,18 +138,11 @@ try {
         await page.keyboard.press('Escape')
         assert.equal(await page.locator('.explore-dialog[open]').count(), 0)
       }
-      if (path === '/blog') {
-        await page.getByRole('button', { name: 'Actualizar fotos', exact: true }).click()
-        await page.locator('.community-photo').first().waitFor()
-        await scrollPage(page)
-        await page.locator('#photo-author').fill('Visitante')
-        assert.equal(await page.locator('#photo-author').inputValue(), 'Visitante')
-      }
       results.push({ path, width, entries: entries.length })
       await context.close()
     }
   }
-  for (const path of ['/entradas', '/explorar', '/blog']) {
+  for (const path of ['/entradas', '/explorar']) {
     const { context, page } = await fixture(390, 'reduce')
     await open(page, path)
     await scrollPage(page)

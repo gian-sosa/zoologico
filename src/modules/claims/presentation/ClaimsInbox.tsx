@@ -2,6 +2,13 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { listClaims } from '../application/index'
 import type { StoredClaim } from '../application/index'
 import { claimSheetEntries } from '../../../../shared/claims.mjs'
+import {
+  AlertCircleIcon,
+  BookIcon,
+  CheckIcon,
+  ClockIcon,
+  RefreshIcon,
+} from '../../../components/icons'
 
 export default function ClaimsInbox() {
   const [claims, setClaims] = useState<StoredClaim[]>([])
@@ -9,7 +16,10 @@ export default function ClaimsInbox() {
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(true)
   const version = useRef(0)
-  const cancelReads = useCallback(() => { version.current++ }, [])
+  const cancelReads = useCallback(() => {
+    version.current++
+  }, [])
+
   const load = useCallback(async () => {
     const current = ++version.current
     setLoading(true)
@@ -18,10 +28,15 @@ export default function ClaimsInbox() {
       if (current !== version.current) return
       setClaims(result)
       setError('')
+    } catch {
+      if (current === version.current) {
+        setError('No se pudieron cargar las reclamaciones. Verifica la migración y los permisos del personal.')
+      }
+    } finally {
+      if (current === version.current) setLoading(false)
     }
-    catch { if (current === version.current) setError('No se pudieron cargar las reclamaciones. Verifica la migración y los permisos del personal.') }
-    finally { if (current === version.current) setLoading(false) }
   }, [page])
+
   useEffect(() => {
     void Promise.resolve().then(load)
     return cancelReads
@@ -35,23 +50,193 @@ export default function ClaimsInbox() {
     setPage(Math.max(0, next))
   }
 
-  return <section aria-labelledby="claims-inbox-heading" className="mt-6 rounded-3xl border border-border bg-card p-5 sm:p-8">
-    <div className="flex flex-wrap items-center justify-between gap-4"><h2 id="claims-inbox-heading" className="font-heading text-xl font-semibold">Libro de Reclamaciones · Página {page + 1}</h2><button type="button" disabled={loading} onClick={() => { void load() }} className="min-h-11 cursor-pointer px-3 text-sm font-semibold text-primary disabled:opacity-40">Actualizar</button></div>
-    <p className="mt-3 text-sm leading-relaxed text-muted-foreground">Responde por el medio elegido dentro de los 15 días hábiles improrrogables y conserva la evidencia de envío. Esta bandeja consulta las hojas; no envía la respuesta al consumidor ni marca trámites atendidos automáticamente.</p>
-    {error && <p role="alert" className="mt-4 text-sm text-red-700">{error}</p>}
-    {loading && <p role="status" className="mt-4 text-sm text-muted-foreground">Cargando hojas…</p>}
-    {!loading && !claims.length && !error && <p className="mt-4 text-sm text-muted-foreground">No hay hojas en esta página.</p>}
-    <ul className="mt-5 space-y-4">{claims.map((claim) => <li key={claim.id} className="rounded-2xl border border-border bg-background p-4 sm:p-5">
-      <div className="flex flex-wrap justify-between gap-2"><h3 className="font-semibold">{claim.code} · {claim.details.kind}</h3><span className="text-xs text-muted-foreground">{new Date(claim.created_at).toLocaleString('es-PE', { timeZone: 'America/Lima' })} · Lima</span></div>
-      <p className="mt-2 text-sm">{claim.details.name} · {claim.response_sent_at ? 'Respuesta registrada' : 'Pendiente de respuesta'}</p>
-      <p className="mt-2 text-xs text-muted-foreground">Copia por correo: {({ pending: 'pendiente de envío (requiere seguimiento)', sent: 'aceptada por el servicio de correo; verificar entrega', not_requested: 'sin correo indicado' })[claim.receipt_email_status]}</p>
-      <details className="mt-3"><summary className="min-h-11 cursor-pointer py-3 text-sm font-semibold text-primary">Consultar hoja completa (datos personales)</summary>
-        <p className="mb-4 text-xs">{claim.provider.name} · RUC {claim.provider.ruc} · {claim.provider.address}</p>
-        <dl className="grid gap-4 sm:grid-cols-2">{claimSheetEntries(claim.details).map(({ key, label, value }) => <div key={key} className="min-w-0 text-sm"><dt className="font-semibold">{label}</dt><dd className="mt-1 whitespace-pre-wrap break-words text-muted-foreground">{value}</dd></div>)}</dl>
-        <p className="mt-4 whitespace-pre-wrap text-sm">Acciones del proveedor: {claim.provider_actions || 'Pendientes de registrar.'}</p>
-        {claim.response_text && <p className="mt-3 whitespace-pre-wrap text-sm">Respuesta: {claim.response_text}</p>}
-      </details>
-    </li>)}</ul>
-    <nav aria-label="Páginas del libro" className="mt-5 flex gap-4 text-sm"><button type="button" disabled={loading || page === 0} onClick={() => changePage(page - 1)} className="min-h-11 cursor-pointer text-primary disabled:opacity-40">Anterior</button><button type="button" disabled={loading || claims.length < 50} onClick={() => changePage(page + 1)} className="min-h-11 cursor-pointer text-primary disabled:opacity-40">Siguiente</button></nav>
-  </section>
+  return (
+    <section
+      aria-labelledby="claims-inbox-heading"
+      className="mt-8 rounded-3xl border border-border bg-card p-6 sm:p-8 shadow-sm"
+    >
+      <div className="flex flex-col gap-4 border-b border-border pb-6 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <div className="flex items-center gap-2">
+            <span className="rounded-md bg-purple-100 px-2 py-0.5 text-xs font-bold text-purple-800">
+              Libro Oficial INDECOPI
+            </span>
+            <span className="text-xs text-muted-foreground">Página {page + 1}</span>
+          </div>
+          <h2 id="claims-inbox-heading" className="mt-1 font-heading text-xl font-bold text-foreground">
+            Bandeja del Libro de Reclamaciones
+          </h2>
+          <p className="mt-1 text-xs text-muted-foreground">
+            Reclamos y quejas interpuestos conforme al Código de Protección y Defensa del Consumidor.
+          </p>
+        </div>
+
+        <button
+          type="button"
+          disabled={loading}
+          onClick={() => {
+            void load()
+          }}
+          className="inline-flex items-center gap-2 self-start rounded-xl border border-border bg-background px-4 py-2.5 text-xs font-semibold text-foreground transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:outline-primary disabled:opacity-40 sm:self-center"
+        >
+          <RefreshIcon className={`size-3.5 ${loading ? 'animate-spin' : ''}`} />
+          <span>Actualizar</span>
+        </button>
+      </div>
+
+      <div className="mt-6 rounded-2xl border border-purple-200/80 bg-purple-50/50 p-4 text-xs leading-relaxed text-purple-900">
+        <strong className="block font-semibold mb-1">Obligación legal:</strong>
+        Responde al consumidor por el medio formal elegido dentro del plazo improrrogable de 15 días hábiles y
+        conserva la constancia de entrega. Esta bandeja permite auditar y consultar las hojas registradas.
+      </div>
+
+      {error && (
+        <div role="alert" className="mt-4 flex items-center gap-2 rounded-xl border border-red-200 bg-red-50 p-4 text-xs font-medium text-red-800">
+          <AlertCircleIcon className="size-4 shrink-0 text-red-600" />
+          <span>{error}</span>
+        </div>
+      )}
+
+      {loading && (
+        <div role="status" className="mt-6 flex items-center justify-center gap-2 py-8 text-sm text-muted-foreground">
+          <RefreshIcon className="size-4 animate-spin text-primary" />
+          <span>Cargando hojas de reclamación…</span>
+        </div>
+      )}
+
+      {!loading && !claims.length && !error && (
+        <div className="mt-6 rounded-2xl border border-dashed border-border py-12 text-center">
+          <BookIcon className="mx-auto size-12 text-muted-foreground/60" />
+          <p className="mt-3 text-sm font-semibold text-foreground">No hay hojas en esta página</p>
+          <p className="mt-1 text-xs text-muted-foreground">
+            Actualmente no se registran reclamaciones en este tramo de consulta.
+          </p>
+        </div>
+      )}
+
+      <ul className="mt-6 space-y-4">
+        {claims.map((claim) => (
+          <li
+            key={claim.id}
+            className="rounded-2xl border border-border bg-background p-5 transition-all hover:border-primary/30 hover:shadow-sm"
+          >
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border/60 pb-3">
+              <div className="flex items-center gap-2">
+                <span
+                  className={`inline-flex items-center rounded-md px-2.5 py-0.5 text-xs font-bold uppercase tracking-wider ${
+                    claim.details.kind === 'Queja'
+                      ? 'bg-blue-100 text-blue-800'
+                      : 'bg-amber-100 text-amber-800'
+                  }`}
+                >
+                  {claim.details.kind}
+                </span>
+                <span className="font-mono text-sm font-bold text-foreground">{claim.code}</span>
+              </div>
+
+              <span className="flex items-center gap-1 text-xs text-muted-foreground">
+                <ClockIcon className="size-3" />
+                {new Date(claim.created_at).toLocaleString('es-PE', { timeZone: 'America/Lima' })} · Lima
+              </span>
+            </div>
+
+            <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-sm">
+              <span className="font-semibold text-foreground">{claim.details.name}</span>
+              <span
+                className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-semibold ${
+                  claim.response_sent_at
+                    ? 'bg-emerald-100 text-emerald-800'
+                    : 'bg-amber-100 text-amber-800'
+                }`}
+              >
+                {claim.response_sent_at ? (
+                  <>
+                    <CheckIcon className="size-3 text-emerald-700" />
+                    Respuesta registrada
+                  </>
+                ) : (
+                  <>
+                    <span className="size-1.5 rounded-full bg-amber-600 animate-pulse" />
+                    Pendiente de respuesta
+                  </>
+                )}
+              </span>
+            </div>
+
+            <p className="mt-2 text-xs text-muted-foreground">
+              Copia por correo:{' '}
+              <span className="font-medium text-foreground">
+                {(
+                  {
+                    pending: 'pendiente de envío (requiere seguimiento)',
+                    sent: 'aceptada por el servicio de correo; verificar entrega',
+                    not_requested: 'sin correo indicado',
+                  } as const
+                )[claim.receipt_email_status]}
+              </span>
+            </p>
+
+            <details className="mt-4 rounded-xl border border-border/80 bg-muted/20 p-4">
+              <summary className="cursor-pointer text-xs font-bold text-primary hover:underline">
+                Consultar hoja completa y datos del consumidor
+              </summary>
+              <div className="mt-4 pt-3 border-t border-border">
+                <p className="mb-4 text-xs text-muted-foreground">
+                  {claim.provider.name} · RUC {claim.provider.ruc} · {claim.provider.address}
+                </p>
+                <dl className="grid gap-3 sm:grid-cols-2">
+                  {claimSheetEntries(claim.details).map(({ key, label, value }) => (
+                    <div key={key} className="rounded-lg bg-background p-2.5 text-xs border border-border/60">
+                      <dt className="font-semibold text-foreground">{label}</dt>
+                      <dd className="mt-1 whitespace-pre-wrap break-words text-muted-foreground">
+                        {value}
+                      </dd>
+                    </div>
+                  ))}
+                </dl>
+                <div className="mt-4 rounded-lg bg-background p-3 border border-border/60 text-xs">
+                  <p className="font-semibold text-foreground">Acciones del proveedor:</p>
+                  <p className="mt-1 whitespace-pre-wrap text-muted-foreground">
+                    {claim.provider_actions || 'Pendientes de registrar.'}
+                  </p>
+                </div>
+                {claim.response_text && (
+                  <div className="mt-3 rounded-lg bg-background p-3 border border-border/60 text-xs">
+                    <p className="font-semibold text-foreground">Respuesta formal:</p>
+                    <p className="mt-1 whitespace-pre-wrap text-muted-foreground">
+                      {claim.response_text}
+                    </p>
+                  </div>
+                )}
+              </div>
+            </details>
+          </li>
+        ))}
+      </ul>
+
+      <nav aria-label="Páginas del libro" className="mt-8 flex items-center justify-between border-t border-border pt-6 text-sm">
+        <span className="text-xs text-muted-foreground">
+          Página <strong className="text-foreground">{page + 1}</strong>
+        </span>
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            disabled={loading || page === 0}
+            onClick={() => changePage(page - 1)}
+            className="inline-flex items-center gap-1 rounded-xl border border-border bg-background px-4 py-2 text-xs font-semibold text-foreground transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:outline-primary disabled:pointer-events-none disabled:opacity-40"
+          >
+            ← Anterior
+          </button>
+          <button
+            type="button"
+            disabled={loading || claims.length < 50}
+            onClick={() => changePage(page + 1)}
+            className="inline-flex items-center gap-1 rounded-xl border border-border bg-background px-4 py-2 text-xs font-semibold text-foreground transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:outline-primary disabled:pointer-events-none disabled:opacity-40"
+          >
+            Siguiente →
+          </button>
+        </div>
+      </nav>
+    </section>
+  )
 }

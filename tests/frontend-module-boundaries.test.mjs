@@ -6,7 +6,7 @@ import ts from 'typescript'
 
 const root = resolve(import.meta.dirname, '..')
 const modulesRoot = resolve(root, 'src/modules')
-const names = ['catalog', 'photos', 'documents', 'claims', 'tariffs', 'auth']
+const names = ['catalog', 'team', 'documents', 'claims', 'tariffs', 'auth']
 const layers = ['presentation', 'application', 'domain', 'infrastructure']
 
 async function files(path) {
@@ -48,15 +48,15 @@ test('frontend: presentación no importa infraestructura y dominio no conoce Rea
 
 test('frontend: las rutas principales cargan vistas modulares sin cambiar las URL públicas', async () => {
   const router = await readFile(resolve(root, 'src/app/router.tsx'), 'utf8')
-  const paths = ['AnimalPage', 'MapaPage', 'TicketsPage', 'CommunityPage', 'MesaDePartesPage', 'ClaimsPage', 'AdminLoginPage']
+  const paths = ['AnimalPage', 'MapaPage', 'TicketsPage', 'NosotrosPage', 'MesaDePartesPage', 'ClaimsPage', 'AdminLoginPage']
   for (const name of paths) assert.match(router, new RegExp('modules/[^\\x27]+/presentation/' + name))
-  for (const url of ['fauna/:slug', 'explorar', 'entradas', 'blog', 'mesadepartes', 'libro-de-reclamaciones', 'administracion/panel']) assert.ok(router.includes(url), url)
+  for (const url of ['fauna/:slug', 'explorar', 'entradas', 'nosotros', 'mesadepartes', 'libro-de-reclamaciones', 'administracion/panel']) assert.ok(router.includes(url), url)
 })
 
 test('frontend: el backend conserva su única entrada y los contratos de despliegue', async () => {
   assert.deepEqual(await readdir(resolve(root, 'api')), ['index.mjs'])
   const vercel = JSON.parse(await readFile(resolve(root, 'vercel.json'), 'utf8'))
-  for (const name of ['fauna', 'fauna-media', 'photos', 'documents', 'claims', 'tariffs']) {
+  for (const name of ['fauna', 'fauna-media', 'documents', 'claims', 'tariffs']) {
     assert.deepEqual(vercel.rewrites.find(x => x.source === '/api/' + name), { source: '/api/' + name, destination: '/api/index?__route=' + name })
   }
 })

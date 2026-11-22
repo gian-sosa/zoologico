@@ -6,7 +6,7 @@ const pages: Record<string, readonly [string, string]> = {
   '/': ['Inicio', 'Prepara tu visita al Parque Zoológico La Totorilla en Ayacucho: horarios, tarifas, mapa y fichas educativas de fauna.'],
   '/entradas': ['Entradas y tarifas', 'Consulta las tarifas de ingreso y parqueo, el horario y las recomendaciones para visitar La Totorilla.'],
   '/explorar': ['Explorar el zoológico', 'Recorre el croquis de La Totorilla, busca una especie por nombre o recinto y abre su ficha educativa.'],
-  '/blog': ['Comunidad Totorilla', 'Comparte fotografías de tu visita y descubre los recuerdos de la comunidad de La Totorilla.'],
+  '/nosotros': ['Nosotros', 'Conoce al equipo del Zoológico La Totorilla: las personas, sus ocupaciones y su labor en el zoológico.'],
   '/mesadepartes': ['Mesa de Partes', 'Presenta solicitudes y documentos dirigidos al Parque Zoológico La Totorilla.'],
   '/libro-de-reclamaciones': ['Libro de Reclamaciones', 'Consulta el Libro de Reclamaciones de La Totorilla y registra un reclamo o queja cuando el canal esté habilitado.'],
   '/administracion': ['Acceso interno', 'Acceso restringido al personal autorizado del Parque Zoológico La Totorilla.'],

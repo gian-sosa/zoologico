@@ -16,7 +16,6 @@
   "rewrites": [
     { "source": "/api/fauna", "destination": "/api/index?__route=fauna" },
     { "source": "/api/fauna-media", "destination": "/api/index?__route=fauna-media" },
-    { "source": "/api/photos", "destination": "/api/index?__route=photos" },
     { "source": "/api/documents", "destination": "/api/index?__route=documents" },
     { "source": "/api/claims", "destination": "/api/index?__route=claims" },
     { "source": "/api/tariffs", "destination": "/api/index?__route=tariffs" },

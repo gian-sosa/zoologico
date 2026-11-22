@@ -26,7 +26,7 @@ test('lotes: deduplican la selección, continúan tras un fallo y no incluyen nu
 })
 
 test('metadatos: cada ruta principal tiene título y descripción propios', () => {
-  const paths = ['/', '/entradas', '/explorar', '/blog', '/mesadepartes', '/libro-de-reclamaciones', '/administracion', '/administracion/panel', '/404']
+  const paths = ['/', '/entradas', '/explorar', '/nosotros', '/mesadepartes', '/libro-de-reclamaciones', '/administracion', '/administracion/panel', '/404']
   const metadata = paths.map(getPageMetadata)
   assert.equal(new Set(metadata.map(({ title }) => title)).size, paths.length)
   assert.equal(new Set(metadata.map(({ description }) => description)).size, paths.length)

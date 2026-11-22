@@ -38,11 +38,10 @@ const client = {
         const f = window.__fixture;
         let data = [], count = 0, error = null;
         if (table === 'tariff_overrides') { data = [{ id: 'adulto', price: 8 }]; if (f.tariffError) error = new Error('Sin conexión'); }
-        if (table === 'visitor_photos') {
-          f.photoReads = (f.photoReads ?? 0) + 1;
-          if (f.photoError) error = new Error('No se pudieron cargar las fotos.');
-          count = 205;
-          data = Array.from({ length: count }, (_, i) => ({ id: String(i), author: 'Visitante ' + (i + 1), owner_id: 'otro', object_path: i + '.webp', status: 'published', deletion_requested: false })).slice(start, end + 1);
+        if (table === 'nosotros') {
+          if (f.teamError) error = new Error('No se pudo cargar el equipo.');
+          count = 3;
+          data = Array.from({ length: count }, (_, i) => ({ id: String(i), nombre: 'Trabajador de prueba ' + (i + 1), ocupacion: 'Cuidador', biografia: 'Biografía de prueba del trabajador del zoológico.', foto_path: i + '.webp' })).slice(start, end + 1);
         }
         if (table === 'discount_requests') {
           count = 1;
@@ -53,14 +52,14 @@ const client = {
     };
     return query;
   },
-  storage: { from: () => ({ createSignedUrls: async paths => ({ data: paths.map(path => ({ path, signedUrl: '/home/entrada.webp' })), error: null }) }) },
+  storage: { from: () => ({ getPublicUrl: () => ({ data: { publicUrl: '/home/entrada.webp' } }) }) },
 };
 export const getSupabase = () => client;
 `
 
-async function fixture({ admin = false, tariffError = false, photoError = false, reducedMotion = 'reduce' } = {}) {
+async function fixture({ admin = false, tariffError = false, teamError = false, reducedMotion = 'reduce' } = {}) {
   const context = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion, serviceWorkers: 'block' })
-  await context.addInitScript(value => { window.__fixture = value }, { admin, tariffError, photoError })
+  await context.addInitScript(value => { window.__fixture = value }, { admin, tariffError, teamError })
   const state = { tariffFailure: false, claimsFailure: true, writes: [] }
   await context.route('**/*', async route => {
     const url = new URL(route.request().url())
@@ -144,34 +143,18 @@ try {
   checks.push('Tarifas: carga fallida bloqueada, reintento, borrador entre secciones, cero explícito, lote único, doble clic y error con datos conservados; fechas de documentos en Lima')
   await admin.context.close()
 
-  const gallery = await fixture({ photoError: true })
-  await gallery.page.goto(`${base}/blog`)
-  await gallery.page.getByRole('button', { name: 'Reintentar carga de fotos' }).waitFor()
-  assert.equal(await gallery.page.getByText('Tu foto puede ser la primera', { exact: true }).count(), 0)
-  await verifyViewport(gallery.page, 'comunidad-error')
-  await gallery.page.evaluate(() => { window.__fixture.photoError = false })
-  await gallery.page.getByRole('button', { name: 'Reintentar carga de fotos' }).click()
-  await gallery.page.getByText('Visitante 100', { exact: true }).waitFor()
-  assert.equal(await gallery.page.locator('.community-photo').count(), 100)
-  const pages = gallery.page.getByRole('navigation', { name: 'Páginas de fotos' })
-  await pages.getByRole('button', { name: 'Siguiente' }).click()
-  await gallery.page.getByText('Visitante 200', { exact: true }).waitFor()
-  assert.equal(await gallery.page.getByText('Visitante 1', { exact: true }).count(), 0)
-  await pages.getByRole('button', { name: 'Siguiente' }).click()
-  await gallery.page.getByText('Visitante 205', { exact: true }).waitFor()
-  assert.equal(await gallery.page.locator('.community-photo').count(), 5)
-  assert.equal(await pages.getByRole('button', { name: 'Siguiente' }).isDisabled(), true)
-  await verifyViewport(gallery.page, 'comunidad')
-  await gallery.page.locator('input[type="file"]').setInputFiles(Array.from({ length: 7 }, (_, index) => ({ name: `${index}.jpg`, mimeType: 'image/jpeg', buffer: Buffer.from('fixture') })))
-  const uploadError = gallery.page.getByRole('alert').filter({ hasText: 'Selecciona como máximo 6 fotos' })
-  await uploadError.waitFor()
-  const reads = await gallery.page.evaluate(() => window.__fixture.photoReads)
-  await gallery.page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')))
-  await gallery.page.waitForFunction(previous => window.__fixture.photoReads > previous, reads)
-  assert.equal(await uploadError.isVisible(), true)
-  await gallery.page.getByRole('button', { name: 'Actualizar fotos', exact: true }).click()
-  await uploadError.waitFor({ state: 'hidden' })
-  checks.push('Comunidad: error distinto de vacío, reintento y acceso a 205 fotos en tres páginas, con navegación y límites correctos')
+  const gallery = await fixture({ teamError: true })
+  await gallery.page.goto(`${base}/nosotros`)
+  await gallery.page.getByRole('button', { name: 'Volver a intentar' }).waitFor()
+  assert.equal(await gallery.page.locator('.team-empty').count(), 0)
+  await verifyViewport(gallery.page, 'nosotros-error')
+  await gallery.page.evaluate(() => { window.__fixture.teamError = false })
+  await gallery.page.getByRole('button', { name: 'Volver a intentar' }).click()
+  await gallery.page.getByText('Trabajador de prueba 3', { exact: true }).waitFor()
+  assert.equal(await gallery.page.locator('.team-profile').count(), 3)
+  assert.equal(await gallery.page.locator('input[type="file"]').count(), 0)
+  await verifyViewport(gallery.page, 'nosotros')
+  checks.push('Nosotros: error distinto de vacío, recuperación y perfiles públicos adaptados a todos los tamaños')
   await gallery.context.close()
 
   const voices = await fixture({ reducedMotion: 'no-preference' })

@@ -9,4 +9,5 @@ export const SITE = {
   addressShort: 'Vía Evitamiento · Huamanga',
   hours: 'Lun – Dom · 8:00 – 18:00',
   hoursLong: 'Estamos abiertos todos los días de 8:00 a 18:00.',
+  facebook: 'https://www.facebook.com/parqueZoo.LaTotorilla',
 } as const
