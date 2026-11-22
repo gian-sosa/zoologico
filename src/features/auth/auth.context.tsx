@@ -2,6 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import type { ReactNode } from 'react'
 import type { User } from '@supabase/supabase-js'
 import { getSupabase, isAdminEmail, isSupabaseConfigured } from '../../shared/supabase'
+import { isStaff } from './roles'
 import type { Role } from './roles'
 import { signOutCurrentSession } from './sign-out'
 import { clearPostLoginNext, safePostLoginPath, savePostLoginNext } from './redirect'
@@ -25,6 +26,7 @@ const AuthContext = createContext<AuthState | null>(null)
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null)
+  const [role, setRole] = useState<Role>('visitante')
   const [loading, setLoading] = useState(isSupabaseConfigured)
   const [unauthorizedEmail, setUnauthorizedEmail] = useState<string | null>(null)
   const [loggingOut, setLoggingOut] = useState(false)
@@ -40,7 +42,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const client = supabase
     let mounted = true
 
-    async function synchronizeUser(sessionUser: User | null) {
+    async function synchronizeUser(sessionUser: User | null, token: string | null = null) {
       if (!mounted || logoutInFlight.current) return
       const currentRevision = ++authRevision.current
       if (sessionUser && !sessionUser.is_anonymous && !isAdminEmail(sessionUser.email)) {
@@ -48,6 +50,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         setUnauthorizedEmail(sessionUser.email ?? 'desconocido')
         void client.auth.signOut({ scope: 'local' }).catch(() => { /* El acceso ya se ha denegado. */ })
         setUser(null)
+        setRole('visitante')
         setLoading(false)
         return
       }
@@ -57,24 +60,32 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         setLoading(false)
         return
       }
-      // El dominio solo filtra el acceso: los privilegios requieren un alta
-      // explícita en BD. Ante cualquier error se deniega el acceso al panel.
+      // Una invitación solo se activa tras iniciar sesión con Google;
+      // el servidor revalida identidad y consulta rol actual en cada acceso.
       try {
-        const { data, error } = await client.from('photo_admins')
-          .select('user_id').eq('user_id', sessionUser.id).maybeSingle()
+        const response = token ? await fetch('/api/staff-access', {
+          method: 'POST',
+          headers: { Authorization: `Bearer ${token}` },
+          cache: 'no-store',
+        }) : null
+        const data: { role?: Role } | null = response?.ok ? await response.json() : null
         if (!mounted || currentRevision !== authRevision.current) return
-        setUser(!error && data ? sessionUser : null)
-        setUnauthorizedEmail(!error && data ? null : sessionUser.email ?? 'desconocido')
+        const accepted = data && data.role && isStaff(data.role)
+        setUser(accepted ? sessionUser : null)
+        setRole(accepted ? data.role! : 'visitante')
+        setUnauthorizedEmail(accepted ? null : sessionUser.email ?? 'desconocido')
       } catch {
         if (!mounted || currentRevision !== authRevision.current) return
         setUser(null)
+        setRole('visitante')
+        setUnauthorizedEmail(sessionUser.email ?? 'desconocido')
       }
       if (mounted && currentRevision === authRevision.current) setLoading(false)
     }
 
     const initialRevision = authRevision.current
     void supabase.auth.getSession().then(({ data, error }) => {
-      if (mounted && initialRevision === authRevision.current) void synchronizeUser(error ? null : data.session?.user ?? null)
+      if (mounted && initialRevision === authRevision.current) void synchronizeUser(error ? null : data.session?.user ?? null, data.session?.access_token ?? null)
     }).catch(() => { if (mounted && initialRevision === authRevision.current) void synchronizeUser(null) })
 
     const { data: listener } = supabase.auth.onAuthStateChange((event, session) => {
@@ -82,6 +93,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (event === 'SIGNED_OUT') {
         invalidateAuth()
         setUser(null)
+        setRole('visitante')
         setLoading(false)
         return
       }
@@ -89,14 +101,25 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       // No ejecutar consultas Supabase dentro del bloqueo del callback Auth.
       const eventRevision = ++authRevision.current
       window.setTimeout(() => {
-        if (mounted && eventRevision === authRevision.current) void synchronizeUser(session?.user ?? null)
+        if (mounted && eventRevision === authRevision.current) void synchronizeUser(session?.user ?? null, session?.access_token ?? null)
       }, 0)
     })
+
+    // Actualizar permisos cuando el usuario regresa a la pestaña; las API
+    // verifican el rol en el servidor incluso con sesiones anteriores.
+    const refreshOnFocus = () => {
+      void client.auth.getSession().then(({data,error}) => {
+        if (mounted && !logoutInFlight.current)
+          void synchronizeUser(error ? null : data.session?.user ?? null, data.session?.access_token ?? null)
+      }).catch(() => { if (mounted) void synchronizeUser(null) })
+    }
+    window.addEventListener('focus', refreshOnFocus)
 
     return () => {
       mounted = false
       invalidateAuth()
       listener.subscription.unsubscribe()
+      window.removeEventListener('focus', refreshOnFocus)
     }
   }, [invalidateAuth])
 
@@ -139,6 +162,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         await signOutCurrentSession(getSupabase())
         invalidateAuth()
         setUser(null)
+        setRole('visitante')
         setUnauthorizedEmail(null)
         setLogoutSucceeded(true)
         setLoading(false)
@@ -160,11 +184,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [invalidateAuth])
 
   const value = useMemo<AuthState>(() => {
-    const isAdmin = user !== null && isAdminEmail(user.email)
+    const authorized = user !== null && isStaff(role)
     return {
-      role: isAdmin ? 'administrador' : 'visitante',
-      user: isAdmin ? user : null,
-      username: isAdmin ? (user?.email ?? null) : null,
+      role: authorized ? role : 'visitante',
+      user: authorized ? user : null,
+      username: authorized ? (user?.email ?? null) : null,
       loading: loading || loggingOut,
       loggingOut,
       logoutError,
@@ -174,7 +198,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       signInWithGoogle,
       logout,
     }
-  }, [user, loading, loggingOut, logoutError, logoutSucceeded, unauthorizedEmail, signInWithGoogle, logout])
+  }, [user, role, loading, loggingOut, logoutError, logoutSucceeded, unauthorizedEmail, signInWithGoogle, logout])
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
 }
