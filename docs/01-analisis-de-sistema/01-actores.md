@@ -1,60 +1,61 @@
-# 01 · Actores y problemática
+# 01 · Actores, problemática y alcance
 
-[Índice](../README.md) · [Historias de usuario](02-historias-del-usuario.md)
+[Índice](../README.md) · [Historias](02-historias-del-usuario.md) · [Requisitos](03-requisitos-funcionales.md)
 
-## Problemática
+## Problema que aborda la implementación
 
-Los visitantes del Parque Zoológico La Totorilla requieren información accesible y actualizada para planificar su recorrido, conocer las especies y localizar sus recintos. El personal necesita una forma controlada de publicar información, moderar fotografías y recibir documentos y reclamaciones. El sistema centraliza estos procesos, sin afirmar que sustituya un sistema de venta de entradas o de expedientes completo.
+Los visitantes necesitan consultar horarios, tarifas, ubicación, especies y
+recintos desde un teléfono, antes y durante su recorrido. El zoológico necesita
+mantener sus fichas, disponibilidad y perfiles del equipo sin editar código,
+recibir documentos y consultar reclamaciones de forma controlada.
+La gestión de accesos requiere distinguir niveles de responsabilidad sin
+conceder privilegios solo por tener correo institucional.
 
-## Actores de negocio
+Esta formulación describe el alcance del producto; no sustituye un acta de
+levantamiento, una validación institucional ni un estudio de impacto.
 
-| ID | Actor | Necesidad / actividad | Control |
-|---|---|---|---|
-| A01 | Visitante | Consultar horarios, mapa, fichas y tarifas; explorar contenido educativo. | Navegación pública. |
-| A02 | Participante de comunidad | Compartir fotos y solicitar retirada de las propias. | Sesión válida, posible identidad anónima y revisión. |
-| A03 | Remitente | Presentar una solicitud y PDF opcional. | Sesión válida y cuota por identidad. |
-| A04 | Consumidor o representante | Registrar reclamación y conservar comprobante. | Validación de campos, condiciones legales y correo configurados. |
-| A05 | Administrador autorizado | Gestionar catálogo, recintos, tarifas, fotos y bandejas privadas. | Identidad institucional **más** membresía `photo_admins`. |
-| A06 | Responsable técnico | Configurar Auth, RLS, servidores y mantenimiento. | No existe un rol de autoservicio equivalente en la UI. |
+## Actores actuales
 
-Una misma persona puede desempeñar varios papeles; los actores no implican bases de datos independientes.
+| ID | Actor | Necesidad y permiso efectivo |
+|---|---|---|
+| A01 | Visitante | Consultar portada, tarifas, mapa, fichas y Nosotros sin cuenta. |
+| A03 | Remitente de documentos | Enviar datos y PDF opcional; el cliente obtiene una sesión anónima si hace falta. No tiene acceso a la bandeja privada. |
+| A04 | Consumidor o representante | Registrar e imprimir una reclamación cuando el servicio esté habilitado. No se exige cuenta. |
+| A05 | Administrador del Zoológico | Gestionar fauna, recintos, tarifas, perfiles y bandejas; invitar/revocar únicamente colaboradores. |
+| A06 | Responsable técnico | Mantener configuración, migraciones y secretos fuera del navegador. No es un permiso concedido automáticamente por la interfaz. |
+| A07 | Administrador General | Funciones administrativas e invitación/revocación de administradores del zoológico y colaboradores; no puede crear otro general desde la API. |
+| A08 | Colaborador | Acceder a una pantalla de bienvenida y cerrar sesión. No tiene CRUD administrativo ni tareas operativas especializadas implementadas. |
 
-## Ecosistema (nivel C1 · contexto)
+**A02, participante de fotos de visitantes, está retirado.** Se conserva su ID
+histórico sin atribuirle funcionalidades actuales.
 
-La plataforma se representa como **un único sistema** en C1. El **personal** es un actor operativo; realizar tareas protegidas exige la misma comprobación de autorización que al administrador. [Diagrama C1 completo](../04-modelo-c4/Nivel1-DiagramadeContextodelSistema.md).
+## Identidad no equivale a autorización
 
+Los roles de negocio son `administrador_general`, `administrador_zoologico` y
+`colaborador`; `visitante` es el estado de UI sin permisos de personal.
+`authenticated` es un rol técnico de Supabase y también puede incluir sesiones
+anónimas. No reemplaza la membresía de `photo_admins` ni la jerarquía.
 
+Las invitaciones requieren correo `@unsch.edu.pe`; la activación verifica
+identidad Google y correo confirmado en el servidor y en la base. Las
+operaciones protegidas vuelven a comprobar el permiso.
 
-```mermaid
-flowchart LR
-  V["Visitantes · Consultan especies, recintos, mapa y tarifas"] -->|Consultas y participación| Z["Plataforma Web del Zoológico La Totorilla"]
-  A["Administradores · Gestionan catálogo, fotos y solicitudes"] -->|Administración autorizada| Z
-  P["Personal · Apoya la atención y los contenidos"] -->|Operaciones según permisos| Z
-  Z <-->|Sesiones, datos y archivos| S["Supabase · Auth, PostgreSQL y Storage"]
-  Z <-->|Inicio de sesión OAuth| G["Google"]
-  Z -. Correo si está habilitado .-> R["Resend"]
-```
-
-## Servicios tecnológicos (no son actores humanos)
+## Servicios externos
 
 | Sistema | Función |
 |---|---|
-| Supabase Auth / Google | Sesiones y autenticación institucional mediante OAuth. |
-| Supabase PostgreSQL + Storage | Persistencia, políticas de acceso y archivos. |
-| Vercel | Entrega de SPA y ejecución del backend de entrada única. |
-| Resend | Aceptación de solicitudes de correo para copias de reclamaciones, cuando esté configurado. |
+| Google y Supabase Auth | Identidad y sesión OAuth; no conceden por sí solos una membresía. |
+| Supabase PostgreSQL y Storage | Datos compartidos, RLS, RPC y archivos públicos/privados según bucket. |
+| Vercel | Sitio público de referencia y ejecución de la API Node. |
+| Cloudflare | DNS del dominio; existe además una integración Workers Builds, sin atribuirle por ello la ejecución del backend Node. |
+| Resend | Intento de envío de la copia de reclamación, condicionado a configuración. |
 
-## Accesos principales
+## Alcance excluido
 
-| Operación | Público | Sesión visitante | Administrador |
-|---|---|---|---|
-| Consultar mapa, fichas, tarifas | Sí | Sí | Sí |
-| Ver fotografías aprobadas | Sí | Sí | Sí |
-| Subir fotografía / documento | No sin sesión | Sí, dentro de límites | Sí |
-| Aprobar fotos, modificar tarifas o fauna | No | No | Sí, verificando membresía |
-| Consultar datos privados del personal | No | No | Sí, según RLS |
-| Registrar reclamación | Sí, si el servicio está habilitado | Sí | Sí |
+No hay compra o reserva de entradas, pagos electrónicos, galería de visitantes,
+gestión completa de expedientes, envío de respuestas a reclamaciones desde la
+bandeja ni funciones especializadas para colaboradores. Una URL por especie
+no prueba que exista un QR físico instalado.
 
-**Relación con las capas:** los tres actores utilizan la **presentación** (SPA React), las operaciones se coordinan en la **lógica de negocio** (backend modular) y la **capa de datos** conecta con Supabase. Esta descripción es lógica: React y Node son ejecutables distintos.
-
-**Frontera crítica:** `authenticated` también puede corresponder a una sesión anónima; nunca sustituye la autorización de personal.
+La [vista C1](../04-modelo-c4/Nivel1-DiagramadeContextodelSistema.md) representa
+estos actores y fronteras sin confundirlos con componentes del código.

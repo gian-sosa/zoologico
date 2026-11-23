@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { readdir, readFile } from 'node:fs/promises'
+import { access, readdir, readFile } from 'node:fs/promises'
 import { resolve, dirname, relative } from 'node:path'
 import ts from 'typescript'
 
@@ -117,4 +117,41 @@ test('arquitectura: una sola función desplegable y composición compartida con 
   assert.deepEqual((await readdir(resolve(root, 'api'))).sort(), ['index.mjs'])
   assert.match(sources.get(resolve(root, 'api/index.mjs')), /server\/app\/bootstrap\.mjs/)
   assert.match(sources.get(resolve(root, 'server/vite-api.mjs')), /app\/bootstrap\.mjs/)
+})
+
+test('SDD: cada RF activo enlaza implementación y verificación existentes', async () => {
+  const path = resolve(root, 'docs/01-analisis-de-sistema/03-requisitos-funcionales.md')
+  const spec = await readFile(path, 'utf8')
+  const active = spec.split('## Requisitos activos')[1].split('## Requisitos retirados')[0]
+  const ids = [...active.matchAll(/^\| (RF\d{2}) \|/gm)].map(match => match[1])
+  assert.ok(ids.length > 0, 'Falta la especificación de requisitos activos')
+  assert.equal(new Set(ids).size, ids.length, 'Los IDs activos no se pueden repetir')
+  const rows = spec.split('\n').filter(line => /^\| RF\d{2} \| \[/.test(line))
+  assert.deepEqual(rows.map(row => row.match(/^\| (RF\d{2})/)[1]).sort(), [...ids].sort(),
+    'Cada RF activo debe tener exactamente una fila de trazabilidad')
+  for (const row of rows) {
+    const id = row.match(/^\| (RF\d{2})/)[1]
+    const links = [...row.matchAll(/\]\(([^)]+)\)/g)].map(match => match[1])
+    assert.equal(links.length, 2, `${id}: enlazar un archivo de implementación y uno de verificación`)
+    const [implementation, verification] = await Promise.all(links.map(link => readFile(resolve(dirname(path), link), 'utf8')))
+    assert.ok(implementation.trim(), `${id}: implementación vacía`)
+    const marker = row.match(/\| `([^`]+)` \|/)?.[1]
+    assert.ok(marker && verification.includes(marker), `${id}: la prueba/aserción documentada no existe`)
+  }
+})
+
+test('documentación: los enlaces relativos apuntan a archivos existentes', async () => {
+  const documents = [
+    resolve(root, 'README.md'),
+    resolve(root, 'BD.md'),
+    ...(await walk(resolve(root, 'docs'))).filter(path => path.endsWith('.md')),
+  ]
+  for (const path of documents) {
+    const text = await readFile(path, 'utf8')
+    for (const [, link] of text.matchAll(/\[[^\]]*\]\(([^)]+)\)/g)) {
+      if (/^(https?:|mailto:|#)/.test(link)) continue
+      const file = decodeURIComponent(link.split('#')[0])
+      if (file) await assert.doesNotReject(access(resolve(dirname(path), file)), `${name(path)}: ${link}`)
+    }
+  }
 })

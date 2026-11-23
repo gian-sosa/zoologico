@@ -1,68 +1,74 @@
-# Componentes arquitectónicos de la plataforma
+# Componentes arquitectónicos actuales
 
-[Índice](../README.md) · [Vista de tres capas](estilo-arquitectonico.md) · [C3](../04-modelo-c4/Nivel3-Diagrama-de-Componentes.md)
+[Índice](../README.md) · [Visión integral](arquitectura-inicial.md) · [C3](../04-modelo-c4/Nivel3-Diagrama-de-Componentes.md)
 
-## Componentes por runtime
+## Navegador
 
-El proyecto **no** tiene una única aplicación Node que renderice el frontend: la SPA corre en el navegador, mientras que el backend es un **monolito modular con una entrada desplegable**. Ambos comparten capacidades de negocio en sus respectivos módulos.
-
-| Componente | Código principal | Función |
+| Unidad | Código | Responsabilidad |
 |---|---|---|
-| Enrutador web / layout | `src/app/router.tsx`, `RootLayout` | Enrutamiento público y carga diferida. |
-| Catálogo React | `src/modules/catalog/` | Fichas, mapa, recinto y edición de fauna. |
-| Fotos React | `src/modules/photos/` | Galería, carga y acciones permitidas. |
-| Documentos React | `src/modules/documents/` | Formularios de Mesa de Partes y consulta autorizada. |
-| Reclamos React | `src/modules/claims/` | Hoja, comprobante y bandeja. |
-| Tarifas React | `src/modules/tariffs/` | Consulta pública y actualización administrativa. |
-| Auth React | `src/modules/auth/` y `src/features/auth/` | Inicio de sesión y contexto de UI. |
-| Entrada HTTP backend | `api/index.mjs` | Exporta `backend.handle`. |
-| Composición backend | `server/app/bootstrap.mjs` | Conecta cinco módulos y crea el router. |
-| Router HTTP | `server/app/router.mjs` | Distribuye seis rutas públicas, incluidas fauna-media. |
-| Seguridad compartida | `server/core/auth/identity.mjs` | Sesión, membresía y rol administrativo. |
+| Rutas y layout | `src/app/router.tsx`, `src/app/RootLayout.tsx` | Carga diferida, navegación y marco compartido. |
+| Páginas generales | `src/pages/` | Portada, panel que integra módulos y 404; no duplica vistas modulares con reexportaciones. |
+| Catálogo | `src/modules/catalog/` | Mapa, fichas, recintos, medios y CMS. |
+| Documentos | `src/modules/documents/` | Formulario y acceso a bandeja/adjuntos. |
+| Reclamaciones | `src/modules/claims/` | Hoja, impresión y consulta administrativa. |
+| Tarifas | `src/modules/tariffs/` | Consulta y editor por lote. |
+| Auth | `src/modules/auth/`, `src/features/auth/` | Login, rol actual, errores y cierre local de sesión. |
+| Equipo / Nosotros | `src/modules/team/` | Perfiles públicos, guardado y limpieza de fotos, store Supabase. |
+| Personal / permisos | `src/modules/staff/` | Vista, hook y cliente HTTP de invitaciones y revocación. |
 
-## Capa de lógica de negocio · Cinco módulos backend
+**Equipo público y personal autorizado no son lo mismo:** un perfil en `nosotros`
+no concede membresía en `photo_admins` y una membresía no publica una biografía.
 
-| Módulo | Presentación HTTP | Aplicación y dominio | Infraestructura |
+## Backend: cinco módulos y una entrada
+
+| Módulo | Presentación | Aplicación / dominio | Infraestructura |
 |---|---|---|---|
-| Catálogo y recintos | `catalog/presentation/catalog.mjs` y `media.mjs` | `catalogChange`, `createCatalog`, reglas `shared/fauna.mjs`. | RPC `zoo_catalog_read/change` y Storage `species-media`. |
-| Fotografías | `photos/presentation/controller.mjs` | Alta, decisión de moderación, retirada. | Supabase, Sharp y Storage `visitor-photos`. |
-| Documentos | `documents/presentation/controller.mjs` | Registro, validación básica de PDF, borrado. | `discount_requests`, Storage `request-documents`. |
-| Reclamaciones | `claims/presentation/controller.mjs` | Normalización/idempotencia de hoja. | `consumer_claims`, Resend condicionado. |
-| Tarifas | `tariffs/presentation/controller.mjs` | Validación de precios, permisos. | `tariff_overrides`, JWT del actor y RLS. |
+| Catálogo | `catalog/presentation/catalog.mjs`, `media.mjs` | `createCatalog`, `catalogChange`, reglas de fauna/medios. | RPC `zoo_catalog_read/change`, `species-media`. |
+| Documentos | `documents/presentation/controller.mjs` | `createDocuments`, validación PDF y recepción. | `discount_requests`, bucket privado `request-documents`. |
+| Reclamaciones | `claims/presentation/controller.mjs` | `createClaims`, normalización e idempotencia. | `consumer_claims`, configuración y Resend condicionado. |
+| Tarifas | `tariffs/presentation/controller.mjs` | `createTariffs`, reglas de precio/lote. | `tariff_overrides` con JWT del actor y RLS. |
+| Personal | `staff/presentation/controller.mjs` | `createStaff`, jerarquía y vigencia de invitación. | `photo_admins`, `staff_invitations`, RPC `manage_staff` y auditoría SQL. |
 
-## Vista de componentes (Mermaid)
+`server/app/bootstrap.mjs` conecta módulos, identidad y procesamiento de medios.
+`server/app/router.mjs` solo despacha handlers. `server/core/media/image.mjs`
+comparte Sharp sin depender de un módulo de fotos eliminado.
+
+## Contratos HTTP
+
+| Ruta | Métodos | Resultado / responsabilidad |
+|---|---|---|
+| `/api/fauna` | GET, POST | Catálogo público o administrativo; cambios con versión esperada. |
+| `/api/fauna-media` | POST | Subida autorizada; devuelve `src` del recurso. |
+| `/api/documents` | POST, DELETE | Recepción con PDF opcional y borrado autorizado. |
+| `/api/claims` | GET, POST | `ready`/datos públicos del proveedor o registro idempotente. |
+| `/api/tariffs` | POST | Guardar/restablecer categorías permitidas; `{ ok: true }`. |
+| `/api/staff` | GET, POST, DELETE | Listar inferiores, invitar y revocar. |
+| `/api/staff-access` | POST | Verificar acceso o activar invitación; devuelve rol. |
+
+Todas llegan a `api/index.mjs`; `vercel.json` mantiene rewrites y el fallback
+de la SPA. Métodos no admitidos devuelven 405 con `Allow`; la API propia usa
+`Cache-Control: no-store`, excepto el GET público exitoso de fauna sin
+credenciales ni actualización forzada: permite 60 s de caché compartida.
+
+No existen `/api/photos` ni `/api/team`. Nosotros usa el SDK público/RLS.
+Varias bandejas y lecturas públicas también usan Data API directamente.
+
+## Despacho y persistencia
 
 ```mermaid
 flowchart LR
-    WEB["Frontend React<br/>módulos de presentación"] -->|HTTPS /api/*| ENTRY["api/index.mjs"]
-    ENTRY --> BOOT["Bootstrap y router"]
-    subgraph MOD["Backend modular, una unidad de despliegue"]
-      direction TB
-      CAT["Catálogo"]
-      PH["Fotografías"]
-      DOC["Documentos"]
-      CL["Reclamaciones"]
-      TAR["Tarifas"]
-    end
-    BOOT --> CAT & PH & DOC & CL & TAR
-    CAT & PH & DOC & CL & TAR --> ADP["Repositorios/adaptadores<br/>por módulo"]
-    ADP --> PG[("PostgreSQL<br/>Una base compartida")]
-    ADP --> ST["Supabase Storage"]
-    BOOT --> AUTH["Supabase Auth y membresía"]
-    CL -. Correo opcional .-> MAIL["Resend"]
+    SPA["SPA React"] --> ENTRY["api/index.mjs"]
+    ENTRY --> ROUTER["Router: Map de siete rutas"]
+    ROOT["Bootstrap: composición"] -. Conecta .-> ROUTER
+    ROOT -. Construye .-> MOD["Catálogo, documentos, reclamos, tarifas, personal"]
+    ROUTER --> MOD
+    MOD --> ADP["Adaptadores propios de cada módulo"]
+    ADP --> PG[("PostgreSQL compartido")]
+    ADP --> ST["Storage"]
+    MOD --> AUTH["Identidad de servidor"]
+    SPA -->|SDK público y RLS: Nosotros y lecturas| PG
 ```
 
-**Simplificación:** `BOOT` **compone** los módulos y el router despacha peticiones; no existe un único repositorio común de todas las operaciones. El nodo de adaptadores agrupa implementaciones distintas.
-
-## API backend y contratos
-
-| Ruta | Métodos | Responsabilidad |
-|---|---|---|
-| `/api/fauna` | GET/POST | Lectura y cambio protegido de catálogo/recintos. |
-| `/api/fauna-media` | POST | Subida de medios autorizada. |
-| `/api/photos` | POST/PATCH | Carga, moderación y solicitudes de retirada. |
-| `/api/documents` | POST/DELETE | Recepción y eliminación autorizada. |
-| `/api/claims` | GET/POST | Configuración y alta idempotente. |
-| `/api/tariffs` | POST | Cambios de tarifas bajo autorización. |
-
-La SPA consulta algunos datos mediante el **SDK público de Supabase y RLS**, sin pasar por `/api/index`. El frontend nunca recibe `SUPABASE_SERVICE_ROLE_KEY`. Ver [C2](../04-modelo-c4/Nivel2-DiagramadeContenedores.md) para la distinción correcta entre contenedores.
+El nodo de adaptadores agrupa implementaciones, no es un repositorio genérico
+ni un servicio independiente. Los contratos se prueban en
+`tests/api-contract.test.mjs` y `tests/local-api.test.mjs`.

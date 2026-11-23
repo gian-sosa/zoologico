@@ -4,9 +4,7 @@ on:
   pull_request:
   push:
     branches:
-      - refactor/full-stack-modular-layers
       - main
-      - master
   workflow_dispatch:
 
 permissions:
@@ -18,11 +16,14 @@ concurrency:
 
 jobs:
   validate:
+    # Mantener este nombre: Vercel lo exige como Deployment Check.
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: '24'
           cache: npm
@@ -47,9 +48,21 @@ jobs:
           TEST_SCREENSHOT_DIR: ${{ runner.temp }}/ci-screenshots
       - name: Conservar evidencia de interfaz
         if: ${{ !cancelled() }}
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: ci-screenshots
           path: ${{ runner.temp }}/ci-screenshots
           if-no-files-found: ignore
           retention-days: 7
+      - name: Resumen de validación
+        if: ${{ !cancelled() }}
+        env:
+          RESULT: ${{ job.status }}
+        run: |
+          {
+            echo "## Validación CI"
+            echo "- SHA evaluado: $GITHUB_SHA"
+            echo "- Resultado: $RESULT"
+            echo "- Build, lint, pruebas Node y navegador con servicios simulados."
+            echo "- No ejecuta k6 ni modifica Supabase."
+          } >> "$GITHUB_STEP_SUMMARY"

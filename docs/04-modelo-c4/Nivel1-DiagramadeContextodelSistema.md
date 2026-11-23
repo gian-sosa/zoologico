@@ -1,54 +1,43 @@
-# Modelo C4 · Nivel 1: Contexto del sistema
+# C4 · Nivel 1: contexto del sistema
 
-[Índice](../README.md) · [C2 · Contenedores](Nivel2-DiagramadeContenedores.md)
+[Índice](../README.md) · [C2](Nivel2-DiagramadeContenedores.md) · [Actores](../01-analisis-de-sistema/01-actores.md)
 
-## Propósito
-
-Identificar **personas y sistemas externos** que interactúan con la **Plataforma Web del Zoológico La Totorilla**. En C1 se dibuja **una sola caja para el sistema**; no se incorporan React, Node.js, tablas ni módulos internos. El diagrama mantiene el criterio visual de las láminas: usuarios a la izquierda, plataforma al centro y dependencias externas a la derecha.
-
-## Diagrama C1 · Contexto (Mermaid para GitHub)
+Una caja representa la plataforma. Personas y servicios externos quedan fuera;
+React, tablas y módulos se abren en niveles posteriores.
 
 ```mermaid
 flowchart LR
-  subgraph PERSONAS["Usuarios del sistema"]
-    VIS["Visitantes<br/>Consultan especies, recintos, mapa y tarifas"]
-    ADM["Administrador autorizado<br/>Gestiona catálogo, fotos, tarifas y bandejas"]
-    PER["Personal del zoológico<br/>Apoya la atención y actualización de información"]
-  end
-  SYS["PLATAFORMA WEB<br/>Zoológico La Totorilla<br/>Consulta, participación, documentos y reclamaciones"]
-  subgraph EXTERNOS["Sistemas externos"]
-    SUP["Supabase<br/>Autenticación, PostgreSQL y Storage"]
-    GOOG["Google<br/>Proveedor OAuth institucional"]
-    RES["Resend<br/>Copia por correo, si está configurado"]
-  end
-  VIS -->|Consulta información / participa| SYS
-  ADM -->|Administra y modera| SYS
-  PER -->|Realiza funciones autorizadas| SYS
-  SYS <-->|Sesiones, datos y archivos| SUP
-  SYS <-->|Inicio de sesión con Google| GOOG
-  SYS -. Correo opcional .-> RES
-  classDef main fill:#dbeafe,stroke:#2563eb,stroke-width:2px,color:#1e3a8a
-  classDef ext fill:#f3e8ff,stroke:#8b5cf6,color:#581c87
-  class SYS main
-  class SUP,GOOG,RES ext
+    V["Visitantes, remitentes y consumidores"]
+    G["Administrador General"]
+    A["Administrador del Zoológico"]
+    C["Colaborador"]
+    SYS["Plataforma web del Zoológico La Totorilla"]
+    SUP["Supabase: identidad, datos y archivos"]
+    GOOGLE["Google: identidad institucional"]
+    MAIL["Resend: copia por correo condicionada"]
+    V -->|Información, mapa, fichas, Nosotros y formularios| SYS
+    G -->|Gestión e invitación de niveles inferiores| SYS
+    A -->|Gestión e invitación de colaboradores| SYS
+    C -->|Bienvenida y cierre de sesión| SYS
+    SYS <-->|Sesiones, persistencia y archivos| SUP
+    SYS <-->|Inicio de sesión mediante Supabase Auth| GOOGLE
+    SYS -. Si está configurado .-> MAIL
 ```
 
-## Actores y relaciones
+| Actor / sistema | Frontera y condición |
+|---|---|
+| Visitante | Información pública sin cuenta; Mesa de Partes obtiene sesión para el envío. |
+| Consumidor | Hoja sin cuenta obligatoria, solo con servicio habilitado y datos válidos. |
+| General | Gestión administrativa; no se crea otro general mediante la API. |
+| Administrador del Zoológico | Gestión administrativa; solo puede invitar/revocar colaboradores. |
+| Colaborador | Membresía reconocida, sin CRUD administrativo ni tareas especializadas implementadas. |
+| Supabase | Un PostgreSQL compartido, Data API, Auth y Storage; no una BD por módulo. |
+| Google | Identidad, no autorización automática por dominio. |
+| Resend | Intento de envío; aceptación por proveedor no garantiza entrega. |
 
-| Elemento | Interacción | Condición |
-|---|---|---|
-| Visitante | Consulta el croquis, especies, recintos, horarios, tarifas, fichas y fotos aprobadas. | Mayoritariamente público; fotos y documentos requieren sesión. |
-| Administrador | Gestiona fichas/recintos, modera fotografías, actualiza tarifas y revisa bandejas. | Identidad y membresía administrativa explícita (no basta el correo). |
-| Personal del zoológico | Apoya la atención y puede operar funciones administrativas habilitadas. | No existe un rol autónomo «personal» con permisos universales: las operaciones protegidas requieren autorización. |
-| Supabase | Auth, PostgreSQL, Storage y RLS/RPC. | Plataforma externa, no otra aplicación propia. |
-| Google | OAuth de inicio de sesión institucional. | Se usa a través de la configuración de identidad; no concede por sí solo permisos. |
-| Resend | Copias de reclamaciones por correo. | **Código de integración presente**, funcionamiento condicionado a variables de entorno y servicio habilitado. |
+No existe un participante de comunidad fotográfica activo. El perfil público de
+un trabajador tampoco es una cuenta administrativa. El responsable técnico
+opera los proveedores fuera de los permisos de autoservicio de la web.
 
-## Límite de C1
-
-- No mostrar los cinco módulos dentro de la caja: corresponden a **C3**.
-- No presentar Vercel como actor de negocio: el despliegue se explica en **C2**. Analytics y Speed Insights son herramientas de observabilidad que pueden mencionarse en C2.
-- No mostrar pasarela de pagos, servicios de entrega física, Redis o microservicios: no están implementados.
-- El nivel C1 **no demuestra** que la plataforma esté en producción: representa el contexto del código.
-
-> **Para exponer:** «En C1 vemos al Zoológico La Totorilla como un solo sistema: quién lo usa, qué obtiene y de qué servicios externos depende, sin entrar todavía en sus tecnologías o componentes internos».
+Vercel y Cloudflare se describen como infraestructura en C2, no como personas.
+Este diagrama no certifica disponibilidad, configuración externa ni validación institucional.

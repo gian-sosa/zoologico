@@ -1,72 +1,53 @@
-# 07 · Decisiones arquitectónicas (ADR)
+# 07 · Decisiones arquitectónicas y evolución
 
-[Índice](../README.md) · [Drivers](06-driver-arquitectonicos.md) · [Estilo](../02-arquitectura-software/estilo-arquitectonico.md) · [Enfoque](../02-arquitectura-software/enfoque-aquitectonico.md)
+[Índice](../README.md) · [Drivers](06-driver-arquitectonicos.md) · [Especificación](03-requisitos-funcionales.md)
 
-Estos registros describen **decisiones observadas en el código**, no actas institucionales. Estado *adoptada* no implica despliegue, configuraciones ni métricas comprobadas en producción.
+Estos ADR registran decisiones observables y sus consecuencias. No constituyen
+actas institucionales ni prueban que se redactaran antes de implementar.
 
-## Resumen
-
-| ID | Decisión | Evidencia | Motivo y compromiso |
+| ID | Decisión vigente | Evidencia | Motivo / compromiso |
 |---|---|---|---|
-| ADR-001 | **Monolito modular con tres capas lógicas** para la solución y backend unificado. | `api/index.mjs`, `bootstrap.mjs`, `server/modules/`. | Solución frontend/backend organizada por responsabilidades; la única entrada Node agrupa los módulos de negocio. |
-| ADR-002 | **Clean Architecture pragmática** como enfoque interno. | `domain/application/infrastructure/presentation`, inyección por `index.mjs`. | Separar reglas de SDK/HTTP y facilitar pruebas; no todas las lecturas de la SPA pasan por backend. |
-| ADR-003 | SPA React + Node serverless + Supabase. | `src/`, `vercel.json`, `server/core/database/client.mjs`. | Evitar servidores autogestionados; asumir límites y dependencias de proveedor. |
-| ADR-004 | Autorización por identidad, membresía y RLS. | `identity.mjs`, `photo_admins`, migraciones. | No confiar en ocultar botones; el acceso privilegiado exige controles propios. |
-| ADR-005 | Backend con rutas estables y entrada única. | `router.mjs`, reescrituras y test de contratos. | Preservar `/api/*` mientras se modulariza la implementación. |
-| ADR-006 | Persistencia compartida y adaptadores por módulo. | Repositorios Supabase, RPC del catálogo. | Centralizar datos sin BD por módulo; cuidar límites de esquema y permisos. |
-| ADR-007 | Moderación/archivos con estados, validaciones e idempotencia. | `photos`, `documents`, `claims`. | Evitar publicaciones indebidas, duplicaciones y falsos éxitos; SQL/Storage no forman una transacción distribuida. |
-| ADR-008 | Pruebas de arquitectura y contrato como parte del diseño. | `tests/architecture.test.mjs`, `tests/api-contract.test.mjs`. | Detectar regresiones al evolucionar módulos; requieren ejecutarse en CI/local. |
-| ADR-009 | Organización modular del frontend coherente con el backend. | `src/modules/`, `tests/frontend-module-boundaries.test.mjs`. | Presentación y lógica de UI agrupadas por capacidad; conservar fachadas y stores heredados hasta refactorizaciones verificadas. |
+| ADR-001 | Backend monolítico modular por capas. | `api/index.mjs`, `server/app/bootstrap.mjs`, cinco módulos. | Despliegue coordinado; no escalado independiente por módulo. |
+| ADR-002 | Clean Architecture pragmática. | Aplicación/dominio, repositorios inyectados y controladores. | Testabilidad sin clases o interfaces vacías; acoplamientos residuales declarados. |
+| ADR-003 | SPA + Node/Vercel + Supabase externo. | Router React, `vercel.json`, cliente de servidor. | Runtimes separados y servicios gestionados; dependencia de configuración del proveedor. |
+| ADR-004 | Autorización por identidad, membresía, jerarquía y RLS. | Auth, `photo_admins`, `manage_staff`, reglas de personal. | Un correo institucional no otorga privilegios; no confiar en botones ocultos. |
+| ADR-005 | Una entrada backend y contratos HTTP comprobables. | Router y test de contratos. | Mantener rutas activas; rutas retiradas no deben resucitar. |
+| ADR-006 | PostgreSQL compartido y adaptadores por capacidad. | RPC y repositorios, buckets diferenciados. | Integridad centralizada sin bases ficticias por módulo. |
+| ADR-007 | Consistencia explícita ante efectos externos. | Documentos por etapas, idempotencia de reclamación, guardado/limpieza de equipo. | SQL y Storage/correo no comparten transacción distribuida. |
+| ADR-008 | Pruebas de reglas, contratos, arquitectura y navegador en CI. | `tests/`, `.github/workflows/modular-architecture.yml`. | Integraciones simuladas no reemplazan SQL/OAuth/correo reales. |
+| ADR-009 | Frontend por funcionalidad, sin fachadas raíz innecesarias. | `src/modules/`, `src/pages/` y tests de límites. | Se retiraron reexportaciones sin consumidores; algunos stores/entradas de capa siguen en transición. |
+| ADR-010 | Sustituir Blog/Comunidad por Nosotros. | Migración `20261122034857_replace_blog_with_nosotros.sql`, módulo `team`. | Retirar fotos de visitantes y publicar perfiles administrados; `photo_admins` conserva su nombre por compatibilidad. |
+| ADR-011 | Separar perfiles públicos y accesos de personal. | Tabla `nosotros` frente a `photo_admins`, invitaciones y auditoría. | Publicar una biografía nunca debe conceder una cuenta privilegiada. |
+| ADR-012 | Especificación verificable en documentos existentes. | RF, criterios de aceptación y matriz de trazabilidad. | SDD simple sin nuevo framework/configuración; el historial anterior no se presenta como specification-first. |
 
-## ADR-001 · ¿Por qué monolito modular con tres capas?
+## Evolución que afecta al alcance
 
-Las **tres capas** del estilo son: (1) **presentación**, que incluye React y controladores HTTP en runtimes diferentes; (2) **lógica de negocio**, que reúne aplicación + dominio; y (3) **datos**, que contiene repositorios, adaptadores y conexión a Supabase. Así puede explicarse **toda la solución**, sin afirmar que React se ejecuta dentro del mismo proceso Node.
+1. Se retiró `/api/photos` y se eliminaron tabla/bucket de visitantes mediante
+   la migración de Nosotros. RF08–RF10 y RF13–RF14 quedan retirados.
+2. RF25–RF26 introducen consulta y gestión de perfiles con SDK público/RLS.
+3. RF27–RF31 describen roles, invitaciones, activación, revocación y sesión.
+   Personal es el quinto módulo backend; no existe `photosModule` activo.
+4. El procesador Sharp se comparte desde `server/core/media/image.mjs`,
+   no desde un módulo de fotos eliminado.
+5. Se alinearon los nombres de dos migraciones con las versiones remotas en
+   `8fcccf1`, sin reaplicar SQL ni cambiar datos.
 
-El alcance del zoológico reúne capacidades de negocio bien definidas (fauna, fotos, documentos, reclamaciones y tarifas) que **comparten autenticación, autorización y PostgreSQL**, y que no requieren despliegue independiente demostrado. Por ello se eligió **un backend de entrada única** compuesto por módulos diferenciados.
-
-**Ventajas para este caso:** despliegue coordinado, menos gestión de infraestructura que microservicios, alta cohesión por funcionalidad y cambios internos localizables. **Compromisos:** los módulos comparten artefacto y fallo potencial de ejecución; sus límites deben defenderse con pruebas, no solo carpetas. Vercel ejecuta el punto de entrada como función serverless: *serverless describe el alojamiento, no niega la unidad del monolito*.
-
-## ADR-002 · ¿Por qué Clean Architecture?
-
-El enfoque es **distinto del estilo de tres capas**: divide internamente el negocio en aplicación y dominio, e invierte dependencias hacia reglas y contratos. No existe una contradicción entre el esquema de tres bandas y las cuatro carpetas internas.
-
-Se necesita proteger la lógica sensible ante cambios de framework, SDK y protocolo. Cada módulo separa funciones puras de **dominio**, casos de **aplicación**, adaptadores de **infraestructura** y controladores de **presentación**. El bootstrap inyecta repositorios y dependencias, así los casos de uso no deben crear clientes Supabase ni recibir objetos HTTP.
-
-**Ventajas:** mayor testabilidad, reglas de autorización y negocio localizables, dependencias controladas y adaptación de servicios externos sin rehacer la lógica central. **Compromiso:** añade piezas y contratos; se aplica pragmáticamente sin crear clases ficticias ni exigir que cada lectura pública del frontend atraviese el backend.
-
-## ADR-003 a ADR-006 · Despliegue y datos
+## Frontera del sistema y dependencias
 
 ```mermaid
 flowchart LR
-    SPA["SPA React"] -->|HTTPS /api/*| API["Entrada única api/index"]
-    API --> COMP["Bootstrap + módulos por capas"]
-    COMP --> REPO["Repositorios Supabase"]
-    REPO --> PG[("PostgreSQL compartido")]
-    REPO --> STORE["Storage"]
-    COMP --> ID["Auth / membresía"]
-    SPA -->|Consultas públicas/autorizadas; con RLS| PG
+    SPA["SPA React"] -->|HTTPS| API["Entrada Node y módulos internos"]
+    API --> ADP["Repositorios e identidad"]
+    ADP --> PG[("PostgreSQL compartido")]
+    ADP --> ST["Storage"]
+    SPA -->|Nosotros y lecturas bajo RLS| PG
+    SPA -->|Fotos de equipo bajo RLS| ST
+    SPA --> AUTH["Supabase Auth y Google"]
+    API -. Copia condicionada .-> MAIL["Resend"]
 ```
 
-Se mantienen las rutas HTTP anteriores mediante reescrituras; `POST /api/tariffs` se incorporó para escrituras administrativas. Lecturas públicas o autorizadas pueden seguir usando SDK Supabase con RLS.
+## Alternativas no adoptadas
 
-## ADR-007 y ADR-008 · Seguridad, calidad y operación
-
-- La subida de fotografías realiza reserva, procesamiento y confirmación; solo `published` es visible al público.
-- Reclamaciones usan `submission_key`, hash y recuperación idempotente; el correo Resend se activa solo con configuración y no define la existencia de la hoja.
-- Catálogo aplica validación de especie/recinto y `zoo_catalog_change` con versión esperada para detectar escrituras concurrentes.
-- Existen pruebas Node y SQL, pero **no** se declara que todas hayan pasado ni que exista monitoreo continuo a partir de su mera presencia.
-
-## ADR-009 · Frontend modular sin romper contratos
-
-Las vistas se encuentran ahora en `src/modules/*/presentation`, mientras que las carpetas `application`, `domain` e `infrastructure` organizan funciones y contratos progresivamente. Se conservaron reexportaciones de `src/features`, `src/pages` y `src/components` para proteger importaciones antiguas. **No se afirma que cada store React cumpla inversión de dependencias estricta**; el backend tiene una aplicación más completa del enfoque Clean.
-
-
-## Alternativas descartadas por ahora
-
-| Alternativa | Razón |
-|---|---|
-| Microservicios | No se ha acreditado necesidad de despliegues ni bases aisladas; aumentarían observabilidad y complejidad distribuida. |
-| Sitio puramente estático | No cubre operaciones protegidas, moderación ni recepción confiable de documentos. |
-| Event-driven con broker/Redis | No hay colas ni consumidores implementados; no deben dibujarse como infraestructura real. |
-
-Si cambian el volumen, equipo o requisitos, estas decisiones pueden reevaluarse con mediciones.
+Microservicios, bases por módulo, broker/event sourcing, Redis y coordinador de
+sagas no están implementados. Su adopción exigiría una necesidad medible y
+pruebas nuevas; no se incorporan para completar un diagrama.

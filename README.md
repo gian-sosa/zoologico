@@ -22,7 +22,7 @@ portada cargue no comprueba la configuración de OAuth.
 
 Plataforma web responsive para consultar especies y recintos, planificar visitas, conocer al equipo del zoológico y presentar documentos o reclamaciones. El personal autorizado administra fauna, recintos, tarifas, perfiles de trabajadores y bandejas de atención.
 
-> **Arquitectura implementada en el código:** backend **monolítico modular por capas**, con una única entrada HTTP y cuatro módulos de negocio; enfoque **Clean Architecture pragmático** en el servidor; frontend SPA React y **Supabase** como plataforma administrada. La estructura de código no equivale a una certificación del despliegue ni a pruebas de carga ejecutadas.
+> **Arquitectura implementada en el código:** backend **monolítico modular por capas**, con una única entrada HTTP y cinco módulos de negocio; enfoque **Clean Architecture pragmático** en el servidor; frontend SPA React y **Supabase** como plataforma administrada. La estructura de código no equivale a una certificación del despliegue ni a pruebas de carga ejecutadas.
 
 ## Contenido
 
@@ -40,12 +40,12 @@ Plataforma web responsive para consultar especies y recintos, planificar visitas
 | Área | Capacidades respaldadas por código | Condiciones |
 |---|---|---|
 | Información y visita | Horarios, ubicación, tarifas de entradas y estacionamiento; croquis interactivo y búsqueda de recintos. | No hay compra, reserva ni cobro electrónico. |
-| Fauna y educación | Fichas por `/fauna/:slug`, información, audio y actividades educativas disponibles. | Las fichas y su cobertura pueden variar; no todos los animales tienen una ficha. |
+| Fauna y educación | Fichas por `/fauna/:slug`, información, audio y actividades educativas disponibles; semilla de 57 fichas y 57 recintos. | El catálogo administrado puede cambiar; recursos e identificaciones se documentan sin inventar precisión taxonómica. |
 | Catálogo administrable | Lectura y CRUD de especies/recintos, estado de visita, publicación, medios WebP/audio, versionado y auditoría SQL. | Requiere base configurada y administrador autorizado. |
 | Nosotros | Fotos, nombres, ocupaciones y biografías del equipo; alta, edición y eliminación desde el panel. | Lectura pública y edición exclusiva de administradores. |
 | Mesa de Partes | Registro de solicitudes, PDF opcional, bandeja privada y eliminación autorizada. | Sesión y configuración de Supabase. |
 | Libro de Reclamaciones | Registro idempotente, hoja imprimible y bandeja autorizada. | Alta condicionada a datos del proveedor y correo configurados. |
-| Administración | Inicio de sesión con Google/Supabase y autorización por membresía; tarifas, catálogo y bandejas. | Un correo institucional **no** concede privilegios automáticamente. |
+| Administración y personal | Google/Supabase, membresía jerárquica, invitaciones y revocación; tarifas, catálogo, equipo y bandejas. | General y administrador gestionan según nivel; colaborador solo tiene bienvenida/cierre de sesión. Un correo institucional **no** concede privilegios automáticamente. |
 | Acceso por QR | URLs públicas de fichas aptas como destino de códigos QR. | La generación/instalación de códigos para **todas** las especies no está acreditada por el código. |
 
 ## Arquitectura y justificación
@@ -140,7 +140,7 @@ tests/
 
 | Capa interna | Responsabilidad | Ejemplo |
 |---|---|---|
-| `domain` | Validaciones y decisiones puras. | `src/modules/team/domain/index.ts` |
+| `domain` | Validaciones y decisiones puras. | `server/modules/staff/domain/hierarchy.mjs` |
 | `application` | Casos de uso y orquestación por contratos. | `server/modules/catalog/application/catalog.mjs` |
 | `infrastructure` | Persistencia y servicios concretos. | `server/modules/tariffs/infrastructure/repository.mjs` |
 | `presentation` | Métodos HTTP, payloads, estado y errores. | `server/modules/documents/presentation/controller.mjs` |
@@ -174,6 +174,8 @@ Todas estas rutas llegan a `api/index.mjs` por el enrutador y las reescrituras c
 | `/api/documents` | POST, DELETE | Registro de documentos y borrado autorizado. |
 | `/api/claims` | GET, POST | Estado/configuración del libro y registro idempotente. |
 | `/api/tariffs` | POST | Modificación/restablecimiento autorizado de tarifas. |
+| `/api/staff` | GET, POST, DELETE | Listar personal inferior, invitar y revocar con jerarquía y auditoría. |
+| `/api/staff-access` | POST | Consultar acceso actual o activar invitación con identidad verificada. |
 
 Hay **lecturas públicas y de bandejas** que siguen utilizando directamente Supabase Data API con RLS; no se deben confundir con endpoints propios.
 
@@ -205,7 +207,7 @@ npx playwright install chromium
 npm run test:browser
 ```
 
-El script inicia y cierra Vite automáticamente, simula los servicios y comprueba tarifas, perfiles del equipo, recuperación de errores, formularios y navegación por teclado a 320, 390, 768 y 1440 px. `node scripts/verify-team-browser.mjs` comprueba además el alta, edición, fotos y eliminación de trabajadores. No realiza escrituras remotas. Puede usar un Chrome ya instalado mediante `PLAYWRIGHT_CHANNEL=chrome`; `TEST_SCREENSHOT_DIR` permite guardar capturas y `TEST_BASE_URL` reutilizar un Vite local. CI ejecuta estas verificaciones en pull requests y al actualizar las ramas principal y de refactorización configuradas.
+El script inicia y cierra Vite automáticamente, simula los servicios y comprueba tarifas, perfiles del equipo, recuperación de errores, formularios y navegación por teclado a 320, 390, 768 y 1440 px. `node scripts/verify-team-browser.mjs` comprueba además el alta, edición, fotos y eliminación de trabajadores. No realiza escrituras remotas. Puede usar un Chrome ya instalado mediante `PLAYWRIGHT_CHANNEL=chrome`; `TEST_SCREENSHOT_DIR` permite guardar capturas y `TEST_BASE_URL` reutilizar un Vite local. CI ejecuta estas verificaciones en pull requests, pushes a `main` y ejecuciones manuales.
 
 Para comprobar build, lint, pruebas y navegador antes de subir cambios:
 
@@ -225,6 +227,28 @@ para que un cambio de texto no rompa su localización; se siguen verificando sus
 estados, validación y escrituras. Los cambios funcionales sí requieren actualizar
 las pruebas correspondientes.
 
+### CI/CD y publicación protegida
+
+Vercel tiene configurado el Deployment Check **`GitHub CI: validate`**: exige
+el job `validate` del mismo commit antes de asignar producción a los dominios.
+No cambiar ese nombre sin actualizar el check remoto.
+Las acciones están fijadas por SHA y el workflow usa permisos de lectura,
+sin claves de Supabase ni tokens Vercel.
+
+El workflow `production-smoke.yml` comprueba, tras un evento exitoso de
+producción de Vercel, la portada, la revisión de API (`X-Release-Sha`), el
+catálogo y la disponibilidad declarada del libro. Guarda un informe como
+artefacto. No realiza escrituras, carga ni rollback automático.
+
+Los cambios locales de workflow y smoke **requieren commit/push para ejecutarse
+remotamente**. El bloqueo remoto ya está configurado; una configuración no
+sustituye la evidencia de un despliegue completo posterior.
+La protección de `main` está limitada por el plan actual de GitHub para este
+repositorio privado. Los previews carecen de las claves privadas del backend:
+no se presentan como E2E real ni se les copian secretos productivos.
+
+[Flujo, evidencia, límites y reversión](docs/mejoras-calidad.md#cicd-publicación-y-evidencia-para-la-exposición).
+
 Para obtener la versión estática compilada: `npm run preview`. **La vista previa estática no sustituye la ejecución de las API privadas.**
 
 Variables utilizadas según el flujo, sin publicar valores:
@@ -239,7 +263,7 @@ La ejecución de los scripts de prueba no supone automáticamente que exista con
 
 - Autorización administrativa por identidad **y** membresía explícita en `photo_admins`; protección HTTP, políticas RLS y grants SQL.
 - La `SUPABASE_SERVICE_ROLE_KEY` nunca debe enviarse al navegador; el backend debe comprobar permisos antes de emplear accesos privilegiados.
-- Fotografías recodificadas con Sharp antes de confirmarse; publicaciones pasan por moderación. Los PDF se validan como formato, **no** mediante antivirus.
+- Medios de fauna recodificados con Sharp; fotos de Nosotros optimizadas en cliente y protegidas por RLS. No existe moderación de fotos de visitantes. Los PDF se validan como formato, **no** mediante antivirus.
 - PostgreSQL y Storage no comparten una transacción distribuida: se usan estados intermedios y scripts de recuperación, que requieren ejecución/seguimiento operativo.
 - La arquitectura y las pruebas de contrato no certifican uptime, escalabilidad de 500 usuarios ni entrega efectiva de Resend sin mediciones específicas.
 
@@ -252,6 +276,14 @@ La documentación está organizada en **cuatro áreas**, con diagramas **Mermaid
 3. [Diseño interno, patrones y principios](docs/03-diseño-de-software/diseño-interno/diseño-interno-de-modulos.md).
 4. [Modelo C4: contexto, contenedores, componentes y código](docs/04-modelo-c4/Nivel1-DiagramadeContextodelSistema.md).
 
-[Índice completo de la documentación](docs/README.md) · [Configuración y modelo de datos histórico](BD.md).
+[Índice completo de la documentación](docs/README.md) · [Persistencia, permisos y límites operativos](BD.md).
+
+**SDD demostrable sin archivos adicionales:** la
+[especificación funcional](docs/01-analisis-de-sistema/03-requisitos-funcionales.md)
+contiene aceptación observable, trazabilidad a código/prueba y una demostración
+reproducible con tarifas. Se reconstruye la línea base actual sin afirmar que
+todos los documentos precedieran al código. Para cambios nuevos, RF/aceptación,
+implementación y prueba se revisan juntos. Los diagramas vigentes son los
+Mermaid de los documentos; las láminas antiguas de `docs/img/` son históricas.
 
 [Mejoras de fiabilidad y experiencia de uso, con alcance de verificación](docs/mejoras-calidad.md).

@@ -6,11 +6,12 @@ const handler = backend.routes.get('/api/fauna')
 const media = backend.routes.get('/api/fauna-media')
 import { seedCatalog } from '../src/features/catalog/catalog.seed.ts'
 import sharp from 'sharp'
+import { catalogController } from './modules/catalog/presentation/catalog.mjs'
 
 async function request(run,method='GET',body,authorization='Bearer fixture',contentType='application/json') {
   const req=Readable.from(body?[Buffer.isBuffer(body)?body:Buffer.from(typeof body==='string'?body:JSON.stringify(body))]:[])
   req.method=method;req.url='/api/fauna';req.headers={'content-type':contentType,authorization}
-  const res={statusCode:200,body:null,setHeader(){},status(value){this.statusCode=value;return this},json(value){this.body=value;return this}}
+  const res={statusCode:200,body:null,headers:{},setHeader(key,value){this.headers[key]=value},status(value){this.statusCode=value;return this},json(value){this.body=value;return this}}
   await run(req,res);return res
 }
 async function fixture(run,options={}) {
@@ -31,6 +32,33 @@ async function fixture(run,options={}) {
 }
 test('CMS API: público solo solicita catálogo publicado; ninguna credencial en la respuesta',async()=>{
   await fixture(async calls=>{const result=await request(handler);assert.equal(result.statusCode,200);assert.equal(JSON.parse(calls[0].init.body).p_admin,false);assert.ok(!JSON.stringify(result.body).includes('fixture-private'))})
+})
+
+test('CMS caché: solo GET público exitoso y sin credenciales permite CDN; errores y administración no',async()=>{
+  let broken=false
+  const run=catalogController(()=>({
+    catalog:{read:async actor=>{if(broken)throw {status:503,message:'Offline'};return {species:actor?[{publication:'draft'}]:[],enclosures:[]}}},
+    identity:{catalogAdmin:async()=>({id:'admin'})},
+  }))
+  async function get(url,headers={}) {
+    const req={method:'GET',url,headers}
+    const res={headers:{},setHeader(k,v){this.headers[k]=v},status(v){this.statusCode=v;return this},json(v){this.body=v;return this}}
+    await run(req,res);return res
+  }
+  const publicResult=await get('/api/fauna')
+  assert.equal(publicResult.headers['Cache-Control'],'public, max-age=0, s-maxage=60')
+  assert.equal(publicResult.headers.Vary,'Authorization, Cookie')
+  assert.deepEqual(publicResult.body.species,[])
+  for(const [url,headers] of [
+    ['/api/fauna?admin=1',{authorization:'Bearer fixture'}],
+    ['/api/fauna?refresh=123',{}],
+    ['/api/fauna',{authorization:'Bearer fixture'}],
+    ['/api/fauna',{cookie:'session=fixture'}],
+  ]) assert.equal((await get(url,headers)).headers['Cache-Control'],'no-store')
+  broken=true
+  assert.equal((await get('/api/fauna')).headers['Cache-Control'],'no-store')
+  const write=await request(handler,'POST',{},'')
+  assert.equal(write.headers['Cache-Control'],'no-store')
 })
 test('CMS media: imagen recodificada, firma de audio y rechazo de formatos/tamaños antes de almacenar',async()=>{
   await fixture(async calls=>{

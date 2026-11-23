@@ -34,3 +34,29 @@ test('catálogo: errores legibles para red, API estática, permisos y respuestas
     await assert.rejects(store.catalogRequest(),/Respuesta de catálogo inválida/)
   }finally{globalThis.fetch=oldFetch}
 })
+
+test('catálogo: reutiliza datos frescos, vence a los 60 s y permite actualización forzada',async()=>{
+  const oldFetch=globalThis.fetch,oldNow=Date.now
+  let now=100000,reads=0
+  const requests=[]
+  try {
+    Date.now=()=>now
+    globalThis.fetch=async(url,options)=>{
+      reads++;requests.push({url,cache:options.cache})
+      return Response.json({species:[],enclosures:[]})
+    }
+    await store.refreshCatalog(false)
+    assert.equal(reads,1)
+    assert.equal(requests[0].cache,'default')
+    now+=59999
+    await store.refreshCatalog(false)
+    assert.equal(reads,1)
+    now++
+    await store.refreshCatalog(false)
+    assert.equal(reads,2)
+    await store.refreshCatalog()
+    assert.equal(reads,3)
+    assert.match(requests[2].url,/\?refresh=/)
+    assert.equal(requests[2].cache,'no-store')
+  } finally {globalThis.fetch=oldFetch;Date.now=oldNow}
+})

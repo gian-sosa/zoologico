@@ -4,7 +4,7 @@
 
 ## Alcance
 
-Ampliamos el **componente Catálogo del C3** con **funciones existentes**: edición de una especie, comprobación del administrador, validación del cambio, caso de uso y repositorio Supabase. Los nodos representan funciones/contratos reales, no clases UML inventadas.
+Ampliamos el **componente Catálogo del C3** con **funciones existentes**: edición de una especie, comprobación del administrador, validación del cambio, caso de uso y repositorio Supabase. Los nodos representan funciones/contratos reales, no clases UML inventadas. Este escenario corresponde a **HU16 → RF22 → CA-RF22** de la [especificación SDD](../01-analisis-de-sistema/03-requisitos-funcionales.md).
 
 ## Diagrama C4 · Código (Mermaid)
 
@@ -12,7 +12,7 @@ Ampliamos el **componente Catálogo del C3** con **funciones existentes**: edici
 flowchart LR
     UI["FaunaManager.tsx<br/>Pantalla administrativa"] -->|saveCatalogChange; POST /api/fauna + JWT| CTRL["catalogController(resolve)<br/>presentation/catalog.mjs"]
     CTRL -->|Verifica token y membresía| ID["identity.catalogAdmin(...)<br/>core/auth/identity.mjs"]
-    CTRL -->|change(body, actor)| UC["createCatalog(...).change<br/>application/catalog.mjs"]
+    CTRL -->|"change(body, actor)"| UC["createCatalog(...).change<br/>application/catalog.mjs"]
     UC -->|Valida y normaliza| DOM["catalogChange(body)<br/>domain/change.mjs"]
     DOM --> RULE["validateSpecies / validateEnclosure<br/>shared/fauna.mjs"]
     UC --> PORT["Contrato repository.change/read<br/>Puerto de aplicación"]
@@ -33,7 +33,7 @@ flowchart LR
 
 | Función o contrato | Archivo | Responsabilidad |
 |---|---|---|
-| `saveCatalogChange(body)` | `src/features/catalog/catalog.store.ts`; importado por fachada `src/modules/catalog/application/index.ts`. | Invoca la API y actualiza caché. |
+| `saveCatalogChange(body)` | `src/features/catalog/catalog.store.ts`; entrada de transición `src/modules/catalog/application/index.ts`. | Invoca la API y actualiza caché. No es una fachada raíz de módulo. |
 | `FaunaManager` | `src/modules/catalog/presentation/FaunaManager.tsx`. | Formulario y edición con estado local. |
 | `catalogController(resolve)` | `server/modules/catalog/presentation/catalog.mjs`. | Método GET/POST, body JSON, token, respuesta HTTP. |
 | `identity.catalogAdmin(...)` | `server/core/auth/identity.mjs`. | Token, dominio y membresía `photo_admins`. |
@@ -94,5 +94,19 @@ Las comprobaciones de interfaz mejoran la experiencia, pero **no sustituyen auto
 - El código usa funciones ESM y contratos de objeto; no se presentan clases, interfaces TypeScript inventadas ni microservicios.
 - La presencia del diagrama no certifica disponibilidad o rendimiento del despliegue.
 - Este nivel corresponde al **backend del módulo Catálogo**; la UI aparece como consumidor externo al componente ampliado.
+
+## Contrato comprobable y frontera de pruebas
+
+`createCatalog({ repository, images, newId })` consume `repository.read`,
+`repository.change` y `repository.upload`. El puerto es una capacidad estructural:
+el caso de uso no construye el SDK ni recibe `req`/`res`.
+
+- `server/fauna-api.test.mjs`: identidad, validación y transmisión de versión/actor a la RPC con persistencia simulada.
+- `tests/fauna-catalog.test.mjs`: datos y disponibilidad según recintos.
+- `scripts/verify-fauna-db.mjs`: versiones, rollback y RLS en PostgreSQL embarcado; requiere una instalación externa de PGlite y no lo ejecuta CI.
+- `supabase/tests/fauna_security.sql`: prueba SQL separada, no certificada por el build.
+
+El comportamiento de conflicto está implementado; no se atribuye una ejecución
+real contra producción al test HTTP simulado.
 
 > **Para exponer:** «En C4 llegamos a funciones reales: el administrador guarda una especie, el controlador comprueba el acceso, el caso de uso valida los datos del dominio y el repositorio ejecuta una RPC en PostgreSQL, detectando conflictos de versión».

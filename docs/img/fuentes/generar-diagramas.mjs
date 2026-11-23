@@ -1,3 +1,6 @@
+// MATERIAL HISTÓRICO: estas láminas no representan la versión vigente.
+// Los diagramas actuales son los bloques Mermaid de docs/**/*.md.
+// No usar este generador para sustituirlos ni presentar sus imágenes como actuales.
 // Diagramas vectoriales propios. No requiere bibliotecas de diagramación.
 // Ejecutar desde la raíz: node docs/img/fuentes/generar-diagramas.mjs
 // Exporta SVG editables y PNG mediante Chrome (CHROME_PATH permite otra ruta).

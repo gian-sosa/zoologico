@@ -1,36 +1,265 @@
-# Mejoras de fiabilidad y experiencia de uso
+# Calidad, verificación y límites actuales
 
-## Problemas corregidos
+[Índice](README.md) · [Especificación SDD](01-analisis-de-sistema/03-requisitos-funcionales.md) · [Persistencia](../BD.md)
 
-| Hallazgo | Cambio |
+## Comportamientos protegidos
+
+| Área | Garantía de código y prueba |
 |---|---|
-| Guardar tarifas ejecutaba seis peticiones; un fallo intermedio podía dejar valores parcialmente actualizados. | La API valida todo el lote y lo persiste mediante un único upsert. Restablecer ingreso y parqueo también usa una sola operación. Se mantienen autenticación, membresía y RLS con el JWT del administrador. |
-| Un error de lectura dejaba tarifas de referencia listas para guardar. | El editor permanece bloqueado hasta cargar valores vigentes, ofrece reintento y conserva los cambios ante un fallo de guardado. |
-| Lecturas antiguas podían sobrescribir la caché después de guardar. | Las lecturas simultáneas se comparten y una escritura confirmada invalida las lecturas anteriores. |
-| El navegador admitía importes con más precisión que los dos decimales almacenados. | Cliente y API rechazan fracciones de céntimo; cero sigue siendo explícito. |
-| Las marcas de tiempo de documentos se mostraban como fechas vacías. | Fechas de recepción en `America/Lima`, con año; las fechas sin hora conservan su día. |
-| El visitante solo tenía acceso a las primeras 100 fotos. | Paginación pública, total real y navegación accesible; solo se firman las imágenes de la página cargada. |
-| Comunidad podía anunciar una galería vacía tras una lectura fallida. | Error distinto del estado vacío y acción de reintento. Las actualizaciones automáticas no borran errores de subida. |
-| El libro confundía fallo de conexión con servicio no habilitado. | Estado específico y reintento que conserva el formulario. Se comprueba la estructura de configuración y constancias. |
-| Los destinos de acceso solo comprobaban el primer carácter; los fallos OAuth podían rechazar promesas sin mostrar ayuda. | Validación de rutas locales, caducidad del destino y errores recuperables. |
-| Las anclas de React Router desmontaban el contenido del mapa. | El límite de errores se reinicia al cambiar de página, conservando búsqueda y zoom al navegar dentro de ella. |
-| El panel descargaba el editor completo de fauna y la bandeja de reclamaciones al abrir el resumen. | Carga diferida por sección, con indicador local. |
-| La navegación repetida dificultaba el acceso al contenido con teclado. | Enlace de salto visible al recibir foco. |
-| El lector HTTP medía caracteres si recibía cadenas UTF-8. | El límite se aplica siempre a bytes. |
+| Tarifas | Lote validado completo y escritura única; cero explícito, vacío inválido, borrador conservado y rechazo de doble envío. |
+| Lectura/caché | Peticiones compartidas y revisiones impiden sobrescribir con datos antiguos; fallo distinto de conjunto vacío. |
+| Catálogo | Publicación, disponibilidad por recintos, versión optimista y asociaciones transaccionales. |
+| Nosotros | Todos los perfiles, errores/reintento, UUID estable, subida reutilizada y guardar antes de limpiar foto anterior. |
+| Personal | Solo niveles inferiores, correo institucional, invitación vigente y errores legibles sin perder el formulario. |
+| Documentos | PDF opcional, cuota, reserva antes de Storage y recepción confirmada; bandeja paginada/privada. |
+| Reclamaciones | Clave/hash idempotente; correo fallido no elimina la hoja; configuración y red fallida son estados distintos. |
+| Navegación | Carga diferida, conservación de búsqueda/zoom al navegar por anclas, formularios con foco en errores y acceso por teclado. |
+| Migraciones | Versiones de archivos alineadas con el historial remoto; no reaplicar SQL bajo fechas locales inventadas. |
+| CI | Selectores estables de acciones de tarifas y evidencia antes de cerrar el navegador ante fallo. |
 
-Los envíos HTTP de tarifas, fotos, documentos y reclamaciones tienen tiempos de espera acotados y no se reintentan automáticamente. Los mensajes de conexión interrumpida distinguen una operación no confirmada de un rechazo confirmado.
+El layout de referencia en `8fcccf1` contiene el enlace de accesibilidad de salto
+al contenido y su prueba. Este documento no da por publicados cambios locales
+que no estén en la referencia revisada.
 
-## Verificación reproducible
+## Qué ejecuta cada comando
 
-- `npm test`: reglas, contratos API, permisos, arquitectura, caché, redirecciones y fechas; incluye regresiones para los cambios.
-- `npm run build`: TypeScript y compilación de producción.
-- `npm run lint`: fuentes, API, scripts y pruebas de la aplicación; excluye herramientas de terceros alojadas en el repositorio.
-- `npx playwright install chromium` y `npm run test:browser`: inicia un Vite local, ejecuta React real con servicios simulados y cierra el servidor al terminar. Prueba carga fallida/reintento, lote único, doble clic, borrador entre secciones, 205 fotos en tres páginas, error OAuth, foco y conservación de formularios/búsqueda/zoom.
-- Viewports del navegador: 320, 390, 768 y 1440 px. `TEST_SCREENSHOT_DIR` guarda capturas opcionales; `PLAYWRIGHT_CHANNEL=chrome` usa Chrome instalado.
-- CI incorpora los flujos de navegador y también se activa para `main` y `master`.
+| Comando / archivo | Alcance | No acredita |
+|---|---|---|
+| `npm test` | Reglas, casos de uso, contratos HTTP, stores con dobles, arquitectura y trazabilidad documental. | Supabase real, Google completo, correo entregado ni carga. |
+| `npm run test:architecture` | Reglas de dependencias backend, imports y documentación verificable. | Certificación de toda la arquitectura ni todas las pruebas frontend. |
+| `npm run test:api` | API y adaptador local, mayoritariamente con servicios simulados. | E2E contra servicios remotos. |
+| `npm run test:team` | Store y casos de uso de equipo con dobles. | Políticas RLS reales por sí solas. |
+| `npm run test:browser` | React/navegador real con Supabase/API simulados; incluye invitación/revocación y tarifas. | Persistencia remota, OAuth real o correo. |
+| `node scripts/verify-team-browser.mjs` | CRUD de equipo, fotos, reemplazo, errores y permisos visuales, con servicios simulados. | Escrituras remotas. |
+| `node scripts/verify-fauna-browser.mjs` | CMS en navegador con fixtures. | RPC real. |
+| `scripts/verify-fauna-db.mjs` | PostgreSQL embarcado y RLS/catálogo, si se proporciona PGlite. | Ejecución automática en CI o contra Supabase real. |
+| `supabase/tests/security.sql` | Suite SQL manual histórica. | Resultado vigente: los fixtures de personal necesitan actualizarse. |
+| `supabase/tests/fauna_security.sql` | Casos SQL de catálogo en un entorno preparado. | Aprobación actual sin ejecutar y registrar resultado. |
 
-## Alcance
+Los scripts SQL son **evidencia de escenarios**, no informes actuales. No se
+ejecutan por `npm test` ni deben lanzarse ciegamente contra producción.
 
-La mejora utiliza las tablas existentes y no requiere una migración. El nuevo frontend y la API de tarifas deben desplegarse juntos para utilizar `save-many`; los contratos individuales anteriores siguen disponibles.
+## Regresión local y CI
 
-Las verificaciones de esta revisión son locales y simuladas en las integraciones. La entrega de correo, OAuth real, permisos de una base remota y el despliegue de producción no se han certificado con estas pruebas. La validación institucional del contenido y los recursos provisionales continúa documentada en `PRODUCT.md`.
+```bash
+npm ci
+npx playwright install chromium
+npm run check
+```
+
+`check` encadena tipos/build, lint, Node tests y navegador. GitHub Actions instala
+Chromium y usa Node 24 en Ubuntu; registra el SHA de la revisión.
+Los flujos de navegador simulan servicios y bloquean conexiones externas.
+Viewports: **320, 390, 768 y 1440 px**.
+
+Con `TEST_SCREENSHOT_DIR` se guardan capturas; ante fallo, PNG, árbol accesible,
+diagnóstico y traza antes de cerrar. En CI se conservan en `ci-screenshots`.
+`PLAYWRIGHT_CHANNEL=chrome` permite un Chrome instalado, pero debe comprobarse
+también Chromium cuando se pretende reproducir CI.
+
+## CI/CD: publicación y evidencia para la exposición
+
+### Flujo y controles
+
+1. **PR o push a `main`:** el job estable `validate` ejecuta `npm ci`, build,
+   lint, pruebas Node y navegador simulado. Tiene permisos `contents: read`,
+   límite de 20 minutos, cancelación de revisiones anteriores y acciones
+   oficiales fijadas por SHA. Checkout no conserva credenciales.
+2. **Vercel:** prepara el build en paralelo, pero el Deployment Check
+   **`GitHub CI: validate`** exige ese check de GitHub antes de asignar dominios
+   productivos. La configuración remota usa `blocks: deployment-alias`,
+   `targets: [production]`, `requires: none` y timeout de 1200 s.
+   No requiere agregar tokens ni cambiar de plan.
+3. **Después de un evento exitoso de Production creado por `vercel[bot]`:**
+   [workflow de smoke](../.github/workflows/production-smoke.yml) ejecuta
+   [verify-deployment.mjs](../scripts/verify-deployment.mjs). El destino es el
+   dominio público fijo, nunca una URL arbitraria del evento.
+4. El smoke espera de forma acotada el SHA esperado mediante HEAD a la API
+   (sin consulta de catálogo), comprueba portada React, catálogo JSON y estado
+   del libro. Fuerza lectura del catálogo para no confundir una copia de CDN
+   con otra revisión. El router expone solo un SHA válido en `X-Release-Sha`.
+5. Conserva resumen y `deployment-smoke.json` por 14 días; las capturas de CI
+   se conservan 7 días. Fallos producen un job rojo. No hay rollback automático
+   ni modificación de datos desde estas comprobaciones.
+
+Los workflows están separados deliberadamente: un evento de despliegue no debe
+crear otro check `validate` omitido que se confunda con el check requerido.
+La integración real de Vercel registra el entorno `Production` incluso con
+`production_environment: false`; el filtro usa el nombre y autor verificados.
+
+### Evidencia y límites
+
+- Último remoto auditado: `8fcccf1`; CI aprobado con
+  [ejecución y artefactos](https://github.com/gian-sosa/zoologico/actions/runs/45074434799).
+  Vercel, Supabase y Workers también aprobaron esa revisión.
+- El check de Vercel fue creado y vuelto a consultar:
+  `chk_26d60238-ec33-4ea7-8e1d-51519311c36f`. Antes no existía ningún check
+  de promoción. Configuración en
+  [Build and Deployment](https://vercel.com/gian-carlos-projects-cdef4fe3/zoologico/settings/build-and-deployment).
+- Verificación local de este ajuste: **127 pruebas Node**, build y navegador
+  aprobados con Node 24. `actionlint` validó ambos workflows sin errores.
+  Permanecen advertencias de lint existentes, sin errores nuevos.
+- La configuración remota del gate está activa. Los cambios locales del
+  workflow, cabecera y smoke deben publicarse antes de atribuirles una ejecución
+  real. No se provocó un fallo de producción para demostrar el bloqueo.
+- GitHub reporta `main` sin protección; protección/rulesets devuelve una
+  limitación del plan Free para este repositorio privado. No se cambió su
+  visibilidad ni se contrató un plan. El gate de Vercel no impide pushes a `main`
+  ni cambios privilegiados a configuración/Force Promote.
+- Preview no tiene `SUPABASE_URL` ni `SUPABASE_SERVICE_ROLE_KEY`. Es intencional
+  no copiar secretos productivos: no anunciar un preview como prueba de todas
+  las API. Un entorno completo necesita una base aislada y configuración propia.
+- Supabase conserva ocho migraciones alineadas y únicamente la rama `main`.
+  El check verde no acredita tests SQL ni una base preview aislada. No se cambia
+  el proceso de migración productiva en este ajuste.
+- El smoke es una comprobación de lectura, no E2E completo: `ready: false` del
+  libro se registra como advertencia, no como evidencia de envío funcional.
+- Smoke fallido requiere revisión humana; ante otro despliegue o rollback
+  concurrente puede fallar la comparación de SHA. No se presenta como éxito
+  del commit esperado una respuesta de otro commit.
+
+### Demostración al docente y recuperación
+
+1. Abrir un PR y mostrar el SHA evaluado, cada paso de `validate`, el resumen
+   y sus artefactos; en PR el SHA puede ser el merge de prueba de GitHub.
+2. Mostrar en Vercel el check requerido `validate`. Al publicar `main`,
+   comprobar que el mismo SHA aprueba CI y queda asignado al dominio solo
+   después del gate. No usar Force Promote para la demostración.
+3. Mostrar la ejecución `smoke-production`, el SHA observado y su informe.
+   Si falta la cabecera en una revisión anterior, no inventar su aprobación.
+4. Para demostrar un fallo de CI, usar una rama/PR de prueba con una aserción
+   fallida y no integrarla. Eso demuestra CI negativo, pero no por sí solo un
+   bloqueo de promoción: este último necesita una prueba controlada aparte.
+5. Ante una regresión, identificar el último deployment productivo saludable,
+   usar **Instant Rollback** de Vercel si está disponible para ese deployment
+   y volver a verificar las rutas. No cambia ni revierte la base de datos.
+   No se ha ejecutado una reversión como parte de este ajuste.
+6. Si el código anterior no es compatible con el esquema vigente, no revertir
+   a ciegas: preparar una corrección compatible. No usar `migration down` o
+   borrar datos para recuperar el frontend.
+
+## Caché del catálogo público
+
+- El store conserva la última lectura y su fecha en memoria. Montar otra vista,
+  recuperar el foco o el temporizador de 60 s no repite la consulta si la última
+  lectura exitosa tiene menos de 60 s. Las consultas simultáneas se comparten.
+- Reintentar/actualizar explícitamente evita esa reutilización: usa `no-store`
+  y un parámetro `refresh` que la API también trata como no cacheable.
+- GET público exitoso sin Authorization/Cookie permite
+  `Cache-Control: public, max-age=0, s-maxage=60`, con
+  `Vary: Authorization, Cookie`. No se añade `stale-while-revalidate` para no
+  ampliar más el periodo de datos antiguos.
+- Consultas administrativas, escrituras, errores y lecturas forzadas mantienen
+  `no-store`. No se comparten borradores con visitantes.
+- Guardar actualiza la memoria del editor e invalida su fecha de lectura.
+  **No purga la CDN global:** otros visitantes pueden recibir la respuesta
+  anterior durante su TTL. El TTL de CDN y los 60 s de reutilización cliente
+  se pueden acumular; no se promete propagación instantánea de mantenimiento.
+  Si se requiere efecto inmediato global, hará falta invalidación explícita.
+
+`npm run check` pasó con 122 pruebas Node, build y navegador simulado después
+de este cambio; lint conserva advertencias anteriores. Las nuevas pruebas
+verifican vencimiento, actualización forzada y separación público/administrativo.
+No se cambió configuración remota ni se generó carga contra producción.
+La caché compartida requiere un hosting que respete estas cabeceras:
+**Vite local no proporciona una CDN**, por lo que k6 local no mide sus aciertos.
+Tras desplegar se debe comprobar HIT/MISS/edad y el número de llamadas reales
+a Supabase. Reducir consultas al origen no implica reducir el JSON que k6 recibe.
+
+## Prueba de carga k6: catálogo público
+
+El script [catalog.k6.js](../tests/load/catalog.k6.js) consulta **solo**
+`GET /api/fauna`: 10 segundos hasta 1 usuario virtual, 30 segundos hasta 5
+y 10 segundos hasta 0, con pausa de 1 segundo entre iteraciones.
+No crea datos ni inicia sesión. No se ejecuta en `npm test`, `check` ni CI.
+
+1. Comprobar `k6 version`.
+2. Revisar qué servicios usa el backend: **localhost puede consultar Supabase
+   de producción**. Las lecturas también consumen recursos.
+3. Arrancar `npm run dev` y usar el puerto anunciado por Vite.
+4. En otra terminal, desde la raíz del proyecto:
+
+   ```powershell
+   k6 run -e BASE_URL=http://localhost:5173 --summary-export="$env:TEMP/k6-catalog-summary.json" tests/load/catalog.k6.js
+   ```
+
+   En CMD, sustituir la opción de salida por
+   `--summary-export="%TEMP%\k6-catalog-summary.json"`.
+
+Sin configuración de servidor, `/api/fauna` puede devolver 503: el fallo no
+debe ocultarse con un fallback de datos. Se bloquean redirecciones y destinos
+remotos por defecto. Para un entorno remoto **previamente autorizado**, usar
+su origen en `BASE_URL` y añadir `-e ALLOW_REMOTE=true`. Un preview puede seguir
+apuntando a la base productiva; no habilitar esta opción sin comprobarlo.
+
+Umbrales iniciales: errores HTTP < 1 %, p95 < 2000 ms y todas las comprobaciones
+aprobadas (HTTP 200 y arrays `species`/`enclosures`). k6 devuelve un código
+distinto de cero si incumple los umbrales. Son criterios iniciales, no un SLA.
+El cuerpo vacío con ambos arrays se admite: no se fija un número de especies.
+
+Para evidencia académica registrar fecha, commit y cambios locales, entorno,
+dependencias reales/simuladas, etapas, peticiones, solicitudes/segundo, p95,
+errores y resultado de los umbrales. Conservar el JSON fuera del repositorio
+y resumir aquí la ejecución real. Cinco usuarios virtuales no equivalen a cinco
+solicitudes/segundo ni acreditan 500 usuarios. Este script mide HTTP del catálogo,
+no renderizado de React, medios, OAuth ni toda la base de datos.
+
+Validación del script (22 de noviembre de 2026): ejecución local contra un
+servidor **simulado**, sin Supabase, de las tres etapas completas: 116 peticiones,
+0 % de errores HTTP y 100 % de comprobaciones aprobadas. Se verificó además
+el rechazo de URL ausente/destino remoto y el fallo de umbrales ante HTML con
+HTTP 200. Estos resultados comprueban el funcionamiento del script, **no la
+capacidad del proyecto**. Son distintos de la ejecución del usuario descrita
+a continuación.
+
+### Perfil gradual de 50 usuarios
+
+El perfil por defecto sigue siendo de 5 usuarios. Para probar hasta 50,
+después de comprobar el entorno y sus servicios:
+
+```powershell
+k6 run -e BASE_URL=http://127.0.0.1:5173 -e LOAD_PROFILE=50 --summary-export="$env:TEMP/k6-catalog-50-summary.json" tests/load/catalog.k6.js
+```
+
+Etapas: 20 s hasta 10 usuarios, 30 s hasta 25, 30 s hasta 50,
+60 s manteniendo 50 y 15 s hasta 0: **2 min 35 s**, más el cierre
+de iteraciones pendientes. Se conserva la pausa de 1 s por iteración.
+La aplicación debe seguir activa en otra terminal; puede iniciarse con
+`npm run dev -- --host 127.0.0.1 --port 5173 --strictPort`.
+
+Ambos perfiles tienen parada automática si los errores HTTP alcanzan el 1 %
+o el p95 alcanza 2000 ms, con evaluación de aborto diferida 30 s.
+Se evalúan métricas acumuladas, no una ventana de degradación sostenida.
+Las comprobaciones de estructura siguen siendo obligatorias al finalizar.
+Esta protección no sustituye observar cuotas y recursos: localhost puede
+consultar una base productiva.
+
+El usuario aportó una captura del perfil de 50 contra su backend local
+conectado al Supabase productivo: **4044 peticiones, 0 % de errores HTTP,
+8088/8088 comprobaciones, p95 de 424,06 ms y 577 MB recibidos**, en 2 min 35,6 s.
+Los umbrales se aprobaron en esa ejecución. No se repitió desde el agente;
+falta asociar el JSON original, fecha y SHA exacto para una reproducción completa.
+No demuestra capacidad de producción de Vercel ni descarga visual de imágenes.
+
+## Resultados y pendientes
+
+En la revisión de `8fcccf1`, `npm run check` aprobó **118 pruebas Node** y los
+flujos de navegador; se observaron checks aprobados de validación, Vercel,
+Supabase y Workers. Es una evidencia fechada, no un resultado garantizado para
+commits posteriores. La verificación de esta actualización se registra a continuación.
+
+Verificación de esta actualización documental (22 de noviembre de 2026):
+`npm run check` pasó con **120 pruebas Node** y los flujos de navegador.
+Se comprobaron **158 enlaces relativos** y se renderizaron **20 diagramas
+Mermaid** con Mermaid CLI. Los archivos renderizados se guardaron únicamente
+en un directorio temporal, sin añadir dependencias ni artefactos al proyecto.
+La ejecución local no equivale a una nueva ejecución de CI remoto.
+
+Los avisos de lint no equivalen a errores. Los checks antiguos fallidos
+permanecen como historial. Un preview de Vercel puede crearse en paralelo a CI;
+`Ready` de un despliegue no prueba que los tests pasaron.
+
+La ejecución k6 local reportada no acredita carga del despliegue productivo.
+No hay resultados Lighthouse/axe, SLA, cobertura porcentual completa,
+entrega de correo ni aceptación institucional acreditados aquí. No se modifica
+configuración o código productivo para convertir pendientes en resultados.

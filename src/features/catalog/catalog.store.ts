@@ -9,13 +9,15 @@ const listeners = new Set<()=>void>()
 let inFlight: Promise<void> | null = null
 let revision = 0
 let databaseSeen = false
+const FRESH_FOR_MS = 60000
+let loadedAt: number | null = null
 function emit(value: Snapshot) { snapshot=value; listeners.forEach(fn=>fn()) }
 const subscribe = (fn:()=>void) => { listeners.add(fn); return ()=>{listeners.delete(fn)} }
 const getSnapshot = () => snapshot
 export const getCatalogSnapshot = getSnapshot
 export const subscribeCatalog = subscribe
 
-export async function catalogRequest(method='GET', body?:unknown, admin=false):Promise<Catalog> {
+export async function catalogRequest(method='GET', body?:unknown, admin=false, force=false):Promise<Catalog> {
   const headers: Record<string,string> = {}
   if (admin) {
     const db=getSupabase()
@@ -27,7 +29,8 @@ export async function catalogRequest(method='GET', body?:unknown, admin=false):P
   if(body) headers['Content-Type']='application/json'
   let response: Response
   try {
-    response=await fetch(`/api/fauna${admin?'?admin=1':''}`,{method,headers,body:body?JSON.stringify(body):undefined,cache:'no-store',signal:AbortSignal.timeout(method==='GET'?15000:30000)})
+    const query=admin?'?admin=1':force?`?refresh=${Date.now()}`:''
+    response=await fetch(`/api/fauna${query}`,{method,headers,body:body?JSON.stringify(body):undefined,cache:admin||method!=='GET'||force?'no-store':'default',signal:AbortSignal.timeout(method==='GET'?15000:30000)})
   } catch {
     throw new Error(method==='GET'?'No se pudo conectar con el catálogo. Revisa tu conexión e intenta actualizar.':'No se pudo confirmar el guardado. Conserva tus cambios y actualiza el catálogo antes de reintentar.')
   }
@@ -39,21 +42,22 @@ export async function catalogRequest(method='GET', body?:unknown, admin=false):P
   if(!result||!Array.isArray(result.species)||!Array.isArray(result.enclosures)) throw new Error('Respuesta de catálogo inválida.')
   return result
 }
-export function refreshCatalog():Promise<void> {
+export function refreshCatalog(force=true):Promise<void> {
   if(inFlight) return inFlight
+  if(!force && snapshot.source==='database' && loadedAt!==null && Date.now()-loadedAt<FRESH_FOR_MS) return Promise.resolve()
   const current=++revision
-  inFlight=catalogRequest().then(data=>{
-    if(current===revision) {databaseSeen=true;emit({data,source:'database',error:''})}
+  inFlight=catalogRequest('GET',undefined,false,force).then(data=>{
+    if(current===revision) {loadedAt=Date.now();databaseSeen=true;emit({data,source:'database',error:''})}
   }).catch((error:Error & {code?:string})=>{
     if(current!==revision) return
     if(error.code==='CATALOG_NOT_READY' && !databaseSeen) emit({data:seedCatalog,source:'seed',error:''})
-    else emit({data:snapshot.source==='loading'?{species:[],enclosures:[]}:snapshot.data,source:'error',error:'No se pudo verificar el catálogo ni la disponibilidad. Intenta actualizar.'})
+    else {loadedAt=null;emit({data:snapshot.source==='loading'?{species:[],enclosures:[]}:snapshot.data,source:'error',error:'No se pudo verificar el catálogo ni la disponibilidad. Intenta actualizar.'})}
   }).finally(()=>{inFlight=null})
   return inFlight
 }
 export function useCatalog() {
   const value=useSyncExternalStore(subscribe,getSnapshot)
-  useEffect(()=>{void refreshCatalog(); const onFocus=()=>{void refreshCatalog()};window.addEventListener('focus',onFocus)
+  useEffect(()=>{void refreshCatalog(false); const onFocus=()=>{void refreshCatalog(false)};window.addEventListener('focus',onFocus)
     const timer=window.setInterval(onFocus,60000)
     return ()=>{window.removeEventListener('focus',onFocus);window.clearInterval(timer)}
   },[])
@@ -63,6 +67,9 @@ export async function saveCatalogChange(body:unknown) {
   const data=await catalogRequest('POST',body,true)
   // Nunca colocar borradores/archivados en la caché pública.
   revision++
+  // La siguiente lectura pública debe comprobar el catálogo, no reutilizar
+  // durante otro minuto el resultado administrativo filtrado.
+  loadedAt=null
   databaseSeen=true
   emit({data:{...data,species:data.species.filter(s=>s.publication==='published')},source:'database',error:''})
   return data

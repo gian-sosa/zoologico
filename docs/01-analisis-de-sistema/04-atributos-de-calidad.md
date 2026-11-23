@@ -6,7 +6,7 @@ Los atributos no son nuevas funcionalidades: miden **cómo** responde el sistema
 
 | ID | Atributo | Escenario principal | Herramienta / evidencia | Meta orientativa |
 |---|---|---|---|---|
-| AC01 | **Seguridad** | Un visitante no puede modificar fauna, aprobar fotos, cambiar tarifas ni consultar documentos privados. | OWASP ZAP, pruebas HTTP negativas, `supabase/tests/security.sql` y `fauna_security.sql`. | 0 fallos críticos de autorización en escenarios definidos. |
+| AC01 | **Seguridad** | Un visitante/colaborador no puede modificar fauna, perfiles o tarifas, gestionar personal ni consultar bandejas privadas. | Pruebas negativas de API/casos de uso; SQL RLS en entorno controlado. ZAP es una herramienta propuesta, no ejecutada por CI. | 0 fallos críticos de autorización en escenarios definidos. |
 | AC02 | **Rendimiento** | Fichas, mapa y tarifas cargan con latencia aceptable en móvil. | Lighthouse, PageSpeed Insights, Vercel Speed Insights. | LCP ≤ 2,5 s; INP ≤ 200 ms; CLS ≤ 0,1, como objetivos de experiencia. |
 | AC03 | **Disponibilidad** | La consulta pública permanece accesible durante operación normal. | UptimeRobot o Better Stack, sondas HTTP, registros de Vercel. | Uptime mensual ≥ 99,5 % (propuesto, no SLA). |
 | AC04 | **Usabilidad** | Una persona completa recorridos en móvil/teclado y comprende los errores. | Lighthouse, axe DevTools y prueba con usuarios. | Accesibilidad Lighthouse ≥ 90 y tareas definidas completadas. |
@@ -44,3 +44,15 @@ flowchart LR
 5. Guardar fecha y evidencia: las metas del documento no deben declararse resultados antes de ejecutarlas.
 
 La mantenibilidad es un **beneficio** de la modularidad y de Clean Architecture, pero no sustituye aquí al AC prioritario de **escalabilidad**.
+
+## Estado de verificación y relación con SDD
+
+Los RF de [la especificación](03-requisitos-funcionales.md) describen
+comportamiento funcional; AC/EQ fijan atributos no funcionales. Un RF aprobado
+con servicios simulados no acredita el p95, la disponibilidad ni la seguridad
+completa de producción. `npm run check` ejecuta tipos/build, lint, Node tests y
+navegador simulado; no ejecuta k6, Lighthouse, ZAP ni la suite SQL.
+
+La suite `supabase/tests/security.sql` tiene fixtures de membresía anteriores
+a la jerarquía actual y requiere actualización antes de volver a declararse
+aprobada. Los resultados previos a ese cambio no se extrapolan a esta versión.

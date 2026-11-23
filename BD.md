@@ -24,13 +24,17 @@ devuelva el historial remoto, no con una fecha estimada.
 | `discount_requests` | Solo administradores | Solo API del servidor |
 | `consumer_claims` | Solo administradores; no expone claves de idempotencia ni hashes | Alta solo desde API; actualización limitada a correo, acciones y respuesta |
 | `photo_admins` | Cada usuario consulta únicamente su propia membresía | Solo gestión confiable desde SQL/servidor |
+| `staff_invitations` | Solo servidor autorizado | Invitación de nivel inferior y activación controlada; no exponer al cliente |
+| `staff_audit` | Solo servidor con permiso | Auditoría de invitación, activación, revocación y cancelación |
 | `private.daily_submissions` | Sin acceso desde el navegador ni Data API | Contadores transaccionales del servidor |
 
 Todas las tablas tienen RLS y permisos explícitos. No hay autoalta administrativa
 por dominio, ni decisiones basadas en `user_metadata`. El frontend también exige
 una fila en `photo_admins`; las políticas son la barrera real de autorización.
 Se conserva el nombre histórico `discount_requests` para Mesa de Partes.
-El contenido educativo, mapa y cuestionarios siguen siendo estáticos.
+El catálogo, recintos, disponibilidad y cuestionarios se administran mediante
+CMS y RPC. Los datos locales de fauna son semilla/fallback controlado, no la
+única fuente del catálogo publicado.
 
 `nosotros` almacena `id`, `nombre`, `biografia`, `ocupacion`, `foto_path`,
 `created_at` y `updated_at`. El panel permite agregar, editar y eliminar perfiles.
@@ -69,7 +73,7 @@ Pruebas: `npm run test:team`, `node scripts/verify-team-browser.mjs` y
 ## Configuración pendiente de despliegue
 
 1. Frontend: `VITE_SUPABASE_URL` y `VITE_SUPABASE_ANON_KEY` (acepta la clave
-   **publishable**, recomendada). El `.env` local ya apunta al proyecto conectado.
+   **publishable**, recomendada). Revisar el entorno sin publicar sus valores.
 2. Backend Node/Vercel: `SUPABASE_URL` y `SUPABASE_SERVICE_ROLE_KEY`. Esta última
    es secreta: **nunca** colocarla en una variable `VITE_*`, repositorio o navegador.
    El MCP no proporciona esta clave; debe configurarla el responsable en el host.
@@ -79,7 +83,7 @@ Pruebas: `npm run test:team`, `node scripts/verify-team-browser.mjs` y
    **Estado comprobado:** Google y `anonymous_users` están habilitados. La opción
    de sesiones anónimas fue activada por el responsable en el Dashboard.
 4. El libro requiere `CLAIMS_PROVIDER_*`, `CLAIMS_PRIVACY_*`, `RESEND_API_KEY` y
-   `CLAIMS_EMAIL_FROM` de `.env.example`. Usar datos legales reales y un remitente
+   `CLAIMS_EMAIL_FROM`. Usar datos legales reales y un remitente
    verificado. **No se ha habilitado con datos ficticios.**
 5. `npm run dev` ejecuta también las API Node de `api/*.mjs` mediante
    `server/vite-api.mjs`. Carga las variables privadas del `.env` solo en el proceso
@@ -90,28 +94,32 @@ Pruebas: `npm run test:team`, `node scripts/verify-team-browser.mjs` y
    `npm run preview` sigue sirviendo solo la compilación estática: no probar envíos
    con ese comando. En producción, Vercel ejecuta los handlers sin este adaptador.
 
-### Alta explícita del primer administrador
+### Gestión jerárquica vigente
 
-Primero iniciar sesión con Google usando una cuenta institucional autorizada.
-Luego, un responsable del proyecto ejecuta en el SQL Editor, sustituyendo el correo:
+`photo_admins` conserva su nombre histórico y contiene `role` y `email`.
+La migración de jerarquía promovió una membresía existente a Administrador
+General; no debe repetirse ni reutilizarse como un formulario de alta.
 
-```sql
-insert into public.photo_admins(user_id)
-select id from auth.users
-where lower(email) = lower('personal-autorizado@unsch.edu.pe')
-  and email_confirmed_at is not null
-  and is_anonymous is false
-on conflict (user_id) do nothing;
-```
+- General invita/revoca administradores del zoológico o colaboradores.
+- Administrador del zoológico invita/revoca únicamente colaboradores.
+- Invitaciones duran 14 días; la activación verifica cuenta Google institucional
+  confirmada y consume la invitación en la transacción de alta.
+- Roles/identidades son inmutables; cambiar un acceso inferior requiere
+  retirarlo e invitarlo nuevamente. El general está protegido contra eliminación.
+- `/api/staff` revalida actor y jerarquía; `manage_staff` revalida y audita
+  transaccionalmente. `/api/staff-access` devuelve el rol o activa una invitación.
+- Colaborador solo accede a bienvenida y cierre de sesión; no CRUD administrativo.
 
-La pertenencia al dominio por sí sola no basta. No se ha autorizado ninguna cuenta
-real durante esta implementación. Recargar la aplicación después del alta.
-Para revocar, eliminar únicamente la membresía identificada por su correo desde
-SQL confiable; no eliminar automáticamente el usuario ni los documentos asociados.
+No insertar membresías solo con `user_id`: la regla actual exige identidad,
+correo, rol e invitación. Para nuevas cuentas usar el panel/API autorizado.
+Recuperar el general es una operación técnica excepcional, no autoservicio.
+Una fila en `nosotros` no concede acceso a ninguna cuenta.
 
 ## Integridad y operación
 
-* Tarifas: IDs restringidos y precios entre S/ 0 y S/ 100 000, con dos decimales.
+* Tarifas: IDs restringidos; la API/UI valida precios de S/ 0 a S/ 999 con dos
+  decimales. La restricción SQL histórica permite hasta S/ 100 000; no es el
+  límite aceptado por la API.
   No se duplican las tarifas base: la ausencia de un override conserva los valores
   definidos en `tickets.config.ts` y permite restablecerlos.
 * Cuotas: 10 documentos por identidad/día
@@ -134,18 +142,21 @@ SQL confiable; no eliminar automáticamente el usuario ni los documentos asociad
 
 ## Verificación
 
-`supabase/tests/security.sql` se ejecutó mediante MCP como postgres. Crea fixtures
-temporales, cambia a los roles `anon`, `authenticated` y `service_role`, y finaliza
-con `ROLLBACK`. No deja usuarios, reclamaciones, archivos ni tarifas de prueba y
-no consume numeración real del libro. Cualquier aserción fallida produce un error.
+`supabase/tests/security.sql` es una suite transaccional histórica: crea fixtures,
+cambia a `anon`, `authenticated` y `service_role` y termina con `ROLLBACK`.
+Se verificó antes de introducir la jerarquía de personal. **Sus fixtures de
+membresía requieren actualización**: el alta solo con `user_id` ya no satisface
+las reglas de rol, correo e invitación. No se declara aprobada para la versión
+actual y no debe ejecutarse ciegamente sobre producción.
 
-Comprueba RLS, lectura pública de Nosotros, escritura exclusiva de administradores,
+Los escenarios contemplan RLS, lectura pública de Nosotros, escritura exclusiva de administradores,
 denegación de autoalta, privacidad de documentos/reclamos, cuotas, upsert
 administrativo, idempotencia, retención y configuración de almacenamiento.
 No sustituye una prueba completa de Google OAuth, correo ni antivirus.
 
-Los permisos de Nosotros y la regresión de seguridad se verificaron con roles
-reales dentro de transacciones revertidas, incluyendo visitantes anónimos.
+Los permisos de Nosotros se verificaron previamente con roles
+reales dentro de transacciones revertidas, incluyendo visitantes anónimos;
+esa evidencia anterior no reemplaza una regresión tras cambiar la jerarquía.
 El advisor señala políticas dirigidas a `authenticated` porque ese rol incluye
 sesiones anónimas; la autorización adicional `private.is_admin()` impide sus
 escrituras, como comprueban las pruebas:

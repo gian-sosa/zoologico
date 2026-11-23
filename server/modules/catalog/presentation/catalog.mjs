@@ -18,7 +18,13 @@ export function catalogController(resolve) { return async function handler(req,r
       if(!Number.isSafeInteger(body.version)||body.version<0) return fail(400,'Versión inválida.')
       return res.status(200).json(await catalog.change(body, actor))
     }
-    return res.status(200).json(await catalog.read(actor))
+    const data=await catalog.read(actor)
+    res.setHeader('Vary','Authorization, Cookie')
+    const forced=new URL(req.url,'https://local.invalid').searchParams.has('refresh')
+    if(!admin && !forced && !req.headers.authorization && !req.headers.cookie) {
+      res.setHeader('Cache-Control','public, max-age=0, s-maxage=60')
+    }
+    return res.status(200).json(data)
   } catch(error) {
     if(error.isApplicationFailure) return fail(failureStatus(error),error.message)
     if(error.status) return fail(error.status,error.message)
