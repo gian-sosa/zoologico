@@ -84,7 +84,10 @@ function MapaContent({ enclosureFilter }: { enclosureFilter: string }) {
   function renderControls(expanded = false) {
     return (
       <div className="explore-toolbar">
-        <h2>El mapa del zoo.</h2>
+        <div className="explore-toolbar-head">
+          <h2>El mapa del zoo.</h2>
+          <span className="explore-toolbar-kicker">UNSCH · Recorrido oficial</span>
+        </div>
         <div className="explore-map-controls" role="group" aria-label="Controles del mapa">
           <div className="explore-map-view-controls" role="group" aria-label="Zoom y encuadre">
             <div className="explore-zoom">
@@ -134,9 +137,30 @@ function MapaContent({ enclosureFilter }: { enclosureFilter: string }) {
 
   return (
     <main ref={revealRef} className="discovery-page explore-page">
-      <header className="discovery-intro">
-        <div className="discovery-container">
+      <header className="discovery-intro explore-intro">
+        <div className="discovery-container explore-intro-container">
+          <div className="explore-intro-kicker">
+            <span className="explore-kicker-dot" aria-hidden="true" />
+            <span>Recorrido y Conservación · UNSCH</span>
+          </div>
           <h1>Un mundo vivo<br /><span>por descubrir.</span></h1>
+          <p className="explore-intro-lead">
+            Explora el croquis interactivo oficial del zoológico, ubica los 56 recintos protegidos y consulta el estado de visita de nuestras especies bajo el cuidado de la Facultad de Ciencias Biológicas.
+          </p>
+          <div className="explore-intro-pills" role="group" aria-label="Aspectos del zoológico">
+            <span className="explore-pill">
+              <PawIcon className="size-4" />
+              <span><strong>57</strong> Especies protegidas</span>
+            </span>
+            <span className="explore-pill">
+              <MapPinIcon className="size-4" />
+              <span><strong>56</strong> Recintos señalizados</span>
+            </span>
+            <span className="explore-pill">
+              <span className="explore-pill-dot" aria-hidden="true" />
+              <span>Monitoreo biológico activo</span>
+            </span>
+          </div>
         </div>
       </header>
 
@@ -154,7 +178,11 @@ function MapaContent({ enclosureFilter }: { enclosureFilter: string }) {
       <section id="fauna" aria-labelledby="map-fauna-heading" className="explore-fauna">
         <div className="explore-fauna-heading" data-scroll-reveal>
           <div className="explore-fauna-title">
-            <h2 id="map-fauna-heading">Conoce a <span>nuestras especies.</span></h2>
+            <div className="explore-fauna-copy">
+              <span className="explore-fauna-kicker">Directorio de fauna</span>
+              <h2 id="map-fauna-heading">Conoce a <span>nuestras especies.</span></h2>
+              <p className="explore-fauna-subtitle">Consulta hábitat, número de recinto y estado de disponibilidad en tiempo real.</p>
+            </div>
             <a href="#croquis" className="discovery-link">Ver mapa</a>
           </div>
           <div className="explore-search">

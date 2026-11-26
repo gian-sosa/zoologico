@@ -7,19 +7,32 @@ export default function NosotrosPage() {
   const { members, loading, error, refresh } = useTeam()
   return (
     <main className="discovery-page team-page">
-      <header className="discovery-intro">
-        <div className="discovery-container discovery-intro-layout">
-          <div>
-            <span className="team-badge-intro">Compromiso y Vocación</span>
-            <h1>
-              Nosotros.
-              <br />
-              <span>El equipo de La Totorilla.</span>
-            </h1>
+      <header className="discovery-intro team-intro">
+        <div className="discovery-container team-intro-container">
+          <div className="team-intro-kicker">
+            <span className="team-kicker-dot" aria-hidden="true" />
+            <span>Compromiso y Vocación · UNSCH</span>
           </div>
-          <p className="discovery-intro-copy">
+          <h1>
+            Nosotros.
+            <br />
+            <span>El equipo de La Totorilla.</span>
+          </h1>
+          <p className="team-intro-lead">
             Conoce a las personas dedicadas al cuidado, bienestar, nutrición y conservación de la fauna silvestre en nuestro zoológico.
           </p>
+          <div className="team-intro-pills" role="group" aria-label="Aspectos del equipo">
+            <span className="team-pill">
+              <span className="team-pill-dot" aria-hidden="true" />
+              <span>Equipo profesional activo</span>
+            </span>
+            <span className="team-pill">
+              <span>🌿 Facultad de Ciencias Biológicas</span>
+            </span>
+            <span className="team-pill">
+              <span>🐾 Cuidado y conservación</span>
+            </span>
+          </div>
         </div>
       </header>
       <section

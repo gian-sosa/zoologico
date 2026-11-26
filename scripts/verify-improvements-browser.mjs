@@ -327,13 +327,91 @@ try {
   await practical.page.locator('.home-visit-payment [role="status"]').waitFor({ state: 'detached' })
   assert.equal(await practical.page.locator('.home-rate-list').nth(1).locator('div').count(), 3)
   assert.equal(await practical.page.locator('.home-care-rules li').count(), 6)
+  const homeTariffColors = await practical.page.evaluate(() => ({
+    board: getComputedStyle(document.querySelector('.home-visit-board')).backgroundImage,
+    price: getComputedStyle(document.querySelector('.home-rate-list dd')).color,
+    school: getComputedStyle(document.querySelector('.home-school-invitation')).backgroundColor,
+  }))
+  const homeContrast = await practical.page.evaluate(() => {
+    const canvas = document.createElement('canvas')
+    canvas.width = canvas.height = 1
+    const context = canvas.getContext('2d')
+    const rgba = (color) => {
+      context.clearRect(0, 0, 1, 1)
+      context.fillStyle = color
+      context.fillRect(0, 0, 1, 1)
+      return [...context.getImageData(0, 0, 1, 1).data]
+    }
+    const luminance = ([r, g, b]) => [r, g, b].map(value => {
+      const channel = value / 255
+      return channel <= .04045 ? channel / 12.92 : ((channel + .055) / 1.055) ** 2.4
+    }).reduce((sum, value, index) => sum + value * [.2126, .7152, .0722][index], 0)
+    return [
+      '.home-essentials dt', '.home-encounter-photo figcaption p',
+      '.home-encounter-photo figcaption span', '.home-content-button',
+      '.home-arrival-info p', '.home-arrival-info strong', '.home-care-rule-text',
+      '.home-purpose-statements > section:first-child h3',
+      '.home-purpose-statements > section:first-child p',
+      '.home-purpose-statements > section:last-child p', '.home-values dd',
+      '.home-milestone-year', '.home-voices-heading h2', '.home-voices-heading h2 span',
+      '.home-voice blockquote p',
+    ].map(selector => {
+      const element = document.querySelector(selector)
+      const foreground = luminance(rgba(getComputedStyle(element).color))
+      let parent = element, background
+      while (parent) {
+        const color = rgba(getComputedStyle(parent).backgroundColor)
+        if (color[3] === 255) { background = luminance(color); break }
+        parent = parent.parentElement
+      }
+      background ??= 1
+      return { selector, ratio: (Math.max(foreground, background) + .05) / (Math.min(foreground, background) + .05) }
+    })
+  })
+  for (const sample of homeContrast) assert.ok(sample.ratio >= 4.5, `Home: contraste insuficiente ${JSON.stringify(sample)}`)
+  checks.push('Home: verde profundo y amarillo coherentes en secciones, botones y testimonios; contraste textual comprobado')
   await practical.page.getByRole('link', { name: 'Entradas', exact: true }).first().click()
   await practical.page.waitForURL('**/entradas')
   await practical.page.locator('.tickets-rules').waitFor()
   assert.equal(await practical.page.locator('.tickets-rules li').count(), 6)
   assert.equal(await practical.page.locator('.tickets-price-list').nth(1).locator('div').count(), 3)
+  const ticketsTariffColors = await practical.page.evaluate(() => ({
+    board: getComputedStyle(document.querySelector('.tickets-board')).backgroundImage,
+    price: getComputedStyle(document.querySelector('.tickets-price-list dd')).color,
+    school: getComputedStyle(document.querySelector('.tickets-school')).backgroundColor,
+  }))
+  assert.deepEqual(ticketsTariffColors, homeTariffColors)
+  assert.equal(await practical.page.locator('.tickets-intro h1').evaluate(el => getComputedStyle(el).animationName), 'none')
+  await verifyViewport(practical.page, 'entradas')
   checks.push('Home: error y reintento conservan ingreso y parqueo; normas y precios completos tanto en Home como en Entradas')
+  checks.push('Entradas: tarifario con el mismo verde y amarillo de Home, sin desbordamiento y con movimiento reducido')
   await practical.context.close()
+
+  const ticketsMotion = await fixture({ reducedMotion: 'no-preference' })
+  await ticketsMotion.page.addInitScript(() => {
+    window.__ticketReveals = []
+    const animate = HTMLElement.prototype.animate
+    HTMLElement.prototype.animate = function (...args) {
+      if (this.closest('.tickets-page')) window.__ticketReveals.push({
+        location: this.matches('.tickets-visit-location'),
+        rule: this.matches('.tickets-rules li'),
+      })
+      return animate.apply(this, args)
+    }
+  })
+  await ticketsMotion.page.goto(`${base}/entradas`)
+  await ticketsMotion.page.locator('.tickets-intro h1').waitFor()
+  assert.equal(await ticketsMotion.page.locator('.tickets-intro h1').evaluate(el => getComputedStyle(el).animationName), 'tickets-title-enter')
+  await ticketsMotion.page.locator('.tickets-visit-location').scrollIntoViewIfNeeded()
+  await ticketsMotion.page.waitForFunction(() => window.__ticketReveals.some(item => item.location))
+  await ticketsMotion.page.locator('.tickets-rules li').last().scrollIntoViewIfNeeded()
+  await ticketsMotion.page.waitForFunction(() => window.__ticketReveals.some(item => item.rule))
+  await ticketsMotion.page.emulateMedia({ reducedMotion: 'reduce' })
+  await ticketsMotion.page.waitForFunction(() => document.querySelector('.tickets-page').getAnimations({ subtree: true }).length === 0)
+  await ticketsMotion.page.getByRole('link', { name: 'Ver mapa del zoo' }).focus()
+  assert.equal(await ticketsMotion.page.getByRole('link', { name: 'Ver mapa del zoo' }).evaluate(el => getComputedStyle(el).outlineStyle), 'solid')
+  checks.push('Entradas: título y secciones animados al entrar; se cancelan al activar movimiento reducido y conservan foco de teclado')
+  await ticketsMotion.context.close()
 
   const visitor = await fixture()
   await visitor.page.goto(`${base}/libro-de-reclamaciones`)
