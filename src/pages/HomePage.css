@@ -1,8 +1,9 @@
 .home-page {
-  --home-primary: var(--site-forest-muted);
-  --home-primary-hover: var(--site-forest-muted-hover);
-  --home-sun: var(--site-sage-deep);
-  --home-sun-hover: var(--site-sage-deep-hover);
+  --home-primary: var(--site-forest-chrome);
+  --home-primary-hover: var(--site-forest);
+  --home-sun: var(--site-sun);
+  --home-sun-hover: var(--site-sun-hover);
+  --home-warm: color-mix(in srgb, var(--site-sun) 16%, var(--site-paper));
   --home-paper: var(--site-paper);
   --home-soft: var(--site-sage);
   --home-ink: var(--site-ink);
@@ -10,7 +11,7 @@
   --home-line: var(--site-line);
   --home-on-primary: var(--site-on-forest);
   --home-line-on-primary: var(--site-line-on-forest);
-  background: var(--home-paper);
+  background: var(--home-warm);
   color: var(--home-ink);
   font: 400 1.0625rem/1.6 var(--site-font-sans);
   user-select: text;
@@ -318,8 +319,9 @@
 }
 
 .home-essentials {
-  border-bottom: 1px solid var(--home-line);
-  background: var(--home-paper);
+  border-bottom: 1px solid rgba(18, 36, 27, 0.08);
+  background: #fbf9f4;
+  box-shadow: 0 4px 16px -4px rgba(18, 36, 27, 0.03);
 }
 .home-essentials-list {
   display: grid;
@@ -329,8 +331,8 @@
 .home-essentials-list > div {
   min-width: 0;
   padding-inline: 32px;
-  border-right: 1px solid var(--home-line);
-  transition: transform 0.2s ease;
+  border-right: 1px solid rgba(18, 36, 27, 0.08);
+  transition: transform 0.22s ease;
 }
 .home-essentials-list > div:first-child { padding-left: 0; }
 .home-essentials-list > div:last-child { padding-right: 0; border-right: 0; }
@@ -339,40 +341,47 @@
   align-items: center;
   gap: 12px;
   font-size: .8125rem;
-  font-weight: 700;
+  font-weight: 750;
   text-transform: uppercase;
-  letter-spacing: 0.04em;
-  color: var(--home-secondary);
+  letter-spacing: 0.05em;
+  color: #334e3e;
 }
 .home-essential-icon {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 32px;
-  height: 32px;
-  border-radius: 10px;
-  background: var(--site-sage);
-  color: var(--home-primary);
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #1f342b 0%, #13241c 100%);
+  border: 1px solid rgba(255, 210, 100, 0.25);
+  box-shadow: 0 3px 10px rgba(18, 36, 27, 0.12);
+  color: #ffd264;
   flex-shrink: 0;
-  transition: background-color 0.2s ease, transform 0.2s ease;
+  transition: background 0.22s ease, transform 0.22s ease, border-color 0.22s ease;
 }
 .home-essentials-list > div:hover .home-essential-icon {
-  background: var(--site-sage-deep);
-  transform: scale(1.05);
+  background: linear-gradient(135deg, #0d4a2e 0%, #183827 100%);
+  border-color: #ffd264;
+  transform: scale(1.08);
 }
-.home-essentials .home-icon { width: 18px; height: 18px; }
+.home-essentials .home-icon { width: 20px; height: 20px; }
 .home-essentials dd {
   margin-top: 10px;
-  font-size: 1rem;
-  font-weight: 600;
+  font-size: 1.05rem;
+  font-weight: 700;
   line-height: 1.5;
-  color: var(--home-ink);
+  color: #12241b;
 }
 .home-essentials dd .home-inline-link {
   min-height: 44px;
   margin-block: -10px;
-  color: var(--home-primary);
-  font-weight: 600;
+  color: #0d4a2e;
+  font-weight: 700;
+  transition: color 0.18s ease;
+}
+.home-essentials dd .home-inline-link:hover {
+  color: #1f342b;
 }
 
 @media (max-width: 1100px) {

@@ -12,9 +12,27 @@ import HomeHeroImage from '../components/HomeHeroImage'
 import useHomeReveal from './useHomeReveal'
 
 const experiencePoints = [
-  { title: 'Para toda la familia', text: 'Diversión, descanso y aprendizaje natural para todas las edades.' },
-  { title: 'Aprende jugando', text: 'Talleres educativos, charlas con especialistas y recorridos guiados.' },
-  { title: 'Contribuyes', text: 'Tu visita apoya directamente la nutrición y conservación de especies.' },
+  {
+    num: '01',
+    badge: 'Convivencia',
+    icon: 'users' as const,
+    title: 'Para toda la familia',
+    text: 'Diversión, descanso y aprendizaje natural para todas las edades.',
+  },
+  {
+    num: '02',
+    badge: 'Educación',
+    icon: 'book' as const,
+    title: 'Aprende jugando',
+    text: 'Talleres educativos, charlas con especialistas y recorridos guiados.',
+  },
+  {
+    num: '03',
+    badge: 'Conservación',
+    icon: 'heart' as const,
+    title: 'Contribuyes',
+    text: 'Tu visita apoya directamente la nutrición y conservación de especies.',
+  },
 ]
 
 const iconPaths = {
@@ -23,6 +41,10 @@ const iconPaths = {
   ticket: <><path d="M4 5h16v5a2 2 0 0 0 0 4v5H4v-5a2 2 0 0 0 0-4V5Z" /><path d="M15 5v3m0 3v2m0 3v3" /></>,
   map: <><path d="m3 5 6-2 6 2 6-2v16l-6 2-6-2-6 2V5Z" /><path d="M9 3v16m6-14v16" /></>,
   school: <><path d="m2 9 10-5 10 5-10 5L2 9Zm4 2v6c4 3 8 3 12 0v-6m4-2v7" /></>,
+  users: <><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /><path d="M22 21v-2a4 4 0 0 0-3-3.87" /><path d="M16 3.13a4 4 0 0 1 0 7.75" /></>,
+  book: <><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1-2.5-2.5Z" /><path d="M6 6h10" /><path d="M6 10h10" /></>,
+  heart: <><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z" /></>,
+  bus: <><rect width="16" height="16" x="4" y="3" rx="2" /><path d="M4 11h16" /><path d="M8 15h.01" /><path d="M16 15h.01" /><path d="m4 19 2 2" /><path d="m18 21 2-2" /></>,
 }
 
 function HomeIcon({ name }: { name: keyof typeof iconPaths }) {
@@ -124,7 +146,11 @@ export default function HomePage() {
 
             <dl className="home-experience-list">
               {experiencePoints.map((point, index) => (
-                <div key={point.title} data-home-reveal="rise" data-home-order={index}>
+                <div key={point.title} data-home-reveal="rise" data-home-order={index} className="home-experience-card">
+                  <div className="home-experience-card-top">
+                    <span className="home-experience-icon"><HomeIcon name={point.icon} /></span>
+                    <span className="home-experience-badge">{point.num} · {point.badge}</span>
+                  </div>
                   <dt>{point.title}</dt>
                   <dd>{point.text}</dd>
                 </div>
@@ -195,9 +221,9 @@ export default function HomePage() {
               <span className="home-section-kicker">Acceso y Transporte</span>
               <h3 id="arrival-heading">Nos vemos en La Totorilla.</h3>
               <div className="home-arrival-info">
-                <p><strong>Ubicación:</strong> {SITE.address}</p>
-                <p><strong>Atención:</strong> {SITE.hoursLong}</p>
-                <p><strong>Transporte público:</strong> Ruta 16 (Corredor Azul).</p>
+                <p><span className="home-arrival-icon"><HomeIcon name="pin" /></span><span><strong>Ubicación:</strong> {SITE.address}</span></p>
+                <p><span className="home-arrival-icon"><HomeIcon name="clock" /></span><span><strong>Atención:</strong> {SITE.hoursLong}</span></p>
+                <p><span className="home-arrival-icon"><HomeIcon name="bus" /></span><span><strong>Transporte público:</strong> Ruta 16 (Corredor Azul).</span></p>
               </div>
               <a href={directionsUrl} target="_blank" rel="noopener noreferrer" className="home-maps-link">
                 <svg className="home-maps-icon" viewBox="0 0 92.3 132.3" aria-hidden="true" focusable="false">
@@ -248,12 +274,18 @@ export default function HomePage() {
 
             <div className="home-purpose-statements">
               <section aria-labelledby="mission-heading" data-home-reveal="from-left">
-                <span className="home-purpose-tag">Propósito</span>
+                <div className="home-purpose-header">
+                  <span className="home-purpose-tag">Propósito</span>
+                  <span className="home-purpose-emblem" aria-hidden="true">🌱</span>
+                </div>
                 <h3 id="mission-heading">Nuestra misión</h3>
                 <p>{ZOO_HISTORY.mission}</p>
               </section>
               <section aria-labelledby="vision-heading" data-home-reveal="from-right" data-home-order="1">
-                <span className="home-purpose-tag">Proyección</span>
+                <div className="home-purpose-header">
+                  <span className="home-purpose-tag">Proyección</span>
+                  <span className="home-purpose-emblem" aria-hidden="true">🌿</span>
+                </div>
                 <h3 id="vision-heading">Nuestra visión</h3>
                 <p>{ZOO_HISTORY.vision}</p>
               </section>
@@ -266,7 +298,8 @@ export default function HomePage() {
               </div>
               <dl>
                 {ZOO_HISTORY.values.map((value, index) => (
-                  <div key={value.title} data-home-reveal="rise" data-home-order={index}>
+                  <div key={value.title} data-home-reveal="rise" data-home-order={index} className="home-value-card">
+                    <span className="home-value-num">0{index + 1}</span>
                     <dt>{value.title}</dt>
                     <dd>{value.text}</dd>
                   </div>

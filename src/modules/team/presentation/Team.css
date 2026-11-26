@@ -1,76 +1,199 @@
-/* Encabezado y badges */
+/* ==========================================================================
+   Team.css — Nosotros · Andean Botanical Sanctuary Masterclass Design
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   Hero Header Section
+   -------------------------------------------------------------------------- */
+.team-intro {
+  padding-block: 56px 44px;
+  background-color: #1f342b;
+  background-image:
+    radial-gradient(circle at 10% 15%, rgba(255, 210, 100, 0.14) 0%, transparent 45%),
+    radial-gradient(circle at 90% 85%, rgba(13, 30, 22, 0.6) 0%, transparent 50%),
+    linear-gradient(150deg, #1f342b 0%, #13241c 100%);
+  color: #ffffff;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.team-intro-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background-color: rgba(255, 210, 100, 0.12);
+  border: 1px solid rgba(255, 210, 100, 0.25);
+  color: #ffd264;
+  font-size: 0.8125rem;
+  font-weight: 750;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  margin-bottom: 14px;
+}
+
+.team-kicker-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background-color: #ffd264;
+  box-shadow: 0 0 0 3px rgba(255, 210, 100, 0.25);
+}
+
+.team-page .team-intro h1 {
+  font-size: clamp(2.75rem, 5.2vw, 4.25rem);
+  font-weight: 800;
+  line-height: 1.08;
+  letter-spacing: -0.035em;
+  color: #ffffff;
+  text-wrap: balance;
+}
+
+.team-page .team-intro h1 span {
+  color: #ffd264;
+}
+
+.team-intro-lead {
+  max-width: 68ch;
+  margin-top: 16px;
+  color: #dbe4de;
+  font-size: 1.0625rem;
+  line-height: 1.6;
+}
+
+.team-intro-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 22px;
+}
+
+.team-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  border-radius: 999px;
+  background-color: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  color: #ffffff;
+  font-size: 0.875rem;
+  font-weight: 600;
+  backdrop-filter: blur(8px);
+}
+
+.team-pill-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background-color: #10b981;
+  box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.25);
+}
+
+/* Legacy badge — kept for any older usage */
 .team-badge-intro {
   display: inline-block;
   margin-bottom: 12px;
   font-size: 0.8125rem;
-  font-weight: 700;
+  font-weight: 750;
   text-transform: uppercase;
   letter-spacing: 0.08em;
-  color: var(--site-forest-muted);
+  color: #1f342b;
 }
 
-/* Estado de carga */
+/* --------------------------------------------------------------------------
+   Loading State
+   -------------------------------------------------------------------------- */
 .team-loading {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 12px;
-  padding: 48px 0;
-  color: var(--site-secondary);
+  gap: 14px;
+  padding: 64px 0;
+  color: #4a6154;
   font-size: 0.95rem;
+  font-weight: 500;
 }
+
 .team-loading-spinner {
-  width: 20px;
-  height: 20px;
-  border: 2px solid var(--site-line);
-  border-top-color: var(--site-forest-muted);
+  width: 22px;
+  height: 22px;
+  border: 2.5px solid rgba(31, 52, 43, 0.15);
+  border-top-color: #1f342b;
   border-radius: 50%;
-  animation: team-spin 0.8s linear infinite;
+  animation: team-spin 0.75s linear infinite;
 }
+
 @keyframes team-spin {
   to { transform: rotate(360deg); }
 }
 
-/* Cuadrícula de perfiles */
+/* --------------------------------------------------------------------------
+   Team Grid
+   -------------------------------------------------------------------------- */
 .team-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 36px 28px;
+  gap: 28px;
   margin: 0;
   padding: 0;
   list-style: none;
 }
+
 .team-grid > li {
   min-width: 0;
   display: flex;
 }
 
-/* Tarjeta integral del trabajador */
+/* --------------------------------------------------------------------------
+   Profile Card
+   -------------------------------------------------------------------------- */
 .team-profile {
   display: flex;
   flex-direction: column;
   width: 100%;
   border-radius: 24px;
-  border: 1px solid var(--site-line);
-  background: var(--site-paper);
+  border: 1px solid rgba(18, 36, 27, 0.08);
+  background-color: #ffffff;
   overflow: hidden;
-  box-shadow: 0 4px 18px -4px rgba(13, 74, 46, 0.06);
-  transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.28s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.28s ease;
-}
-.team-profile:hover {
-  transform: translateY(-5px);
-  box-shadow: 0 18px 36px -8px rgba(13, 74, 46, 0.12);
-  border-color: var(--site-line-on-forest);
+  box-shadow:
+    0 4px 16px -4px rgba(18, 36, 27, 0.05),
+    0 1px 3px rgba(18, 36, 27, 0.02);
+  transition:
+    transform 0.28s cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 0.28s cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 0.28s ease;
 }
 
-/* Marco fotográfico con animación sutil */
+.team-profile:hover {
+  transform: translateY(-5px);
+  box-shadow:
+    0 20px 40px -8px rgba(18, 36, 27, 0.10),
+    0 6px 14px rgba(18, 36, 27, 0.04);
+  border-color: rgba(31, 52, 43, 0.2);
+}
+
+/* --------------------------------------------------------------------------
+   Photo Frame
+   -------------------------------------------------------------------------- */
 .team-photo-frame {
   position: relative;
   width: 100%;
   aspect-ratio: 5 / 4.8;
   overflow: hidden;
-  background: var(--site-sage);
+  background-color: #eaf1ec;
+  background-image: radial-gradient(circle at 50% 30%, rgba(31, 52, 43, 0.06) 0%, transparent 70%);
 }
+
+.team-photo-frame::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 72px;
+  background: linear-gradient(to top, rgba(18, 36, 27, 0.14), transparent);
+  pointer-events: none;
+}
+
 .team-photo-frame .team-photo {
   display: block;
   width: 100%;
@@ -81,11 +204,12 @@
   object-position: center top;
   transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
 }
+
 .team-profile:hover .team-photo-frame .team-photo:not(.team-photo--missing) {
-  transform: scale(1.04);
+  transform: scale(1.045);
 }
 
-/* Estilo base para TeamPhoto cuando se usa en administración */
+/* Base photo for admin use */
 .team-photo {
   display: block;
   width: 100%;
@@ -93,22 +217,26 @@
   aspect-ratio: 6 / 7;
   border-radius: 16px;
   object-fit: cover;
-  background: var(--site-sage);
+  background-color: #eaf1ec;
 }
+
 .team-photo--missing {
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   padding: 24px;
-  color: var(--site-secondary);
+  color: #4a6154;
   text-align: center;
-  background: var(--site-sage);
+  background-color: #eaf1ec;
   height: 100%;
   font-size: 0.875rem;
+  font-weight: 500;
 }
 
-/* Contenido del perfil */
+/* --------------------------------------------------------------------------
+   Profile Body
+   -------------------------------------------------------------------------- */
 .team-profile-copy {
   display: flex;
   flex-direction: column;
@@ -117,40 +245,39 @@
   overflow-wrap: anywhere;
 }
 
-/* Ocupación / Rol */
+/* Role / Occupation pill */
 .team-occupation {
   display: inline-flex;
   align-items: center;
   padding: 4px 12px;
   border-radius: 9999px;
-  background: var(--site-sage);
-  color: var(--site-forest-muted);
+  background-color: #edf7f1;
+  border: 1px solid #b7dfc8;
+  color: #12472b;
   font-size: 0.8125rem;
-  font-weight: 600;
+  font-weight: 750;
   letter-spacing: 0.02em;
-  border: 1px solid var(--site-line);
   line-height: 1.4;
   width: fit-content;
 }
 
-/* Nombre */
+/* Name heading */
 .team-page .team-profile h2,
 .team-name {
   margin-top: 10px;
-  font-family: var(--font-heading);
-  font-size: clamp(1.35rem, 1.8vw, 1.65rem);
-  font-weight: 700;
-  color: var(--site-ink);
+  font-size: clamp(1.3rem, 1.8vw, 1.6rem);
+  font-weight: 800;
+  color: #12241b;
   letter-spacing: -0.025em;
   line-height: 1.22;
 }
 
-/* Contenedor y diseño editorial de la biografía */
+/* Biography editorial container */
 .team-biography-container {
   position: relative;
   margin-top: 16px;
   padding-top: 16px;
-  border-top: 1px solid var(--site-line);
+  border-top: 1px solid rgba(18, 36, 27, 0.08);
   flex-grow: 1;
 }
 
@@ -160,8 +287,8 @@
   right: 0;
   width: 26px;
   height: 26px;
-  color: var(--site-forest-muted);
-  opacity: 0.14;
+  color: #1f342b;
+  opacity: 0.1;
   pointer-events: none;
 }
 
@@ -170,18 +297,18 @@
   z-index: 1;
   max-width: 65ch;
   margin: 0;
-  color: #384d40;
+  color: #3a5245;
   font-size: 0.9375rem;
-  line-height: 1.74;
+  line-height: 1.72;
   white-space: pre-wrap;
   word-break: break-word;
 }
 
-/* Pie de tarjeta */
+/* Card Footer */
 .team-card-footer {
   margin-top: 20px;
   padding-top: 14px;
-  border-top: 1px dashed var(--site-line);
+  border-top: 1px dashed rgba(18, 36, 27, 0.1);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -192,22 +319,45 @@
   align-items: center;
   gap: 7px;
   font-size: 0.75rem;
-  font-weight: 600;
-  color: var(--site-secondary);
+  font-weight: 700;
+  color: #4a6154;
 }
 
 .team-footer-dot {
-  width: 6px;
-  height: 6px;
+  width: 7px;
+  height: 7px;
   border-radius: 50%;
-  background: var(--site-forest-muted);
+  background-color: #10b981;
+  box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.2);
 }
 
-/* Estado vacío */
-.team-empty { padding-block: 32px; }
-.team-empty p { margin-top: 20px; color: var(--site-secondary); }
+/* --------------------------------------------------------------------------
+   Empty State
+   -------------------------------------------------------------------------- */
+.team-empty {
+  padding-block: 48px;
+  text-align: center;
+  max-width: 48ch;
+  margin-inline: auto;
+}
 
-/* Panel de administración */
+.team-empty h2 {
+  font-size: 1.75rem;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  color: #12241b;
+}
+
+.team-empty p {
+  margin-top: 12px;
+  color: #4a6154;
+  font-size: 1rem;
+  line-height: 1.6;
+}
+
+/* --------------------------------------------------------------------------
+   Admin Panel (TeamManager — layout only, no public design changes)
+   -------------------------------------------------------------------------- */
 .team-manager { margin-top: 24px; color: var(--site-ink); }
 .team-manager-header, .team-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; }
 .team-manager-header { justify-content: space-between; margin-bottom: 24px; }
@@ -235,15 +385,65 @@
 .team-manager .team-error { color: #991b1b; }
 .team-manager .team-notice { padding: 16px; background: var(--site-sage); border-radius: 10px; }
 
-/* Responsive */
+/* --------------------------------------------------------------------------
+   Responsive Media Queries
+   -------------------------------------------------------------------------- */
 @media (max-width: 1023px) {
-  .team-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 22px; }
+  .team-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px;
+  }
+  .team-intro {
+    padding-block: 40px 32px;
+  }
+  .team-intro-kicker {
+    font-size: 0.75rem;
+    padding: 5px 12px;
+  }
 }
 
 @media (max-width: 639px) {
-  .team-grid { grid-template-columns: 1fr; gap: 28px; }
-  .team-profile-copy { padding: 20px 20px 18px; }
-  .team-editor { grid-template-columns: 1fr; padding: 20px; gap: 20px; }
-  .team-admin-list li { flex-wrap: wrap; gap: 16px; }
-  .team-admin-list .team-actions { width: 100%; }
+  .team-grid {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+  .team-profile-copy {
+    padding: 20px 20px 18px;
+  }
+  .team-intro-pills {
+    gap: 8px;
+  }
+  .team-pill {
+    padding: 6px 12px;
+    font-size: 0.8125rem;
+  }
+  .team-editor {
+    grid-template-columns: 1fr;
+    padding: 20px;
+    gap: 20px;
+  }
+  .team-admin-list li {
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+  .team-admin-list .team-actions {
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .team-profile,
+  .team-photo-frame .team-photo {
+    transition: none !important;
+  }
+  .team-profile:hover {
+    transform: none !important;
+  }
+  .team-profile:hover .team-photo-frame .team-photo {
+    transform: none !important;
+  }
+  .team-loading-spinner {
+    animation: none;
+    border-top-color: #1f342b;
+  }
 }
