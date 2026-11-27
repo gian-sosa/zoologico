@@ -241,6 +241,79 @@ Los umbrales se aprobaron en esa ejecución. No se repitió desde el agente;
 falta asociar el JSON original, fecha y SHA exacto para una reproducción completa.
 No demuestra capacidad de producción de Vercel ni descarga visual de imágenes.
 
+## Recomendaciones de PageSpeed: semántica y descubrimiento
+
+Se corrigieron grupos de listas descriptivas en experiencias, valores y pie:
+los bloques decorativos pertenecen al término (`dt`) y el enlace de ubicación
+al contenido descriptivo (`dd`), sin cambiar el diseño ni las funciones.
+
+`public/llms.txt` contiene un H1, resumen y enlaces al contenido público.
+No publica datos privados ni concede permisos de entrenamiento. Las rutas
+`/.well-known/ard.json` y `/.well-known/ai-catalog.json` no contienen recursos:
+ahora responden 404 en desarrollo/vista previa y quedan fuera del fallback
+SPA en Vercel. No se crea un manifiesto ficticio para un sitio sin agentes
+MCP/A2A/WebMCP. Según la
+[documentación de Lighthouse](https://developer.chrome.com/docs/lighthouse/agentic-browsing/ard),
+la ausencia de manifiesto no anunciado es **no aplicable**, no un fallo.
+
+Verificación local dirigida con **Lighthouse 13.6.0**, sobre build de producción
+y con conexiones HTTPS externas bloqueadas:
+
+| Auditoría | Resultado |
+|---|---|
+| `definition-list` | Aprobada (1) |
+| `dlitem` | Aprobada (1) |
+| `llms-txt` | Aprobada (1) |
+| `ard-schema` | No aplicable |
+
+Se añadió también `public/robots.txt` y se excluyó esa ruta del fallback SPA.
+Permite rastrear el contenido público y solicita no rastrear `/administracion`
+ni `/api/`; estas directivas no son un control de acceso. No se anuncia un
+sitemap inexistente. La categoría **SEO de Lighthouse 13.6.0 obtuvo 100/100**
+en la vista previa local del build, con `robots-txt` aprobado y sin errores
+en su tabla. Las conexiones HTTPS externas se bloquearon durante la medición;
+no es un resultado de PageSpeed sobre producción ni garantía de posicionamiento.
+
+También se ejecutaron las reglas `definition-list` y `dlitem` de axe-core
+4.14.0 en 390 y 1440 px, sin infracciones. Los informes se conservaron solo
+en temporales fuera del repositorio. `npm run check` aprobó 127 pruebas,
+build y navegador; conserva advertencias de lint anteriores.
+
+Esta revisión no es una auditoría completa de accesibilidad, rendimiento ni
+Core Web Vitals. No promete un 100 o 4/4 de PageSpeed. Tras publicar, repetir
+la medición en el dominio para verificar el comportamiento real del hosting.
+
+## PageSpeed: carga inicial y redistribución forzada
+
+- Inter latina se precarga desde el HTML con `as="font"` y CORS anónimo,
+  conservando `font-display: swap`. Vite genera la misma URL con hash que usa
+  el CSS. Se verificó en navegador el build: una sola descarga de la fuente,
+  iniciada por el enlace de precarga, sin duplicarla ni copiar el archivo.
+- La barra de navegación observa un marcador de 12 px con IntersectionObserver
+  en lugar de consultar `window.scrollY` al montar. La traza local identificó
+  esa lectura como origen de la redistribución forzada.
+- Las entradas animadas de Home y vistas públicas usan la geometría proporcionada
+  por IntersectionObserver, no mediciones síncronas durante el montaje.
+- El carrusel mide el ancho de su copia con ResizeObserver y no mantiene el
+  ciclo `requestAnimationFrame` activo fuera de pantalla, en pestaña oculta
+  o con movimiento reducido.
+
+Con Lighthouse 13.6.0, build local y perfil desktop, las auditorías
+`forced-reflow-insight` y `font-display-insight` aprobaron tras estos cambios.
+En la traza previa a corregir la barra se observó una redistribución de unos
+136 ms; en la posterior no aparecieron fuentes de redistribución forzada.
+No es una comparación controlada de LCP productivo ni una garantía por dispositivo.
+
+**Pendiente intencional:** el CSS esencial sigue bloqueando el renderizado y
+queda una cadena HTML → JS/CSS. La fuente ya no depende de descubrir primero
+el CSS. No se utiliza carga asíncrona de estilos que muestre contenido sin
+formato, ni se promete desaparecer todos los avisos. Cualquier extracción de
+CSS crítico requiere medir primero el beneficio y validar todas las rutas.
+
+`npm run check` aprobó **128 pruebas**, build y navegador, incluyendo la
+transparencia de portada/fondo sólido al desplazarse y las interacciones del
+carrusel. No se generó carga ni se cambiaron servicios de producción.
+
 ## Resultados y pendientes
 
 En la revisión de `8fcccf1`, `npm run check` aprobó **118 pruebas Node** y los
@@ -260,6 +333,7 @@ permanecen como historial. Un preview de Vercel puede crearse en paralelo a CI;
 `Ready` de un despliegue no prueba que los tests pasaron.
 
 La ejecución k6 local reportada no acredita carga del despliegue productivo.
-No hay resultados Lighthouse/axe, SLA, cobertura porcentual completa,
+Las auditorías Lighthouse/axe dirigidas anteriores no acreditan evaluación
+completa de accesibilidad o rendimiento. No hay SLA, cobertura porcentual completa,
 entrega de correo ni aceptación institucional acreditados aquí. No se modifica
 configuración o código productivo para convertir pendientes en resultados.

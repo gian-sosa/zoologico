@@ -61,7 +61,7 @@
       "destination": "/api/index?__route=staff-access"
     },
     {
-      "source": "/((?!api/).*)",
+      "source": "/((?!api/|\\.well-known/|(?:llms|robots)\\.txt$).*)",
       "destination": "/index.html"
     }
   ]

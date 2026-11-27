@@ -147,11 +147,13 @@ export default function HomePage() {
             <dl className="home-experience-list">
               {experiencePoints.map((point, index) => (
                 <div key={point.title} data-home-reveal="rise" data-home-order={index} className="home-experience-card">
-                  <div className="home-experience-card-top">
-                    <span className="home-experience-icon"><HomeIcon name={point.icon} /></span>
-                    <span className="home-experience-badge">{point.num} · {point.badge}</span>
-                  </div>
-                  <dt>{point.title}</dt>
+                  <dt>
+                    <div className="home-experience-card-top">
+                      <span className="home-experience-icon"><HomeIcon name={point.icon} /></span>
+                      <span className="home-experience-badge">{point.num} · {point.badge}</span>
+                    </div>
+                    {point.title}
+                  </dt>
                   <dd>{point.text}</dd>
                 </div>
               ))}
@@ -299,8 +301,10 @@ export default function HomePage() {
               <dl>
                 {ZOO_HISTORY.values.map((value, index) => (
                   <div key={value.title} data-home-reveal="rise" data-home-order={index} className="home-value-card">
-                    <span className="home-value-num">0{index + 1}</span>
-                    <dt>{value.title}</dt>
+                    <dt>
+                      <span className="home-value-num">0{index + 1}</span>
+                      <span className="home-value-title">{value.title}</span>
+                    </dt>
                     <dd>{value.text}</dd>
                   </div>
                 ))}

@@ -1,0 +1,20 @@
+# Parque Zoológico La Totorilla
+
+> Información pública para planificar una visita y conocer la fauna del zoológico en Ayacucho, Perú.
+
+## Páginas públicas
+
+- [Inicio](https://www.zoototorilla.lat/): presentación, horarios, ubicación e información institucional.
+- [Entradas y tarifas](https://www.zoototorilla.lat/entradas): precios vigentes de ingreso y parqueo, condiciones de pago y recomendaciones de visita.
+- [Explorar](https://www.zoototorilla.lat/explorar): mapa del zoológico y acceso a las fichas educativas de las especies publicadas.
+- [Nosotros](https://www.zoototorilla.lat/nosotros): perfiles públicos del equipo.
+- [Mesa de Partes](https://www.zoototorilla.lat/mesadepartes): formulario de presentación de documentos y solicitudes.
+- [Libro de Reclamaciones](https://www.zoototorilla.lat/libro-de-reclamaciones): información y formulario sujetos a disponibilidad del servicio.
+
+## Consulta y límites
+
+- [Catálogo público de fauna en JSON](https://www.zoototorilla.lat/api/fauna): especies publicadas y recintos; es una API de lectura, no un servidor MCP ni un agente.
+- Las tarifas y la disponibilidad pueden cambiar: consultar las páginas públicas actuales y sus avisos de error o actualización.
+- Las entradas se adquieren en boletería y en efectivo. No hay compra ni reserva de entradas en línea.
+- Este sitio no publica servidores MCP, agentes A2A ni herramientas WebMCP. No automatizar envíos de formularios ni operaciones administrativas.
+- Este archivo orienta la consulta del contenido público; no concede permisos, licencias de entrenamiento ni acceso a datos privados.

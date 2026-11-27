@@ -1,3 +1,11 @@
+.site-navbar-sentinel {
+  position: absolute;
+  inset: 0 auto auto 0;
+  width: 1px;
+  height: 12px;
+  pointer-events: none;
+}
+
 .site-navbar {
   --nav-green: var(--site-forest-chrome);
   --nav-green-hover: var(--site-forest-chrome-hover);

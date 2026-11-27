@@ -34,6 +34,21 @@ test('metadatos: cada ruta principal tiene título y descripción propios', () =
   assert.deepEqual(getPageMetadata('/inexistente'), getPageMetadata('/404'))
 })
 
+test('fuente: preload anónimo de la misma Inter latina usada por el CSS', async () => {
+  const html = await readFile(new URL('../index.html', import.meta.url), 'utf8')
+  const preload = html.match(/<link\b[^>]*rel="preload"[^>]*as="font"[^>]*>/)?.[0]
+  assert.ok(preload)
+  assert.match(preload, /type="font\/woff2"/)
+  assert.match(preload, /\bcrossorigin(?:\s|=|\/|>)/)
+  const path = preload.match(/href="([^"]+)"/)[1]
+  assert.equal(path, '/node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2')
+  const font = await readFile(new URL(`..${path}`, import.meta.url))
+  assert.equal(font.toString('ascii', 0, 4), 'wOF2')
+  const css = await readFile(new URL('../node_modules/@fontsource-variable/inter/index.css', import.meta.url), 'utf8')
+  assert.match(css, /inter-latin-wght-normal\.woff2/)
+  assert.match(css, /font-display: swap/)
+})
+
 test('imágenes: los recursos personalizados no se alteran', () => {
   assert.equal(animalImageSrc('/mi-especie.webp'), '/mi-especie.webp')
   assert.equal(animalImageSrc('/mi-especie.webp', true), '/mi-especie.webp')

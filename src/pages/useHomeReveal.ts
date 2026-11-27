@@ -10,11 +10,24 @@ export default function useHomeReveal() {
     if (!root || motion.matches || !('IntersectionObserver' in window)) return
 
     const elements = [...root.querySelectorAll<HTMLElement>('[data-home-reveal]')]
-    // Lo que ya está en pantalla (o por encima al volver con un ancla) sigue visible.
-    const pending = elements.filter((element) => element.getBoundingClientRect().top >= window.innerHeight)
+    const registered = new WeakSet<HTMLElement>()
     const observer = new IntersectionObserver((entries) => {
       for (const entry of entries) {
         const element = entry.target as HTMLElement
+        if (element.dataset.homeRevealState === 'visible') {
+          observer.unobserve(element)
+          continue
+        }
+        // Usar la geometría que ya calculó el navegador, no forzar layout
+        // durante el montaje. Lo inicialmente visible no necesita entrada.
+        if (!registered.has(element)) {
+          registered.add(element)
+          if (entry.boundingClientRect.top < window.innerHeight) {
+            reveal(element)
+            continue
+          }
+          element.dataset.homeRevealState = 'pending'
+        }
         if (!entry.isIntersecting || element.dataset.homeRevealState !== 'pending') continue
         element.dataset.homeRevealState = 'entering'
         observer.unobserve(element)
@@ -26,10 +39,7 @@ export default function useHomeReveal() {
       observer.unobserve(element)
     }
 
-    for (const element of pending) {
-      element.dataset.homeRevealState = 'pending'
-      observer.observe(element)
-    }
+    elements.forEach(element => observer.observe(element))
 
     const onFocus = (event: FocusEvent) => {
       if (!(event.target instanceof HTMLElement) || !event.target.matches(':focus-visible')) return
