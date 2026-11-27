@@ -422,7 +422,7 @@ function ManagementDashboard() {
       {tab === 'resumen' && (
         <div className="mt-8 space-y-8">
           {/* Welcome Info Banner */}
-          <section className="relative overflow-hidden rounded-3xl border border-primary/20 bg-gradient-to-r from-primary-soft/60 via-primary-soft/30 to-background p-6 sm:p-8">
+          <section className="relative overflow-hidden rounded-3xl border border-primary/20 bg-linear-to-r from-primary-soft/60 via-primary-soft/30 to-background p-6 sm:p-8">
             <div className="relative z-10 max-w-3xl">
               <span className="text-xs font-bold uppercase tracking-wider text-primary">
                 Centro de Operaciones
