@@ -18,7 +18,7 @@ export default function TicketsPage() {
         <div className="tickets-container tickets-intro-container">
           <div className="tickets-intro-kicker">
             <span className="tickets-kicker-dot" aria-hidden="true" />
-            <span>Tarifas y Visita · UNSCH</span>
+            <span>Tarifas y Visita</span>
           </div>
           <h1>Tu aventura empieza aquí.<br /><span>Entradas y tarifas.</span></h1>
           <p className="tickets-intro-lead">

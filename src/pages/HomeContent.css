@@ -243,6 +243,9 @@
 .home-visit-guide {
   padding-block: var(--home-content-space);
   background-color: #fbf9f4;
+  /* Extiende el fondo a todo el ancho sin cambiar el contenedor centrado. */
+  box-shadow: 0 0 0 100vmax #fbf9f4;
+  clip-path: inset(0 -100vmax);
 }
 .home-visit-board {
   border-radius: 28px;

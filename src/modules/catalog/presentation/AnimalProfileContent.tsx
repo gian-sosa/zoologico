@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom'
 import type { Animal } from '../../../features/animals/animals.data.ts'
 import { animalImageSrc } from '../../../features/animals/animals.media.ts'
 import AnimalSound from '../../../components/AnimalSound.tsx'
+import { UICN_OPTIONS, uicnCategory } from '../../../features/animals/uicn'
 import FlipFact from '../../../components/FlipFact.tsx'
 import Quiz from '../../../components/Quiz.tsx'
 import '../../../styles/discovery-pages.css'
@@ -32,18 +33,22 @@ export default function AnimalProfileContent({ animal, version = 0, children, pr
             <span>{enclosureNumbers.length === 1 ? 'Recinto' : 'Recintos'}</span>
             <p>{enclosureNumbers.map((n, index) => <span key={n} className="species-enclosure-number">{n}{index < enclosureNumbers.length - 1 && <span className="sr-only">, </span>}</span>)}</p>
           </div>}
-          {animal.heroImage && <figure className="species-portrait">
+          {animal.heroImage && <figure className="species-portrait animal-figure">
             <img src={animalImageSrc(animal.heroImage)} alt={animal.imageIsPlaceholder ? 'Imagen provisional de otra especie, pendiente de sustitución' : animal.imageAlt || `Representación de ${animal.name.toLowerCase()} en su entorno natural`} width={960} height={720} fetchPriority={preview ? 'auto' : 'high'} />
             {animal.imageIsPlaceholder && <figcaption>Imagen provisional reutilizada. No representa a {animal.name.toLowerCase()}.</figcaption>}
           </figure>}
-          {children && <div className="species-visit-status">{children}</div>}
-          <dl className="species-conservation">
-            <div><dt>Estado de conservación</dt><dd>{animal.conservationStatus}</dd></div>
-          </dl>
+          {children && <div className="species-visit-status">
+            <span className="species-meta-label">Estado de la visita</span>
+            {children}
+          </div>}
           {animal.soundFile && <div className="species-audio">
+            <span className="species-meta-label">Escuchar guía</span>
             <AnimalSound key={animal.slug} src={animal.soundFile} label={animal.soundLabel || `Sonido de ${animal.name.toLowerCase()}`} accentHex="var(--site-forest-muted)" />
             {animal.soundIsPlaceholder && <p className="species-resource-note">Audio provisional reutilizado de otra especie. No es una grabación de {animal.name.toLowerCase()}.</p>}
           </div>}
+          <dl className="species-conservation">
+            <div><dt className="species-meta-label">Clasificación UICN</dt><dd>{UICN_OPTIONS[uicnCategory(animal)] || 'Pendiente de clasificación'}</dd></div>
+          </dl>
           <div className="species-summary">
             <p className="species-description">{animal.description}</p>
             {animal.identificationNote && <p className="species-identification"><strong>Identificación por confirmar.</strong> {animal.identificationNote}</p>}

@@ -4,6 +4,7 @@ import type { EnclosureRecord, SpeciesRecord } from '../domain/index'
 import { ChoiceField, MediaField, TextField } from './FaunaFields'
 import { validateSpecies } from '../../../../shared/fauna.mjs'
 import SpeciesPreview from './SpeciesPreview'
+import { UICN_OPTIONS, uicnCategory } from '../../../features/animals/uicn'
 
 export default function SpeciesEditor({initial,enclosures,ready,onSave,onCancel,onEditing}:{initial:SpeciesRecord;enclosures:EnclosureRecord[];ready:boolean;onSave:(record:SpeciesRecord)=>Promise<void>;onCancel:()=>void;onEditing:(dirty:boolean)=>void}) {
   const [record,setRecord]=useState<SpeciesRecord>(()=>({...structuredClone(initial),profile:{...structuredClone(initial.profile),images:[]}}))
@@ -65,8 +66,17 @@ export default function SpeciesEditor({initial,enclosures,ready,onSave,onCancel,
       <MediaField label="Audio (opcional)" value={profile.soundFile??''} onChange={v=>patchProfile('soundFile',v)} audio onBusy={reportUpload}/>
     </div></fieldset>
     <fieldset disabled={busy||uploading||!ready}><legend>Contenido educativo</legend><div className="fauna-fields">
-      <TextField label="Estado de conservación (texto)" value={profile.conservationStatus} onChange={v=>patchProfile('conservationStatus',v)}/>
-      <ChoiceField label="Categoría de conservación" value={profile.statusLevel} onChange={v=>patchProfile('statusLevel',v as Animal['statusLevel'])} options={{estable:'Preocupación menor (LC)','casi-amenazado':'Casi amenazado (NT)',vulnerable:'Vulnerable (VU)',peligro:'En peligro (EN)','sin-determinar':'Sin determinar',domestico:'Domesticado'}}/>
+      <div className="fauna-field">
+        <label htmlFor="species-uicn">Clasificación UICN</label>
+        <select id="species-uicn" required value={uicnCategory(profile)} onChange={event=>{
+          const value=event.target.value
+          setRecord(r=>({...r,profile:{...r.profile,statusLevel:value as Animal['statusLevel'],conservationStatus:UICN_OPTIONS[value]}}))
+        }}>
+          <option value="" disabled>Selecciona una clasificación</option>
+          {Object.entries(UICN_OPTIONS).map(([value,label])=><option key={value} value={value}>{label}</option>)}
+        </select>
+        {!uicnCategory(profile)&&<p className="fauna-hint">Clasificación anterior: {profile.conservationStatus || 'Sin asignar'}. Revisa la especie antes de elegir una de las tres categorías.</p>}
+      </div>
       <TextField label="Hábitat (un dato por línea)" area value={profile.habitat.join('\n')} onChange={v=>changeList('habitat',v)}/>
       <TextField label="Alimentación (un dato por línea)" area value={profile.diet.join('\n')} onChange={v=>changeList('diet',v)}/>
     </div>

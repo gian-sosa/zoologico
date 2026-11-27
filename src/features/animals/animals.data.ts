@@ -28,7 +28,7 @@ export interface Animal {
   tagline: string
   description: string
   conservationStatus: string
-  statusLevel: 'estable' | 'casi-amenazado' | 'vulnerable' | 'peligro' | 'sin-determinar' | 'domestico'
+  statusLevel: 'estable' | 'casi-amenazado' | 'vulnerable' | 'peligro' | 'peligro-critico' | 'sin-determinar' | 'domestico'
   accentHex: string
   accentSoftHex: string
   stats: AnimalStat[]
