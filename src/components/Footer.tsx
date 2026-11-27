@@ -132,15 +132,17 @@ export default function Footer() {
                   <MapPinIcon className="mt-0.5 size-4 shrink-0 text-[#ffd264]" />
                   <address className="not-italic leading-relaxed">{SITE.address}</address>
                 </dd>
-                <a
-                  href={directionsUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="mt-2.5 inline-flex items-center gap-1.5 text-xs font-semibold text-[#ffd264] hover:underline"
-                >
-                  <span>Abrir en Google Maps</span>
-                  <ExternalLinkIcon className="size-3" />
-                </a>
+                <dd>
+                  <a
+                    href={directionsUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="mt-2.5 inline-flex items-center gap-1.5 text-xs font-semibold text-[#ffd264] hover:underline"
+                  >
+                    <span>Abrir en Google Maps</span>
+                    <ExternalLinkIcon className="size-3" />
+                  </a>
+                </dd>
               </div>
             </dl>
           </section>

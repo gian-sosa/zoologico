@@ -1,4 +1,20 @@
 import { backend } from './app/bootstrap.mjs'
+import { existsSync } from 'node:fs'
+import { resolve } from 'node:path'
+
+const optionalManifests = new Set(['/.well-known/ard.json', '/.well-known/ai-catalog.json'])
+
+// Un manifiesto ausente no es una página SPA. No inventar capacidades de agentes.
+function missingManifest(staticRoot) {
+  return (req, res, next) => {
+    const path = new URL(req.url ?? '/', 'http://local.invalid').pathname
+    if (!optionalManifests.has(path) || existsSync(resolve(staticRoot, `.${path}`))) return next()
+    res.statusCode = 404
+    res.setHeader('Content-Type', 'text/plain; charset=utf-8')
+    res.setHeader('Cache-Control', 'no-store')
+    res.end(req.method === 'HEAD' ? undefined : 'Not Found')
+  }
+}
 
 /**
  * Ejecuta las API Node existentes en desarrollo, sin añadirlas al bundle web.
@@ -17,7 +33,11 @@ export function localApiPlugin(env) {
   return {
     name: 'totorilla-local-api',
     apply: 'serve',
+    configurePreviewServer(server) {
+      server.middlewares.use(missingManifest(resolve(server.config.root, server.config.build.outDir)))
+    },
     configureServer(server) {
+      server.middlewares.use(missingManifest(server.config.publicDir))
       for (const key of keys) {
         if (process.env[key] === undefined && env[key]) process.env[key] = env[key]
       }

@@ -55,24 +55,23 @@ export default function VisitorVoices() {
 
   useEffect(() => {
     const track = trackRef.current
-    if (!track) return
-    const measure = () => {
-      const lists = track.querySelectorAll<HTMLElement>('.home-voices-track')
-      if (lists.length < 2) return
-      const width = lists[1].getBoundingClientRect().left - lists[0].getBoundingClientRect().left
-      if (width <= 0) return
+    const list = track?.querySelector<HTMLElement>('.home-voices-track')
+    if (!track || !list) return
+    const observer = new ResizeObserver((entries) => {
+      // borderBoxSize incluye el espacio entre copias y se actualiza también
+      // al cargar fuentes; evita medir y escribir layout en el mismo ciclo.
+      const width = entries[0]?.borderBoxSize[0]?.inlineSize
+      if (!width || width <= 0) return
       widthRef.current = width
       offsetRef.current = normalize(offsetRef.current, width)
       paint(track, offsetRef.current)
-    }
-    measure()
-    const observer = new ResizeObserver(measure)
-    observer.observe(track)
-    document.fonts?.ready.then(measure).catch(() => {})
+    })
+    observer.observe(list, { box: 'border-box' })
     return () => observer.disconnect()
   }, [])
 
   useEffect(() => {
+    if (reducedMotion || !inViewport || !documentVisible) return
     let frame = 0
     let last = performance.now()
     const tick = (now: number) => {

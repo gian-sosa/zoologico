@@ -198,6 +198,7 @@ try {
   const voices = await fixture({ reducedMotion: 'no-preference' })
   await voices.page.goto(`${base}/`)
   await voices.page.getByRole('heading', { name: 'Hay paseos que se vuelven recuerdos.' }).waitFor()
+  await voices.page.waitForFunction(() => document.querySelector('.site-navbar').classList.contains('site-navbar--over-hero'))
   assert.equal(await voices.page.getByRole('main').getByRole('link', { name: 'Planifica tu visita' }).count(), 0)
   assert.equal(await voices.page.getByRole('link', { name: 'Consulta las tarifas', exact: true }).getAttribute('href'), '#tarifas')
   assert.equal(await voices.page.getByRole('link', { name: 'Ver mapa del zoo', exact: true }).getAttribute('href'), '/explorar')
@@ -215,6 +216,8 @@ try {
     return top >= 80 && top < innerHeight
   })
   assert.equal(await voices.page.locator('.home-rate-list > div').count(), 6)
+  await voices.page.waitForFunction(() => !document.querySelector('.site-navbar').classList.contains('site-navbar--over-hero'))
+  checks.push('Navegación: transparencia de portada y fondo sólido al desplazarse mediante IntersectionObserver')
   assert.equal(await voices.page.getByRole('heading', { name: 'Parqueo vehicular', exact: true }).isVisible(), true)
   checks.push('Home: ingreso y parqueo visibles desde la portada; seis normas, descuento educativo e historia, misión, visión, tres valores y cuatro hitos abiertos sin desplegables')
   assert.equal(await voices.page.locator('.home-voices-toggle').count(), 0)
@@ -327,6 +330,14 @@ try {
   await practical.page.locator('.home-visit-payment [role="status"]').waitFor({ state: 'detached' })
   assert.equal(await practical.page.locator('.home-rate-list').nth(1).locator('div').count(), 3)
   assert.equal(await practical.page.locator('.home-care-rules li').count(), 6)
+  const definitionGroups = await practical.page.locator('dl > div').evaluateAll(groups =>
+    groups.map(group => [...group.children].map(child => child.tagName)))
+  assert.ok(definitionGroups.length >= 3)
+  for (const group of definitionGroups) {
+    assert.ok(group.every(tag => tag === 'DT' || tag === 'DD'), `Grupo descriptivo inválido: ${group}`)
+    assert.ok(group.includes('DD') && group.lastIndexOf('DT') < group.indexOf('DD') && group[0] === 'DT')
+  }
+  checks.push('Accesibilidad: listas descriptivas de Home y pie con grupos DT/DD válidos, sin bloques decorativos como hermanos')
   const homeTariffColors = await practical.page.evaluate(() => ({
     board: getComputedStyle(document.querySelector('.home-visit-board')).backgroundImage,
     price: getComputedStyle(document.querySelector('.home-rate-list dd')).color,

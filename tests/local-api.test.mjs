@@ -17,6 +17,30 @@ test('Vite: rutas SPA y API unificada funcionan sin enviar configuración privad
       assert.equal(response.status, 200, route)
       assert.match(await response.text(), /id="root"/, route)
     }
+    const llms = await fetch(base + '/llms.txt')
+    assert.equal(llms.status, 200)
+    assert.match(llms.headers.get('content-type'), /text\/plain/)
+    const guidance = await llms.text()
+    assert.match(guidance, /^# Parque Zoológico La Totorilla$/m)
+    const publicLinks = [...guidance.matchAll(/\]\((https:\/\/www\.zoototorilla\.lat\/[^)]*)\)/g)]
+    assert.ok(publicLinks.length >= 6)
+    assert.doesNotMatch(guidance, /<!doctype|<html/i)
+    const robots = await fetch(base + '/robots.txt')
+    assert.equal(robots.status, 200)
+    assert.match(robots.headers.get('content-type'), /text\/plain/)
+    const directives = await robots.text()
+    assert.match(directives, /^User-agent: \*$/m)
+    assert.match(directives, /^Allow: \/$/m)
+    assert.match(directives, /^Disallow: \/administracion$/m)
+    assert.match(directives, /^Disallow: \/api\/$/m)
+    assert.doesNotMatch(directives, /<!doctype|<html/i)
+    for (const path of ['/.well-known/ard.json', '/.well-known/ai-catalog.json']) {
+      for (const method of ['GET', 'HEAD']) {
+        const response = await fetch(base + path, { method, headers: { accept: '*/*' } })
+        assert.equal(response.status, 404, path)
+        assert.doesNotMatch(await response.text(), /<!doctype|id="root"/i)
+      }
+    }
     assert.equal((await fetch(base + '/api/fauna')).status, 503)
     assert.equal((await fetch(base + '/api/photos', { method: 'PUT' })).status, 404)
     assert.equal((await fetch(base + '/api/documents', { method: 'POST' })).status, 503)

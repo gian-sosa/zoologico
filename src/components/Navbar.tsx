@@ -16,6 +16,7 @@ export default function Navbar() {
   const [open, setOpen] = useState(false)
   const [overHero, setOverHero] = useState(false)
   const headerRef = useRef<HTMLElement>(null)
+  const topRef = useRef<HTMLSpanElement>(null)
   const menuButtonRef = useRef<HTMLButtonElement>(null)
   const { pathname } = useLocation()
   const navigate = useNavigate()
@@ -28,14 +29,11 @@ export default function Navbar() {
 
   // En la portada el navbar es transparente sobre la imagen y se vuelve verde al hacer scroll.
   useEffect(() => {
-    if (!isHome) {
-      setOverHero(false)
-      return
-    }
-    const update = () => setOverHero(window.scrollY < 12)
-    update()
-    window.addEventListener('scroll', update, { passive: true })
-    return () => window.removeEventListener('scroll', update)
+    const top = topRef.current
+    if (!isHome || !top || !('IntersectionObserver' in window)) return
+    const observer = new IntersectionObserver(([entry]) => setOverHero(entry?.isIntersecting ?? false))
+    observer.observe(top)
+    return () => observer.disconnect()
   }, [isHome])
 
   // Cerrar el menú al navegar, con Escape o al volver a escritorio.
@@ -78,6 +76,8 @@ export default function Navbar() {
   }
 
   return (
+    <>
+    <span ref={topRef} className="site-navbar-sentinel" aria-hidden="true" />
     <header ref={headerRef} className={`site-navbar${isHome && overHero && !open ? ' site-navbar--over-hero' : ''}`}>
       <nav aria-label="Navegación principal">
         <div className="site-navbar__bar">
@@ -178,5 +178,6 @@ export default function Navbar() {
         </div>
       </nav>
     </header>
+    </>
   )
 }

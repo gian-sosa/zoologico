@@ -831,6 +831,7 @@
   font-size: 1.25rem;
   font-weight: 750;
 }
+.home-value-title { display: block; }
 .home-values dd {
   margin-top: 10px;
   color: #3e5446;

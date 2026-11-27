@@ -10,12 +10,21 @@ export default function useScrollReveal() {
     if (!root || motion.matches || !('IntersectionObserver' in window) || !('animate' in HTMLElement.prototype)) return
 
     const seen = new WeakSet<HTMLElement>()
+    const measured = new WeakSet<HTMLElement>()
     const pending = new Set<HTMLElement>()
     const active = new Map<HTMLElement, Animation>()
     const observer = new IntersectionObserver((entries) => {
       for (const entry of entries) {
         const element = entry.target as HTMLElement
-        if (!entry.isIntersecting || !pending.has(element)) continue
+        if (!pending.has(element)) continue
+        if (!measured.has(element)) {
+          measured.add(element)
+          if (entry.boundingClientRect.top < window.innerHeight) {
+            reveal(element)
+            continue
+          }
+        }
+        if (!entry.isIntersecting) continue
         observer.unobserve(element)
         pending.delete(element)
         if (!root.contains(element) || motion.matches || element.contains(document.activeElement)) continue
@@ -54,7 +63,7 @@ export default function useScrollReveal() {
       if (seen.has(element)) return
       seen.add(element)
       // No repetir entradas al cargar, restaurar scroll o filtrar resultados visibles.
-      if (element.getBoundingClientRect().top < window.innerHeight || motion.matches) return
+      if (motion.matches) return
       pending.add(element)
       observer.observe(element)
     }
