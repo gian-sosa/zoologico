@@ -19,7 +19,9 @@ export function catalogController(resolve) { return async function handler(req,r
       return res.status(200).json(await catalog.change(body, actor))
     }
     const data=await catalog.read(actor)
-    res.setHeader('Vary','Authorization, Cookie')
+    // El GET público siempre usa actor=null: las cookies no personalizan su contenido.
+    // Vercel rechaza almacenar respuestas con Vary: Cookie.
+    res.setHeader('Vary','Authorization')
     const forced=new URL(req.url,'https://local.invalid').searchParams.has('refresh')
     if(!admin && !forced && !req.headers.authorization && !req.headers.cookie) {
       res.setHeader('Cache-Control','public, max-age=0, s-maxage=60')
