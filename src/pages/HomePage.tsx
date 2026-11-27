@@ -74,7 +74,7 @@ export default function HomePage() {
 
             <div className="home-intro-copy">
               <p>
-                Un encuentro íntimo con la vida silvestre en Ayacucho. Conservación, educación ambiental y naturaleza viva para toda la familia.
+                Un encuentro cercano con la vida silvestre en Ayacucho. Conservación, educación ambiental y naturaleza viva para toda la familia.
               </p>
 
               <div className="home-hero-highlights">
