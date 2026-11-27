@@ -11,7 +11,7 @@ export default function NosotrosPage() {
         <div className="discovery-container team-intro-container">
           <div className="team-intro-kicker">
             <span className="team-kicker-dot" aria-hidden="true" />
-            <span>Compromiso y Vocación · UNSCH</span>
+            <span>Compromiso y Vocación</span>
           </div>
           <h1>
             Nosotros.

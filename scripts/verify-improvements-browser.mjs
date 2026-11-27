@@ -444,7 +444,10 @@ try {
   await visitor.page.goto(`${base}/explorar`)
   await visitor.page.getByLabel('Buscar por nombre o número').fill('alpaca')
   await visitor.page.getByRole('button', { name: 'Aumentar zoom' }).click()
-  await visitor.page.getByRole('link', { name: 'Ver mapa', exact: true }).click()
+  // El croquis está integrado en Explorar; ya no hay un enlace «Ver mapa».
+  const croquis = visitor.page.getByRole('region', { name: 'Croquis interactivo del zoológico', exact: true })
+  await croquis.scrollIntoViewIfNeeded()
+  await croquis.waitFor({ state: 'visible' })
   assert.equal(await visitor.page.getByLabel('Buscar por nombre o número').inputValue(), 'alpaca')
   assert.match(await visitor.page.locator('#croquis output').innerText(), /150/)
   await visitor.page.goto(`${base}/mesadepartes`)

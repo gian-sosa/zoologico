@@ -29,7 +29,7 @@ export function validateSpecies(raw) {
   if (!profile || profile.slug !== slug) throw new Error('La URL y la ficha no coinciden.')
   const result = { slug }
   for (const [key, max, required] of [['name',150,true],['scientificName',200,false],['tagline',300,false],['description',8000,true],['conservationStatus',250,false],['identificationNote',1500,false],['soundLabel',200,false],['imageAlt',300,false]]) result[key] = text(profile[key] ?? '', key, max, required)
-  if (!['estable','casi-amenazado','vulnerable','peligro','sin-determinar','domestico'].includes(profile.statusLevel)) throw new Error('Categoría de conservación inválida.')
+  if (!['estable','casi-amenazado','vulnerable','peligro','peligro-critico','sin-determinar','domestico'].includes(profile.statusLevel)) throw new Error('Clasificación UICN inválida.')
   result.statusLevel = profile.statusLevel
   for (const key of ['accentHex','accentSoftHex']) {
     if (!/^#[a-f0-9]{6}$/i.test(profile[key])) throw new Error('Color inválido.')

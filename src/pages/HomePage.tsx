@@ -65,7 +65,7 @@ export default function HomePage() {
           <div className="home-intro">
             <div className="home-hero-badge" data-home-reveal="rise">
               <span className="home-hero-badge-dot" aria-hidden="true" />
-              <span>Patrimonio Natural de Ayacucho · UNSCH</span>
+              <span>Ayacucho - Perú</span>
             </div>
 
             <h1 id="home-heading">
@@ -79,17 +79,14 @@ export default function HomePage() {
 
               <div className="home-hero-highlights">
                 <span className="home-hero-chip">🐾 +50 Especies</span>
-                <span className="home-hero-chip">🌿 Hábitats protegidos</span>
-                <span className="home-hero-chip">🕒 Lun – Dom 8:00 a 18:00</span>
+                <span className="home-hero-chip">🕒 Lun – Dom 8 a.m. a 6 p.m.</span>
               </div>
 
               <div className="home-intro-actions">
                 <a href="#tarifas" className="home-button home-button--sun">
                   <span>Consulta las tarifas</span>
-                  <svg className="size-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h14" /><path d="m12 5 7 7-7 7" /></svg>
                 </a>
                 <Link to="/explorar" className="home-button home-button--outline">
-                  <HomeIcon name="map" />
                   <span>Ver mapa del zoo</span>
                 </Link>
               </div>

@@ -125,13 +125,12 @@
    -------------------------------------------------------------------------- */
 .tickets-intro {
   padding-block: 56px 44px;
-  background-color: #1f342b;
+  background-color: #f3f6f2;
   background-image:
     radial-gradient(circle at 10% 15%, rgba(255, 210, 100, 0.16) 0%, transparent 45%),
-    radial-gradient(circle at 90% 85%, rgba(13, 30, 22, 0.6) 0%, transparent 50%),
-    linear-gradient(150deg, #1f342b 0%, #13241c 100%);
-  color: #ffffff;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    radial-gradient(circle at 90% 85%, rgba(31, 52, 43, 0.07) 0%, transparent 50%);
+  color: #12241b;
+  border-bottom: 1px solid rgba(18, 36, 27, 0.08);
 }
 
 .tickets-intro-kicker {
@@ -140,12 +139,12 @@
   gap: 8px;
   padding: 6px 14px;
   border-radius: 999px;
-  background-color: rgba(255, 210, 100, 0.12);
-  border: 1px solid rgba(255, 210, 100, 0.25);
-  color: #ffd264;
+  background-color: #e3ede6;
+  border: 1px solid #c2dbcd;
+  color: #15452d;
   font-size: 0.8125rem;
   font-weight: 750;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.03em;
   text-transform: uppercase;
   margin-bottom: 14px;
 }
@@ -154,8 +153,8 @@
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background-color: #ffd264;
-  box-shadow: 0 0 0 3px rgba(255, 210, 100, 0.25);
+  background-color: #0d8a4e;
+  box-shadow: 0 0 0 3px rgba(13, 138, 78, 0.2);
 }
 
 .tickets-page .tickets-intro h1 {
@@ -163,18 +162,18 @@
   font-weight: 800;
   line-height: 1.08;
   letter-spacing: -0.035em;
-  color: #ffffff;
+  color: #12241b;
   text-wrap: balance;
 }
 
 .tickets-page .tickets-intro h1 span {
-  color: #ffd264;
+  color: #1f342b;
 }
 
 .tickets-intro-lead {
   max-width: 68ch;
   margin-top: 16px;
-  color: #dbe4de;
+  color: #3a5245;
   font-size: 1.0625rem;
   line-height: 1.6;
 }
@@ -192,12 +191,12 @@
   gap: 8px;
   padding: 8px 16px;
   border-radius: 999px;
-  background-color: rgba(255, 255, 255, 0.08);
-  border: 1px solid rgba(255, 255, 255, 0.15);
-  color: #ffffff;
+  background-color: #ffffff;
+  border: 1px solid rgba(18, 36, 27, 0.1);
+  color: #1f342b;
   font-size: 0.875rem;
   font-weight: 600;
-  backdrop-filter: blur(8px);
+  box-shadow: 0 2px 6px rgba(18, 36, 27, 0.03);
 }
 
 .tickets-pill-dot {
@@ -205,7 +204,7 @@
   height: 8px;
   border-radius: 50%;
   background-color: #10b981;
-  box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.25);
+  box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.2);
 }
 
 .tickets-content {
@@ -713,6 +712,20 @@
 }
 
 @media (max-width: 639px) {
+  .tickets-intro {
+    padding-block: 40px 32px;
+  }
+  .tickets-intro-kicker {
+    font-size: 0.75rem;
+    padding: 5px 12px;
+  }
+  .tickets-intro-pills {
+    gap: 8px;
+  }
+  .tickets-pill {
+    padding: 6px 12px;
+    font-size: 0.8125rem;
+  }
   .tickets-container {
     width: calc(100% - 40px);
   }

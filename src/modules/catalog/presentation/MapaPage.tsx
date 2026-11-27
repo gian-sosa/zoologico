@@ -141,11 +141,11 @@ function MapaContent({ enclosureFilter }: { enclosureFilter: string }) {
         <div className="discovery-container explore-intro-container">
           <div className="explore-intro-kicker">
             <span className="explore-kicker-dot" aria-hidden="true" />
-            <span>Recorrido y Conservación · UNSCH</span>
+            <span>Recorrido y Conservación</span>
           </div>
           <h1>Un mundo vivo<br /><span>por descubrir.</span></h1>
           <p className="explore-intro-lead">
-            Explora el croquis interactivo oficial del zoológico, ubica los 56 recintos protegidos y consulta el estado de visita de nuestras especies bajo el cuidado de la Facultad de Ciencias Biológicas.
+            Explora el mapa interactivo oficial del zoológico, ubica los recintos y consulta el estado de visita de nuestras especies bajo el cuidado de nuestros profesionales.
           </p>
           <div className="explore-intro-pills" role="group" aria-label="Aspectos del zoológico">
             <span className="explore-pill">
@@ -183,7 +183,6 @@ function MapaContent({ enclosureFilter }: { enclosureFilter: string }) {
               <h2 id="map-fauna-heading">Conoce a <span>nuestras especies.</span></h2>
               <p className="explore-fauna-subtitle">Consulta hábitat, número de recinto y estado de disponibilidad en tiempo real.</p>
             </div>
-            <a href="#croquis" className="discovery-link">Ver mapa</a>
           </div>
           <div className="explore-search">
             <label htmlFor="map-search">Buscar por nombre o número</label>
