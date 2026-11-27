@@ -47,8 +47,14 @@ test('CMS caché: solo GET público exitoso y sin credenciales permite CDN; erro
   }
   const publicResult=await get('/api/fauna')
   assert.equal(publicResult.headers['Cache-Control'],'public, max-age=0, s-maxage=60')
-  assert.equal(publicResult.headers.Vary,'Authorization, Cookie')
-  assert.deepEqual(publicResult.body.species,[])
+   assert.equal(publicResult.headers.Vary,'Authorization')
+   assert.deepEqual(publicResult.body.species,[])
+   const withCookie=await get('/api/fauna',{cookie:'session=fixture'})
+   assert.deepEqual(withCookie.body,publicResult.body)
+   assert.equal(withCookie.headers['Cache-Control'],'no-store')
+   const adminResult=await get('/api/fauna?admin=1',{authorization:'Bearer fixture'})
+   assert.deepEqual(adminResult.body.species,[{publication:'draft'}])
+   assert.equal(adminResult.headers['Cache-Control'],'no-store')
   for(const [url,headers] of [
     ['/api/fauna?admin=1',{authorization:'Bearer fixture'}],
     ['/api/fauna?refresh=123',{}],

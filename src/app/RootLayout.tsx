@@ -12,7 +12,6 @@ export default function RootLayout() {
 
   return (
     <div className="flex min-h-screen flex-col bg-background font-body text-foreground">
-      <a href="#contenido-principal" className="skip-link">Saltar al contenido</a>
       <ScrollManager />
       <Navbar />
       {/* La barra fija mide 72px en móvil y 80px en escritorio.
