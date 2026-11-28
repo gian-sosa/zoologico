@@ -11,7 +11,13 @@ export default function RootLayout() {
   const isHome = pathname === '/'
 
   return (
-    <div className="flex min-h-screen flex-col bg-background font-body text-foreground">
+    <div
+      className="flex min-h-screen flex-col bg-background font-body text-foreground"
+      onDragStartCapture={event => {
+        // Solo imágenes: no interfiere con selección de texto ni carga de archivos.
+        if (event.target instanceof HTMLImageElement) event.preventDefault()
+      }}
+    >
       <ScrollManager />
       <Navbar />
       {/* La barra fija mide 72px en móvil y 80px en escritorio.

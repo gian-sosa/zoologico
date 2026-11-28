@@ -1,3 +1,164 @@
+/* Paleta de trámites: coherente con Mesa de Partes, sin alterar el comprobante. */
+.claim-page--form {
+  --claim-forest: var(--site-forest-chrome);
+  --claim-border: #d4ded2;
+  background: #f1f4ed;
+  color: var(--site-ink);
+}
+
+.claim-page--form > .inner-container { padding-block: 40px 80px; }
+
+.claim-page--form .page-heading {
+  align-items: center;
+  gap: 24px 48px;
+  margin-bottom: 24px;
+  padding: 40px;
+  border: 0;
+  border-radius: 20px;
+  background: var(--claim-forest);
+}
+
+.claim-page--form .page-heading h1 {
+  color: var(--site-sun);
+  font-weight: 750;
+}
+
+.claim-page--form .page-heading > p {
+  color: var(--site-on-forest);
+  font-size: 1rem;
+  line-height: 1.75;
+}
+
+.claim-page--form .provider-information {
+  padding: 20px 28px;
+  border: 1px solid var(--claim-border);
+  border-radius: 12px;
+  background: #e4ecdf;
+}
+
+.claim-page--form .document-layout { gap: 32px; margin-top: 24px; }
+
+.claim-page--form .document-form {
+  padding: 36px;
+  border: 1px solid var(--claim-border);
+  border-radius: 20px;
+  background: var(--site-white);
+}
+
+.claim-page--form .document-form > h2 {
+  color: var(--claim-forest);
+  font-weight: 700;
+}
+
+.claim-page--form .document-form fieldset {
+  margin-top: 32px;
+  padding-top: 20px;
+  border-color: var(--claim-border);
+}
+
+.claim-page--form .document-form legend[class] {
+  color: var(--site-forest);
+  font-size: 1.125rem;
+  font-weight: 700;
+}
+
+.claim-page--form .document-form :is(input, select, textarea):not([type='checkbox']) {
+  min-width: 0;
+  border: 1px solid #789485;
+  border-radius: 8px;
+  background: #fafcf9;
+  color: var(--site-ink);
+  transition: border-color 150ms ease, background-color 150ms ease;
+}
+
+.claim-page--form .document-form :is(input, select, textarea):not([type='checkbox']):focus {
+  border-color: var(--site-forest);
+  background: var(--site-white);
+}
+
+.claim-page--form .document-form :is(input, select, textarea)[aria-invalid='true'] {
+  border-color: #b91c1c;
+  background-color: #fff7f6;
+}
+
+.claim-page--form .document-form fieldset > .bg-background {
+  background: var(--site-sage);
+}
+
+.claim-page--form .document-form label:has(input[type='checkbox']) {
+  padding: 16px;
+  border-radius: 8px;
+  background: #f4f6f1;
+  color: var(--site-ink);
+}
+
+.claim-page--form input[type='checkbox'] {
+  flex-shrink: 0;
+  accent-color: var(--site-forest);
+}
+
+.claim-page--form .document-form button[type='submit'] {
+  background: var(--site-sun);
+  color: var(--claim-forest);
+  font-weight: 750;
+}
+
+.claim-page--form .document-form button[type='submit']:hover:not(:disabled) {
+  background: var(--site-sun-hover);
+}
+
+.claim-page--form .document-aside > section {
+  padding: 28px;
+  border: 1px solid var(--claim-border);
+  border-radius: 16px;
+  background: #e4ecdf;
+}
+
+.claim-page--form .document-aside > section h2 {
+  color: var(--claim-forest);
+  font-weight: 700;
+}
+
+.claim-page--form .document-aside > section.bg-jungle-deep {
+  border-color: var(--claim-forest);
+  background: var(--claim-forest);
+}
+
+.claim-page--form .document-aside > section.bg-jungle-deep h2 {
+  color: var(--site-sun);
+}
+
+.claim-page--form .document-aside > section.bg-jungle-deep p {
+  color: var(--site-on-forest);
+}
+
+.claim-page--form a[href="https://consumidor.gob.pe/libro-de-reclamaciones/"]:hover {
+  background-color: transparent;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+@media (max-width: 767px) {
+  .claim-page--form > .inner-container { padding-block: 24px 48px; }
+  .claim-page--form .page-heading {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+    padding: 28px 24px;
+    border-radius: 16px;
+  }
+  .claim-page--form .document-form { padding: 24px; border-radius: 16px; }
+  .claim-page--form :is(.provider-information, .document-aside > section) { padding: 24px; }
+}
+
+@media (max-width: 400px) {
+  .claim-page--form .document-form { padding: 20px 16px; }
+  .claim-page--form .page-heading { padding: 24px 20px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .claim-page--form .document-form :is(input, select, textarea) { transition: none; }
+}
+
 /* La impresión depende del comprobante y de elementos externos a esta página.
    Sin capa para que estas reglas prevalezcan sobre las utilidades responsive. */
 @media print {

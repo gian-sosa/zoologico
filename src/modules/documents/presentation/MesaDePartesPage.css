@@ -1,0 +1,181 @@
+/* Mesa de Partes: superficie de trabajo clara y acentos institucionales. */
+.mesa-page {
+  --mesa-canvas: #f1f4ed;
+  --mesa-surface: #ffffff;
+  --mesa-forest: var(--site-forest-chrome);
+  --mesa-ink: var(--site-ink);
+  --mesa-secondary: var(--site-secondary);
+  --mesa-border: #d4ded2;
+  background: var(--mesa-canvas);
+  color: var(--mesa-ink);
+}
+
+.mesa-page > .inner-container {
+  padding-block: 40px 80px;
+}
+
+.mesa-page .page-heading {
+  align-items: center;
+  gap: 24px 48px;
+  margin-bottom: 32px;
+  padding: 40px;
+  border: 0;
+  border-radius: 20px;
+  background: var(--mesa-forest);
+}
+
+.mesa-page .page-heading h1 {
+  color: var(--site-sun);
+  font-weight: 750;
+}
+
+.mesa-page .page-heading > p {
+  color: var(--site-on-forest);
+  font-size: 1rem;
+  line-height: 1.75;
+}
+
+.mesa-page .document-layout {
+  gap: 32px;
+  margin-top: 0;
+}
+
+.mesa-page .document-form {
+  padding: 36px;
+  border: 1px solid var(--mesa-border);
+  border-radius: 20px;
+  background: var(--mesa-surface);
+}
+
+.mesa-page .document-form > h2 {
+  color: var(--mesa-forest);
+  font-weight: 700;
+}
+
+.mesa-page .document-form fieldset {
+  margin-top: 32px;
+  padding-top: 20px;
+  border-color: var(--mesa-border);
+}
+
+.mesa-page .document-form legend[class] {
+  color: var(--site-forest);
+  font-size: 1.125rem;
+  font-weight: 700;
+}
+
+.mesa-page .document-form :is(input, select, textarea):not([type='checkbox']):not([type='file']) {
+  border: 1px solid #789485;
+  border-radius: 8px;
+  background: #fafcf9;
+  color: var(--mesa-ink);
+  transition: border-color 150ms ease, background-color 150ms ease;
+}
+
+.mesa-page .document-form :is(input, select, textarea):not([type='checkbox']):not([type='file']):focus {
+  background: var(--mesa-surface);
+  border-color: var(--site-forest);
+}
+
+.mesa-page .document-form :is(input, select, textarea)[aria-invalid='true'] {
+  border-color: #b91c1c;
+  background-color: #fff7f6;
+}
+
+.mesa-page .mesa-upload {
+  border-color: #789485;
+  background: var(--site-sage);
+}
+
+.mesa-page .mesa-upload input[type='file'] {
+  color: var(--mesa-secondary);
+}
+
+.mesa-page .mesa-upload input::file-selector-button {
+  margin-right: 12px;
+  border: 1px solid var(--mesa-forest);
+  background: var(--mesa-forest);
+  color: var(--site-white);
+  font-weight: 600;
+}
+
+.mesa-page .mesa-upload input::file-selector-button:hover {
+  background: var(--site-forest-chrome-hover);
+}
+
+.mesa-page .mesa-consent {
+  padding: 16px;
+  border-radius: 8px;
+  background: #f4f6f1;
+  color: var(--mesa-ink);
+}
+
+.mesa-page .mesa-consent input {
+  accent-color: var(--site-forest);
+}
+
+.mesa-page .document-form button[type='submit'] {
+  background: var(--site-sun);
+  color: var(--mesa-forest);
+  font-weight: 750;
+}
+
+.mesa-page .document-form button[type='submit']:hover:not(:disabled) {
+  background: var(--site-sun-hover);
+}
+
+.mesa-page .document-aside > section {
+  padding: 28px;
+  border: 1px solid var(--mesa-border);
+  border-radius: 16px;
+  background: #e4ecdf;
+}
+
+.mesa-page .document-aside > section h2 {
+  color: var(--mesa-forest);
+  font-weight: 700;
+}
+
+.mesa-page .document-aside > section.bg-jungle-deep {
+  border-color: var(--mesa-forest);
+  background: var(--mesa-forest);
+}
+
+.mesa-page .document-aside > section.bg-jungle-deep h2 {
+  color: var(--site-sun);
+}
+
+.mesa-page .document-aside > section.bg-jungle-deep ol {
+  color: var(--site-on-forest);
+}
+
+.mesa-page .document-aside > p {
+  padding-inline: 8px;
+  color: var(--mesa-secondary);
+}
+
+.mesa-page .mesa-success {
+  border-color: var(--mesa-border);
+  background: var(--mesa-surface);
+}
+
+@media (max-width: 767px) {
+  .mesa-page > .inner-container { padding-block: 24px 48px; }
+  .mesa-page .page-heading {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+    padding: 28px 24px;
+    border-radius: 16px;
+  }
+  .mesa-page .document-form { padding: 24px; border-radius: 16px; }
+  .mesa-page .document-aside > section { padding: 24px; }
+}
+
+@media (max-width: 400px) {
+  .mesa-page .document-form { padding: 20px 16px; }
+  .mesa-page .page-heading { padding: 24px 20px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mesa-page .document-form :is(input, select, textarea) { transition: none; }
+}

@@ -15,6 +15,7 @@ const MapaPage = lazy(() => import('../modules/catalog/presentation/MapaPage'))
 const AdminLoginPage = lazy(() => import('../modules/auth/presentation/AdminLoginPage'))
 const AdminDashboardPage = lazy(() => import('../pages/AdminDashboardPage'))
 const NotFoundPage = lazy(() => import('../pages/NotFoundPage'))
+const LegalPage = lazy(() => import('../pages/LegalPage'))
 
 function LegacyAnimalRedirect() {
   const { slug } = useParams<{ slug: string }>()
@@ -43,6 +44,8 @@ export default function AppRouter() {
           <Route path="mesa-de-partes" element={<Navigate to="/mesadepartes" replace />} />
           <Route path="libro-de-reclamaciones" element={<ClaimsPage />} />
           <Route path="nosotros" element={<NosotrosPage />} />
+          <Route path="politica-de-privacidad" element={<LegalPage kind="privacy" />} />
+          <Route path="condiciones-de-servicio" element={<LegalPage kind="terms" />} />
           {/* Redirecciones desde rutas anteriores */}
           <Route path="animales" element={<Navigate to="/explorar#fauna" replace />} />
           <Route path="animales/:slug" element={<LegacyAnimalRedirect />} />

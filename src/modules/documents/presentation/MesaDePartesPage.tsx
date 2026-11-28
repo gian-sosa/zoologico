@@ -6,6 +6,7 @@ import { saveRequest } from '../application/index'
 import { DOCUMENT_TYPES, validateDocument } from '../domain/index'
 import type { DocumentDetails, DocumentErrors } from '../domain/index'
 import PageHeader from '../../../components/PageHeader.tsx'
+import './MesaDePartesPage.css'
 
 const primaryButton = 'inline-flex min-h-12 cursor-pointer items-center justify-center gap-3 rounded-xl bg-primary px-6 py-3 text-base font-semibold text-on-primary transition-[background-color] duration-150 ease-[ease] hover:bg-jungle-deep disabled:cursor-wait disabled:opacity-60'
 
@@ -90,8 +91,9 @@ export default function MesaDePartesPage() {
   }
 
   if (requestId) return (
-    <main className="inner-container max-w-3xl">
-      <section className="rounded-3xl border border-border bg-card p-6 sm:p-10">
+    <main className="mesa-page mesa-page--success">
+      <div className="inner-container max-w-3xl">
+      <section className="mesa-success rounded-3xl border border-border bg-card p-6 sm:p-10">
         <span className="grid size-14 place-items-center rounded-full bg-primary-soft text-primary"><CheckIcon className="size-7" /></span>
         <h1 ref={successRef} tabIndex={-1} className="mt-2 font-heading text-3xl font-semibold text-foreground">Tu documento fue recibido</h1>
         <p className="mt-4 leading-relaxed text-muted-foreground">Registramos tu presentación y el personal podrá revisarla. El correo de contacto que indicaste es <strong className="break-all text-foreground">{details.email}</strong>.</p>
@@ -106,11 +108,13 @@ export default function MesaDePartesPage() {
           <Link to="/" className="inline-flex min-h-11 items-center rounded-full border border-border px-5 text-sm font-semibold">Volver al inicio</Link>
         </div>
       </section>
+      </div>
     </main>
   )
 
   return (
-    <main className="inner-container">
+    <main className="mesa-page">
+      <div className="inner-container">
       <PageHeader title="Mesa de Partes" description="Presenta solicitudes, oficios, cartas, informes y otros documentos dirigidos al Parque Zoológico La Totorilla. Un solo canal para hacer llegar tu documentación." />
 
       <div className="document-layout grid items-start gap-10 lg:grid-cols-[minmax(0,1fr)_300px]">
@@ -151,7 +155,7 @@ export default function MesaDePartesPage() {
             <legend className="pr-3 text-sm font-bold text-primary">Adjunto y envío</legend>
             <label htmlFor="mp-attachment" className="block text-sm font-semibold">Documento adjunto <span className="font-normal text-muted-foreground">(opcional)</span></label>
             <p id="mp-attachment-help" className="mt-2 text-sm text-muted-foreground">Un archivo PDF de hasta 3 MB. Si tiene varias páginas, reúnelas en un solo PDF legible, sin contraseña.</p>
-            <div className="mt-3 rounded-2xl border border-dashed border-border bg-background p-4">
+            <div className="mesa-upload mt-3 rounded-2xl border border-dashed border-border bg-background p-4">
               <input ref={fileRef} id="mp-attachment" type="file" accept="application/pdf,.pdf" aria-invalid={Boolean(errors.attachment)} aria-describedby={`mp-attachment-help${errors.attachment ? ' mp-attachment-error' : ''}`} className="w-full min-w-0 text-sm text-muted-foreground file:mr-3 file:min-h-11 file:cursor-pointer file:rounded-[10px] file:border file:border-border file:bg-card file:px-3 file:py-2 file:text-primary" onChange={(event) => {
                 const file = event.target.files?.[0] ?? null
                 setAttachment(file)
@@ -160,7 +164,7 @@ export default function MesaDePartesPage() {
               {attachment && <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground"><span className="break-all">{attachment.name} · {(attachment.size / 1024 / 1024).toFixed(2)} MB</span><button type="button" className="text-action min-h-11 cursor-pointer text-primary" onClick={() => { setAttachment(null); setErrors((previous) => ({ ...previous, attachment: undefined })); if (fileRef.current) fileRef.current.value = '' }}>Quitar archivo</button></div>}
             </div>
             {errors.attachment && <p id="mp-attachment-error" className="mt-2 text-sm text-red-700">{errors.attachment}</p>}
-            <label className="mt-6 flex cursor-pointer items-start gap-3 text-sm leading-relaxed text-muted-foreground">
+            <label className="mesa-consent mt-6 flex cursor-pointer items-start gap-3 text-sm leading-relaxed text-muted-foreground">
               <input id="mp-consent" type="checkbox" required checked={details.consent} aria-invalid={Boolean(errors.consent)} aria-describedby={errors.consent ? 'mp-consent-error' : undefined} onChange={(e) => setDetails({ ...details, consent: e.target.checked })} className="mt-1 size-5 shrink-0 accent-primary" />
               Autorizo el uso de mis datos de contacto y del documento por el personal autorizado para atender esta presentación.
             </label>
@@ -189,6 +193,7 @@ export default function MesaDePartesPage() {
           </section>
           <p className="flex items-start gap-2 px-1 text-xs leading-relaxed text-muted-foreground"><LockIcon className="mt-0.5 size-4 shrink-0" />Tus datos y archivos no se publican en el sitio. Solo el personal autorizado puede consultarlos.</p>
         </aside>
+      </div>
       </div>
     </main>
   )

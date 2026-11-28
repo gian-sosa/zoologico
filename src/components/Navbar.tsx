@@ -83,11 +83,12 @@ export default function Navbar() {
         <div className="site-navbar__bar">
           <Link
             to="/"
+            draggable={false}
             onClick={() => setOpen(false)}
             className="site-navbar__brand"
             aria-label="Zoológico La Totorilla — inicio"
           >
-            <img src="/logo-zoo.webp" alt="" width="48" height="48" className="site-navbar__logo" />
+            <img src="/logo-zoo.webp" alt="" width="48" height="48" draggable={false} className="site-navbar__logo" />
             <span className="site-navbar__name">
               <span>Zoológico</span>
               <span>La Totorilla</span>

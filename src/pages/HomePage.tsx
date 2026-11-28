@@ -137,7 +137,6 @@ export default function HomePage() {
               <img src="/home/familia.webp" alt="Representación de un mono choro entre montañas y vegetación" width="960" height="468" loading="lazy" />
               <figcaption>
                 <p>Conocer la fauna es el primer paso para cuidarla.</p>
-                <span>Hábitats enriquecidos y cuidado veterinario constante en Ayacucho</span>
               </figcaption>
             </figure>
 
