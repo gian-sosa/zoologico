@@ -8,6 +8,20 @@ function applyMetadata(metadata: PageMetadata) {
   document.title = metadata.title
   const description = document.querySelector('meta[name="description"]')
   description?.setAttribute('content', metadata.description)
+  for (const selector of ['meta[property="og:title"]', 'meta[name="twitter:title"]']) {
+    document.querySelector(selector)?.setAttribute('content', metadata.title)
+  }
+  for (const selector of ['meta[property="og:description"]', 'meta[name="twitter:description"]']) {
+    document.querySelector(selector)?.setAttribute('content', metadata.description)
+  }
+  const canonical = new URL(window.location.pathname, 'https://www.zoototorilla.lat').href
+  document.querySelector('link[rel="canonical"]')?.setAttribute('href', canonical)
+  document.querySelector('meta[property="og:url"]')?.setAttribute('content', canonical)
+  const privatePage = /^\/administracion(?:\/|$)/.test(window.location.pathname)
+  document.querySelector('meta[name="robots"]')?.setAttribute('content',
+    privatePage || metadata.title === getNotFoundMetadata().title
+      ? 'noindex, follow'
+      : 'index, follow, max-image-preview:large')
 }
 
 export default function RouteMetadata() {
