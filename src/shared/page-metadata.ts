@@ -16,7 +16,7 @@ const pages: Record<string, readonly [string, string]> = {
 export function getPageMetadata(pathname: string): PageMetadata {
   const path = pathname === '/' ? pathname : pathname.replace(/\/+$/, '')
   const page = pages[path]
-  if (page) return { title: path === '/' ? SITE.name : `${page[0]} | ${SITE.name}`, description: page[1] }
+  if (page) return { title: path === '/' ? `${SITE.name} - Ayacucho` : `${page[0]} | ${SITE.name}`, description: page[1] }
   if (path.startsWith('/fauna/')) return { title: `Ficha de fauna | ${SITE.name}`, description: 'Conoce el hábitat, la alimentación y los datos educativos de la fauna de La Totorilla.' }
   return getNotFoundMetadata()
 }
