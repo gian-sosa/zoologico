@@ -157,6 +157,10 @@ export default function Footer() {
             <p className="mt-0.5">
               Facultad de Ciencias Biológicas · Ayacucho, Perú · Todos los derechos reservados.
             </p>
+            <nav aria-label="Información legal" className="mt-3 flex flex-wrap gap-x-6 gap-y-2">
+              <Link to="/politica-de-privacidad" className="site-footer__nav-link">Política de Privacidad</Link>
+              <Link to="/condiciones-de-servicio" className="site-footer__nav-link">Condiciones de Servicio</Link>
+            </nav>
           </div>
 
           <Link

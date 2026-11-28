@@ -7,6 +7,8 @@ const pages: Record<string, readonly [string, string]> = {
   '/entradas': ['Entradas y tarifas', 'Consulta las tarifas de ingreso y parqueo, el horario y las recomendaciones para visitar La Totorilla.'],
   '/explorar': ['Explorar el zoológico', 'Recorre el croquis de La Totorilla, busca una especie por nombre o recinto y abre su ficha educativa.'],
   '/nosotros': ['Nosotros', 'Conoce al equipo del Zoológico La Totorilla: las personas, sus ocupaciones y su labor en el zoológico.'],
+  '/politica-de-privacidad': ['Política de Privacidad', 'Información sobre el tratamiento de datos personales, servicios utilizados y derechos en la plataforma de La Totorilla.'],
+  '/condiciones-de-servicio': ['Condiciones de Servicio', 'Condiciones de uso de la plataforma, contenidos, Mesa de Partes y Libro de Reclamaciones de La Totorilla.'],
   '/mesadepartes': ['Mesa de Partes', 'Presenta solicitudes y documentos dirigidos al Parque Zoológico La Totorilla.'],
   '/libro-de-reclamaciones': ['Libro de Reclamaciones', 'Consulta el Libro de Reclamaciones de La Totorilla y registra un reclamo o queja cuando el canal esté habilitado.'],
   '/administracion': ['Acceso interno', 'Acceso restringido al personal autorizado del Parque Zoológico La Totorilla.'],

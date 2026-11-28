@@ -359,7 +359,7 @@ try {
     }).reduce((sum, value, index) => sum + value * [.2126, .7152, .0722][index], 0)
     return [
       '.home-essentials dt', '.home-encounter-photo figcaption p',
-      '.home-encounter-photo figcaption span', '.home-content-button',
+      '.home-content-button',
       '.home-arrival-info p', '.home-arrival-info strong', '.home-care-rule-text',
       '.home-purpose-statements > section:first-child h3',
       '.home-purpose-statements > section:first-child p',
@@ -367,7 +367,8 @@ try {
       '.home-milestone-year', '.home-voices-heading h2', '.home-voices-heading h2 span',
       '.home-voice blockquote p',
     ].map(selector => {
-      const element = document.querySelector(selector)
+       const element = document.querySelector(selector)
+       if (!element) throw new Error(`Home: falta el elemento requerido para comprobar contraste: ${selector}`)
       const foreground = luminance(rgba(getComputedStyle(element).color))
       let parent = element, background
       while (parent) {

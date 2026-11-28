@@ -1,5 +1,7 @@
 import { useState } from 'react'
 import { Navigate, useLocation } from 'react-router-dom'
+import { LockIcon, PawIcon } from '../../../components/icons'
+import './AdminLoginPage.css'
 import PageHeader from '../../../components/PageHeader.tsx'
 import { useAuth } from '../application/index'
 import { safePostLoginPath } from '../../../features/auth/redirect'
@@ -56,7 +58,15 @@ export default function AdminLoginPage() {
   }
 
   return (
-    <main className="inner-container login-layout">
+    <main className="staff-login">
+      <div className="staff-login-shell">
+        <div className="staff-login-tracks" aria-hidden="true">
+          <PawIcon className="staff-login-paw staff-login-paw--one" />
+          <PawIcon className="staff-login-paw staff-login-paw--two" />
+          <PawIcon className="staff-login-paw staff-login-paw--three" />
+        </div>
+        <section className="staff-login-content" aria-label="Inicio de sesión">
+        <div className="staff-login-lock" aria-hidden="true"><LockIcon className="size-6" /></div>
       <PageHeader
         title="Acceso interno"
         description="Inicia sesión con tu cuenta institucional de Google."
@@ -102,6 +112,9 @@ export default function AdminLoginPage() {
         <p className="login-notice">
           Solo para personal autorizado.
         </p>
+        <p className="staff-login-help">La cuenta institucional no concede permisos automáticamente. Si necesitas acceso, solicítalo al responsable del sistema.</p>
+      </div>
+      </section>
       </div>
     </main>
   )

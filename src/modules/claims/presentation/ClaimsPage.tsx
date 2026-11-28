@@ -124,7 +124,8 @@ export default function ClaimsPage() {
   )
 
   return (
-    <main className="claim-page inner-container">
+    <main className="claim-page claim-page--form">
+      <div className="inner-container">
       <PageHeader title="Libro de Reclamaciones" description="Registra un reclamo o una queja sobre los productos, servicios o la atención del zoológico. El registro es gratuito y no requiere una cuenta ni un pago previo." />
 
       <section aria-label="Identificación del proveedor" className="provider-information text-sm">
@@ -183,6 +184,7 @@ export default function ClaimsPage() {
           <section className="rounded-2xl border border-border bg-card p-6"><h2 className="font-heading text-lg font-semibold">Base legal</h2><ul className="mt-3 space-y-3 text-sm leading-relaxed text-muted-foreground"><li>Ley N.° 29571, Código de Protección y Defensa del Consumidor.</li><li>D. S. N.° 011-2011-PCM y sus modificatorias, incluido el D. S. N.° 101-2022-PCM.</li></ul><a href="https://consumidor.gob.pe/libro-de-reclamaciones/" target="_blank" rel="noopener noreferrer" className="text-action mt-3 inline-flex min-h-11 items-center text-sm text-primary">Orientación de Indecopi<span className="sr-only"> (se abre en otra pestaña)</span></a></section>
           <section className="rounded-2xl border border-border bg-card p-6"><h2 className="flex items-center gap-2 font-heading text-lg font-semibold"><LockIcon className="size-4 shrink-0" />Tus datos personales</h2><p className="mt-3 text-sm leading-relaxed text-muted-foreground">Se tratarán para registrar, atender y conservar tu reclamación y cumplir las obligaciones legales, no para publicidad. No se publican en el sitio.</p><p className="mt-3 whitespace-pre-wrap text-xs leading-relaxed text-muted-foreground">{settings?.provider.privacyNotice || 'El responsable debe completar su aviso de privacidad antes de habilitar este libro.'}</p>{settings?.provider.privacyContact && <p className="mt-3 break-words text-xs text-muted-foreground">Para ejercer tus derechos de acceso, rectificación, cancelación u oposición: <a className="text-action text-primary" href={`mailto:${settings.provider.privacyContact}`}>{settings.provider.privacyContact}</a>.</p>}<p className="mt-3 text-xs leading-relaxed text-muted-foreground">Ley N.° 29733 y Reglamento aprobado por D. S. N.° 016-2024-JUS. La conservación mínima legal de las hojas es de 2 años.</p></section>
         </aside>
+      </div>
       </div>
     </main>
   )
