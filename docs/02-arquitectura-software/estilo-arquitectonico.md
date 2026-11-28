@@ -19,27 +19,80 @@ No se afirma que toda la solución comparta un único proceso.
 
 ```mermaid
 flowchart TB
-    subgraph UI["Presentación en navegador"]
-        P["Páginas generales y vistas modulares React"]
+    subgraph WEB["CLIENTE WEB · SPA React en el navegador"]
+        direction TB
+        V["Presentación<br/>Inicio · Explorar · Entradas · Nosotros · Trámites · Administración"]
+        SDK["Acceso directo a servicios gestionados<br/>Autenticación · Equipo de Nosotros · Lecturas autorizadas"]
+        V --> SDK
     end
-    subgraph BE["Backend: una unidad Node"]
-        H["Presentación HTTP"]
-        B["Negocio: catálogo, documentos, reclamos, tarifas, personal"]
-        R["Datos: repositorios y adaptadores"]
-        H --> B --> R
+
+    subgraph BE["BACKEND NODE · Monolito modular · Una unidad de despliegue"]
+        direction TB
+        API["Entrada y enrutamiento<br/>api/index.mjs · server/app/"]
+        HTTP["Presentación HTTP<br/>Controladores de cada módulo"]
+        subgraph MOD["NEGOCIO · Aplicación y dominio organizados por capacidad"]
+            direction LR
+            CAT["Catálogo"]
+            DOC["Documentos"]
+            CLA["Reclamaciones"]
+            TAR["Tarifas"]
+            STF["Personal"]
+        end
+        INF["Infraestructura de los módulos<br/>Repositorios · Adaptadores de persistencia e integraciones"]
+        API --> HTTP
+        HTTP --> CAT & DOC & CLA & TAR & STF
+        CAT & DOC & CLA & TAR & STF --> INF
     end
-    P -->|HTTPS| H
-    P --> T["Nosotros: caso de uso frontend y store"]
-    T -->|SDK público bajo RLS| PG[("Una PostgreSQL compartida")]
-    T --> ST["Storage"]
-    P -->|Otras consultas bajo RLS| PG
-    R --> PG
-    R --> ST
+
+    subgraph SUP["SUPABASE · Plataforma externa gestionada"]
+        direction LR
+        AUTH["Auth<br/>Identidad y sesiones"]
+        PG[("PostgreSQL compartido<br/>Datos · RPC · Políticas RLS")]
+        ST["Storage<br/>Imágenes · Audios · Documentos"]
+    end
+    MAIL["Proveedor de correo<br/>Notificaciones de reclamaciones"]
+
+    V -->|"HTTPS · API REST"| API
+    SDK -->|"SDK público · Sesiones"| AUTH
+    SDK -->|"SDK público · Acceso sujeto a RLS"| PG
+    SDK -->|"SDK público · Políticas de Storage"| ST
+    INF -->|"Verificación de identidad"| AUTH
+    INF -->|"Consultas y RPC"| PG
+    INF -->|"Gestión de archivos"| ST
+    INF -->|"Envío de notificaciones"| MAIL
+
+    classDef client fill:#eff6ff,stroke:#2563eb,color:#172554
+    classDef backend fill:#f0fdf4,stroke:#15803d,color:#14532d
+    classDef external fill:#f8fafc,stroke:#64748b,color:#0f172a
+    class V,SDK client
+    class API,HTTP,CAT,DOC,CLA,TAR,STF,INF backend
+    class AUTH,PG,ST,MAIL external
+    style WEB fill:#f8fbff,stroke:#93c5fd
+    style BE fill:#f7fcf8,stroke:#86b894
+    style MOD fill:#ffffff,stroke:#86b894
+    style SUP fill:#f8fafc,stroke:#94a3b8
 ```
 
-El diagrama muestra **ejecución y responsabilidades**. Las dependencias estáticas
-del enfoque Clean apuntan al núcleo, aunque el caso de uso invoque un repositorio
-recibido por parámetro.
+**Lectura del diagrama:** azul identifica el cliente web, verde el backend modular
+y gris los servicios externos. Las flechas representan llamadas durante la
+ejecución; las respuestas se omiten para facilitar la lectura.
+
+Los cinco módulos del backend comparten entrada, composición y despliegue.
+Los bloques de presentación e infraestructura resumen responsabilidades
+distribuidas entre esos módulos: **no son servicios independientes ni un único
+repositorio común**. La separación entre aplicación y dominio se detalla en el
+[enfoque arquitectónico](enfoque-aquitectonico.md).
+
+**Nosotros pertenece a la SPA**, igual que las demás páginas. Se destaca su
+modalidad de acceso a datos, no un despliegue separado: su caso de uso y store
+se ejecutan en el navegador y utilizan Supabase con las políticas de acceso
+correspondientes. Las conexiones a PostgreSQL representan acceso mediante las
+API/SDK de Supabase, no conexiones SQL directas desde el navegador.
+
+Este es un diagrama de **organización y ejecución**, no de dependencias estáticas:
+en el enfoque Clean, los adaptadores satisfacen los contratos que utilizan los
+casos de uso; las llamadas a infraestructura no implican que el dominio importe
+el SDK del proveedor.
 
 ## Justificación y compromisos
 

@@ -1,0 +1,316 @@
+
+<!doctype html>
+<html lang="en">
+
+<head>
+    <title>Code coverage report for shared/fauna.mjs</title>
+    <meta charset="utf-8" />
+    <link rel="stylesheet" href="../prettify.css" />
+    <link rel="stylesheet" href="../base.css" />
+    <link rel="shortcut icon" type="image/x-icon" href="../favicon.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <style type='text/css'>
+        .coverage-summary .sorter {
+            background-image: url(../sort-arrow-sprite.png);
+        }
+    </style>
+</head>
+    
+<body>
+<div class='wrapper'>
+    <div class='pad1'>
+        <h1><a href="../index.html">All files</a> / <a href="index.html">shared</a> fauna.mjs</h1>
+        <div class='clearfix'>
+            
+            <div class='fl pad1y space-right2'>
+                <span class="strong">0% </span>
+                <span class="quiet">Statements</span>
+                <span class='fraction'>0/77</span>
+            </div>
+        
+            
+            <div class='fl pad1y space-right2'>
+                <span class="strong">0% </span>
+                <span class="quiet">Branches</span>
+                <span class='fraction'>0/1</span>
+            </div>
+        
+            
+            <div class='fl pad1y space-right2'>
+                <span class="strong">0% </span>
+                <span class="quiet">Functions</span>
+                <span class='fraction'>0/1</span>
+            </div>
+        
+            
+            <div class='fl pad1y space-right2'>
+                <span class="strong">0% </span>
+                <span class="quiet">Lines</span>
+                <span class='fraction'>0/77</span>
+            </div>
+        
+            
+        </div>
+        <p class="quiet">
+            Press <em>n</em> or <em>j</em> to go to the next uncovered block, <em>b</em>, <em>p</em> or <em>k</em> for the previous block.
+        </p>
+        <template id="filterTemplate">
+            <div class="quiet">
+                Filter:
+                <input type="search" id="fileSearch">
+            </div>
+        </template>
+    </div>
+    <div class='status-line low'></div>
+    <pre><table class="coverage">
+<tr><td class="line-count quiet"><a name='L1'></a><a href='#L1'>1</a>
+<a name='L2'></a><a href='#L2'>2</a>
+<a name='L3'></a><a href='#L3'>3</a>
+<a name='L4'></a><a href='#L4'>4</a>
+<a name='L5'></a><a href='#L5'>5</a>
+<a name='L6'></a><a href='#L6'>6</a>
+<a name='L7'></a><a href='#L7'>7</a>
+<a name='L8'></a><a href='#L8'>8</a>
+<a name='L9'></a><a href='#L9'>9</a>
+<a name='L10'></a><a href='#L10'>10</a>
+<a name='L11'></a><a href='#L11'>11</a>
+<a name='L12'></a><a href='#L12'>12</a>
+<a name='L13'></a><a href='#L13'>13</a>
+<a name='L14'></a><a href='#L14'>14</a>
+<a name='L15'></a><a href='#L15'>15</a>
+<a name='L16'></a><a href='#L16'>16</a>
+<a name='L17'></a><a href='#L17'>17</a>
+<a name='L18'></a><a href='#L18'>18</a>
+<a name='L19'></a><a href='#L19'>19</a>
+<a name='L20'></a><a href='#L20'>20</a>
+<a name='L21'></a><a href='#L21'>21</a>
+<a name='L22'></a><a href='#L22'>22</a>
+<a name='L23'></a><a href='#L23'>23</a>
+<a name='L24'></a><a href='#L24'>24</a>
+<a name='L25'></a><a href='#L25'>25</a>
+<a name='L26'></a><a href='#L26'>26</a>
+<a name='L27'></a><a href='#L27'>27</a>
+<a name='L28'></a><a href='#L28'>28</a>
+<a name='L29'></a><a href='#L29'>29</a>
+<a name='L30'></a><a href='#L30'>30</a>
+<a name='L31'></a><a href='#L31'>31</a>
+<a name='L32'></a><a href='#L32'>32</a>
+<a name='L33'></a><a href='#L33'>33</a>
+<a name='L34'></a><a href='#L34'>34</a>
+<a name='L35'></a><a href='#L35'>35</a>
+<a name='L36'></a><a href='#L36'>36</a>
+<a name='L37'></a><a href='#L37'>37</a>
+<a name='L38'></a><a href='#L38'>38</a>
+<a name='L39'></a><a href='#L39'>39</a>
+<a name='L40'></a><a href='#L40'>40</a>
+<a name='L41'></a><a href='#L41'>41</a>
+<a name='L42'></a><a href='#L42'>42</a>
+<a name='L43'></a><a href='#L43'>43</a>
+<a name='L44'></a><a href='#L44'>44</a>
+<a name='L45'></a><a href='#L45'>45</a>
+<a name='L46'></a><a href='#L46'>46</a>
+<a name='L47'></a><a href='#L47'>47</a>
+<a name='L48'></a><a href='#L48'>48</a>
+<a name='L49'></a><a href='#L49'>49</a>
+<a name='L50'></a><a href='#L50'>50</a>
+<a name='L51'></a><a href='#L51'>51</a>
+<a name='L52'></a><a href='#L52'>52</a>
+<a name='L53'></a><a href='#L53'>53</a>
+<a name='L54'></a><a href='#L54'>54</a>
+<a name='L55'></a><a href='#L55'>55</a>
+<a name='L56'></a><a href='#L56'>56</a>
+<a name='L57'></a><a href='#L57'>57</a>
+<a name='L58'></a><a href='#L58'>58</a>
+<a name='L59'></a><a href='#L59'>59</a>
+<a name='L60'></a><a href='#L60'>60</a>
+<a name='L61'></a><a href='#L61'>61</a>
+<a name='L62'></a><a href='#L62'>62</a>
+<a name='L63'></a><a href='#L63'>63</a>
+<a name='L64'></a><a href='#L64'>64</a>
+<a name='L65'></a><a href='#L65'>65</a>
+<a name='L66'></a><a href='#L66'>66</a>
+<a name='L67'></a><a href='#L67'>67</a>
+<a name='L68'></a><a href='#L68'>68</a>
+<a name='L69'></a><a href='#L69'>69</a>
+<a name='L70'></a><a href='#L70'>70</a>
+<a name='L71'></a><a href='#L71'>71</a>
+<a name='L72'></a><a href='#L72'>72</a>
+<a name='L73'></a><a href='#L73'>73</a>
+<a name='L74'></a><a href='#L74'>74</a>
+<a name='L75'></a><a href='#L75'>75</a>
+<a name='L76'></a><a href='#L76'>76</a>
+<a name='L77'></a><a href='#L77'>77</a>
+<a name='L78'></a><a href='#L78'>78</a></td><td class="line-coverage quiet"><span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span></td><td class="text"><pre class="prettyprint lang-js"><span class="cstat-no" title="statement not covered" ><span class="fstat-no" title="function not covered" ><span class="branch-0 cbranch-no" title="branch not covered" >export const VISIT_STATES = { available: 'Disponible para la visita', unavailable: 'Especie en cuarentena', maintenance: 'Recinto en mantenimiento', unknown: 'Disponibilidad sin verificar' }</span></span></span>
+<span class="cstat-no" title="statement not covered" >export const PUBLICATIONS = ['published', 'draft', 'archived']</span>
+<span class="cstat-no" title="statement not covered" >const slugPattern = /^[a-z0-9]+(?:-[a-z0-9]+)*$/</span>
+<span class="cstat-no" title="statement not covered" ></span>
+<span class="cstat-no" title="statement not covered" >function text(value, label, max = 500, required = false) {</span>
+<span class="cstat-no" title="statement not covered" >  if (typeof value !== 'string' || value.length &gt; max || (required &amp;&amp; !value.trim())) throw new Error(`Revisa ${label} (máximo ${max} caracteres).`)</span>
+<span class="cstat-no" title="statement not covered" >  return value.trim()</span>
+<span class="cstat-no" title="statement not covered" >}</span>
+<span class="cstat-no" title="statement not covered" >export function mediaSource(value = '', kind = 'image') {</span>
+<span class="cstat-no" title="statement not covered" >  if (!value) return ''</span>
+<span class="cstat-no" title="statement not covered" >  const source = text(value, 'la ruta del recurso', 1000)</span>
+<span class="cstat-no" title="statement not covered" >  const extension = kind === 'image' ? /\.(webp|png|jpe?g)$/i : /\.(mp3|ogg|wav)$/i</span>
+<span class="cstat-no" title="statement not covered" >  if (!extension.test(source)) throw new Error('Formato de recurso no permitido.')</span>
+<span class="cstat-no" title="statement not covered" >  if (/^\/(?!\/)[a-zA-Z0-9/_.-]+$/.test(source) &amp;&amp; !source.split('/').includes('..')) return source</span>
+<span class="cstat-no" title="statement not covered" >  const url = new URL(source)</span>
+<span class="cstat-no" title="statement not covered" >  if (url.protocol !== 'https:' || !url.hostname.endsWith('.supabase.co') || !/^\/storage\/v1\/object\/public\/species-media\/[a-f0-9-]+\.(webp|mp3|ogg|wav)$/.test(url.pathname) || url.search || url.hash || url.username || url.password) throw new Error('Usa un archivo local o un recurso subido al catálogo.')</span>
+<span class="cstat-no" title="statement not covered" >  return source</span>
+<span class="cstat-no" title="statement not covered" >}</span>
+<span class="cstat-no" title="statement not covered" >function list(value, label, max, transform) {</span>
+<span class="cstat-no" title="statement not covered" >  if (!Array.isArray(value) || value.length &gt; max) throw new Error(`Revisa ${label} (hasta ${max} elementos).`)</span>
+<span class="cstat-no" title="statement not covered" >  return value.map(transform)</span>
+<span class="cstat-no" title="statement not covered" >}</span>
+<span class="cstat-no" title="statement not covered" >export function validateSpecies(raw) {</span>
+<span class="cstat-no" title="statement not covered" >  if (!raw || typeof raw !== 'object') throw new Error('Ficha inválida.')</span>
+<span class="cstat-no" title="statement not covered" >  const slug = text(raw.slug, 'la URL', 100, true)</span>
+<span class="cstat-no" title="statement not covered" >  if (!slugPattern.test(slug)) throw new Error('La URL solo admite letras minúsculas, números y guiones.')</span>
+<span class="cstat-no" title="statement not covered" >  if (!PUBLICATIONS.includes(raw.publication) || !['available', 'unavailable', 'maintenance'].includes(raw.visitStatus)) throw new Error('Estado inválido.')</span>
+<span class="cstat-no" title="statement not covered" >  const profile = raw.profile</span>
+<span class="cstat-no" title="statement not covered" >  if (!profile || profile.slug !== slug) throw new Error('La URL y la ficha no coinciden.')</span>
+<span class="cstat-no" title="statement not covered" >  const result = { slug }</span>
+<span class="cstat-no" title="statement not covered" >  for (const [key, max, required] of [['name',150,true],['scientificName',200,false],['tagline',300,false],['description',8000,true],['conservationStatus',250,false],['identificationNote',1500,false],['soundLabel',200,false],['imageAlt',300,false]]) result[key] = text(profile[key] ?? '', key, max, required)</span>
+<span class="cstat-no" title="statement not covered" >  if (!['estable','casi-amenazado','vulnerable','peligro','peligro-critico','sin-determinar','domestico'].includes(profile.statusLevel)) throw new Error('Clasificación UICN inválida.')</span>
+<span class="cstat-no" title="statement not covered" >  result.statusLevel = profile.statusLevel</span>
+<span class="cstat-no" title="statement not covered" >  for (const key of ['accentHex','accentSoftHex']) {</span>
+<span class="cstat-no" title="statement not covered" >    if (!/^#[a-f0-9]{6}$/i.test(profile[key])) throw new Error('Color inválido.')</span>
+<span class="cstat-no" title="statement not covered" >    result[key] = profile[key]</span>
+<span class="cstat-no" title="statement not covered" >  }</span>
+<span class="cstat-no" title="statement not covered" >  result.aliases = list(profile.aliases ?? [],'los nombres alternativos',30,v=&gt;text(v,'el alias',150,true))</span>
+<span class="cstat-no" title="statement not covered" >  for (const key of ['habitat','diet']) result[key] = list(profile[key],key,20,v=&gt;text(v,key,500,true))</span>
+<span class="cstat-no" title="statement not covered" >  result.stats = list(profile.stats,'los datos clave',12,v=&gt;({label:text(v.label,'la etiqueta',100,true),value:text(v.value,'el dato',300,true)}))</span>
+<span class="cstat-no" title="statement not covered" >  result.facts = list(profile.facts,'las curiosidades',20,v=&gt;({title:text(v.title,'el título',200,true),detail:text(v.detail,'la explicación',2500,true)}))</span>
+<span class="cstat-no" title="statement not covered" >  result.quiz = list(profile.quiz,'el cuestionario',30,v=&gt;{</span>
+<span class="cstat-no" title="statement not covered" >    const options = list(v.options,'las respuestas',6,o=&gt;text(o,'la respuesta',500,true))</span>
+<span class="cstat-no" title="statement not covered" >    if (options.length &lt; 2 || new Set(options).size !== options.length || !Number.isInteger(v.correctIndex) || v.correctIndex &lt; 0 || v.correctIndex &gt;= options.length) throw new Error('Cada pregunta necesita al menos dos opciones distintas y una respuesta correcta.')</span>
+<span class="cstat-no" title="statement not covered" >    return {question:text(v.question,'la pregunta',500,true),options,correctIndex:v.correctIndex,explanation:text(v.explanation,'la explicación',2000,true)}</span>
+<span class="cstat-no" title="statement not covered" >  })</span>
+<span class="cstat-no" title="statement not covered" >  result.heroImage = mediaSource(profile.heroImage)</span>
+<span class="cstat-no" title="statement not covered" >  result.soundFile = mediaSource(profile.soundFile,'audio')</span>
+<span class="cstat-no" title="statement not covered" >  for (const key of ['imageIsPlaceholder','soundIsPlaceholder']) result[key] = profile[key] === true</span>
+<span class="cstat-no" title="statement not covered" >  result.images = list(profile.images ?? [],'la galería',12,v=&gt;{</span>
+<span class="cstat-no" title="statement not covered" >    const src=mediaSource(v.src)</span>
+<span class="cstat-no" title="statement not covered" >    if(!src)throw new Error('Cada imagen de galería necesita un archivo.')</span>
+<span class="cstat-no" title="statement not covered" >    return {src,alt:text(v.alt,'el texto alternativo',300,true),caption:text(v.caption??'','el pie de foto',500)}</span>
+<span class="cstat-no" title="statement not covered" >  })</span>
+<span class="cstat-no" title="statement not covered" >  if (raw.publication === 'published' &amp;&amp; (!result.heroImage || !result.quiz.length)) throw new Error('Una ficha publicada necesita imagen principal y al menos una pregunta.')</span>
+<span class="cstat-no" title="statement not covered" >  const enclosureIds = list(raw.enclosureIds,'los recintos',100,v=&gt;text(v,'el recinto',100,true))</span>
+<span class="cstat-no" title="statement not covered" >  if (enclosureIds.some(v=&gt;!slugPattern.test(v)) || new Set(enclosureIds).size !== enclosureIds.length) throw new Error('Recintos inválidos o repetidos.')</span>
+<span class="cstat-no" title="statement not covered" >  return {slug,profile:result,publication:raw.publication,visitStatus:raw.visitStatus,publicNotice:text(raw.publicNotice??'','el aviso público',1000),enclosureIds}</span>
+<span class="cstat-no" title="statement not covered" >}</span>
+<span class="cstat-no" title="statement not covered" >export function validateEnclosure(raw) {</span>
+<span class="cstat-no" title="statement not covered" >  if (!raw || typeof raw.id!=='string' || !slugPattern.test(raw.id) || raw.id.length&gt;100 || !Number.isInteger(raw.n) || raw.n&lt;1 || raw.n&gt;999) throw new Error('Identificador o número de recinto inválido.')</span>
+<span class="cstat-no" title="statement not covered" >  if (!['open','maintenance'].includes(raw.status)) throw new Error('Estado del recinto inválido.')</span>
+<span class="cstat-no" title="statement not covered" >  let position = null</span>
+<span class="cstat-no" title="statement not covered" >  if (raw.position !== null) {</span>
+<span class="cstat-no" title="statement not covered" >    if (!Array.isArray(raw.position) || raw.position.length!==2 || raw.position.some((v,i)=&gt;!Number.isFinite(v)||v&lt;0||v&gt;[1920,1080][i])) throw new Error('Coordenadas fuera del mapa (1920 × 1080).')</span>
+<span class="cstat-no" title="statement not covered" >    position = [...raw.position]</span>
+<span class="cstat-no" title="statement not covered" >  }</span>
+<span class="cstat-no" title="statement not covered" >  return {id:raw.id,n:raw.n,name:text(raw.name,'el nombre del recinto',200,true),position,status:raw.status,publicNotice:text(raw.publicNotice??'','el aviso público',1000)}</span>
+<span class="cstat-no" title="statement not covered" >}</span>
+<span class="cstat-no" title="statement not covered" >export function visitState(species, enclosures, verified = true) {</span>
+<span class="cstat-no" title="statement not covered" >  if (!verified) return 'unknown'</span>
+<span class="cstat-no" title="statement not covered" >  if (species.visitStatus === 'maintenance') return 'maintenance'</span>
+<span class="cstat-no" title="statement not covered" >  const assigned = enclosures.filter(e=&gt;species.enclosureIds.includes(e.id))</span>
+<span class="cstat-no" title="statement not covered" >  if (assigned.length &amp;&amp; assigned.every(e=&gt;e.status==='maintenance')) return 'maintenance'</span>
+<span class="cstat-no" title="statement not covered" >  if (species.visitStatus==='unavailable' || !assigned.length) return 'unavailable'</span>
+<span class="cstat-no" title="statement not covered" >  return 'available'</span>
+<span class="cstat-no" title="statement not covered" >}</span>
+&nbsp;</pre></td></tr></table></pre>
+
+                <div class='push'></div><!-- for sticky footer -->
+            </div><!-- /wrapper -->
+            <div class='footer quiet pad2 space-top1 center small'>
+                Code coverage generated by
+                <a href="https://istanbul.js.org/" target="_blank" rel="noopener noreferrer">istanbul</a>
+                at 2026-11-27T10:32:01.728Z
+            </div>
+        <script src="../prettify.js"></script>
+        <script>
+            window.onload = function () {
+                prettyPrint();
+            };
+        </script>
+        <script src="../sorter.js"></script>
+        <script src="../block-navigation.js"></script>
+    </body>
+</html>
+    
