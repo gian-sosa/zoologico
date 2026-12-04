@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom'
 import type { Animal } from '../../../features/animals/animals.data.ts'
 import { animalImageSrc } from '../../../features/animals/animals.media.ts'
 import AnimalSound from '../../../components/AnimalSound.tsx'
-import { UICN_OPTIONS, uicnCategory } from '../../../features/animals/uicn'
+import { DOMESTIC_STATUS, UICN_OPTIONS, uicnCategory, uicnReference } from '../../../features/animals/uicn'
 import FlipFact from '../../../components/FlipFact.tsx'
 import Quiz from '../../../components/Quiz.tsx'
 import '../../../styles/discovery-pages.css'
@@ -20,6 +20,8 @@ export default function AnimalProfileContent({ animal, version = 0, children, pr
 }) {
   const id = useId()
   const Heading = preview ? 'h3' : 'h1'
+  const reference = uicnReference(animal)
+  const classification = animal.statusLevel === 'domestico' ? DOMESTIC_STATUS : UICN_OPTIONS[uicnCategory(animal)]
   return <article className={`discovery-page species-profile${preview ? ' species-profile--preview' : ''}`}>
     <section className="species-profile-intro" aria-labelledby={`${id}-animal`}>
       <div className="species-container">
@@ -52,7 +54,17 @@ export default function AnimalProfileContent({ animal, version = 0, children, pr
             {animal.soundIsPlaceholder && <p className="species-resource-note">Audio provisional reutilizado de otra especie. No es una grabación de {animal.name.toLowerCase()}.</p>}
           </div>}
           <dl className="species-conservation">
-            <div><dt className="species-meta-label">Clasificación UICN</dt><dd>{UICN_OPTIONS[uicnCategory(animal)] || 'Pendiente de clasificación'}</dd></div>
+            <div>
+              <dt className="species-meta-label">{reference ? 'Clasificación UICN de la especie de referencia' : 'Clasificación UICN'}</dt>
+              <dd>
+                {reference?.label || classification || 'Pendiente de clasificación'}
+                {reference && <span className="species-conservation-reference">
+                  <i>{reference.taxon}</i><br />
+                  No identifica al ejemplar del zoológico.<br />
+                  <a href={reference.source} target="_blank" rel="noreferrer">Fuente: Lista Roja UICN</a>
+                </span>}
+              </dd>
+            </div>
           </dl>
           <div className="species-summary">
             <p className="species-description">{animal.description}</p>
