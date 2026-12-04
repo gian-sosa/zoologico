@@ -20,6 +20,13 @@ function list(value, label, max, transform) {
   if (!Array.isArray(value) || value.length > max) throw new Error(`Revisa ${label} (hasta ${max} elementos).`)
   return value.map(transform)
 }
+function photoLink(value, label) {
+  const link = text(value ?? '', label, 1000)
+  if (!link) return ''
+  const url = URL.canParse(link) ? new URL(link) : null
+  if (url?.protocol !== 'https:' || url.username || url.password) throw new Error(`Usa un enlace HTTPS sin credenciales para ${label}.`)
+  return url.href
+}
 export function validateSpecies(raw) {
   if (!raw || typeof raw !== 'object') throw new Error('Ficha inválida.')
   const slug = text(raw.slug, 'la URL', 100, true)
@@ -45,6 +52,11 @@ export function validateSpecies(raw) {
     return {question:text(v.question,'la pregunta',500,true),options,correctIndex:v.correctIndex,explanation:text(v.explanation,'la explicación',2000,true)}
   })
   result.heroImage = mediaSource(profile.heroImage)
+  for (const [key, value] of [
+    ['imageCredit', text(profile.imageCredit ?? '', 'el crédito de la foto', 500)],
+    ['imageSourceUrl', photoLink(profile.imageSourceUrl, 'la foto original')],
+    ['imageLicenseUrl', photoLink(profile.imageLicenseUrl, 'la licencia de la foto')],
+  ]) if (value) result[key] = value
   result.soundFile = mediaSource(profile.soundFile,'audio')
   for (const key of ['imageIsPlaceholder','soundIsPlaceholder']) result[key] = profile[key] === true
   result.images = list(profile.images ?? [],'la galería',12,v=>{
