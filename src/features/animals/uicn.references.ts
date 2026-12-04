@@ -1,0 +1,26 @@
+// Evaluaciones globales del conjunto oficial de la UICN publicado en GBIF.
+// Son ejemplos educativos: no identifican al ejemplar del parque ni a la especie de la foto.
+export const UICN_REFERENCES: Readonly<Record<string, { readonly originalName: string; readonly taxon: string; readonly category: string; readonly source: string }>> = {
+  "aguilucho": { originalName: "Accipitridae · especie por confirmar", taxon: "Geranoaetus melanoleucus", category: "estable", source: "https://www.gbif.org/dataset/19491596-35ae-4a91-9a98-85cf505f1bd3/taxon/22695845" },
+  "aguilucho-comun": { originalName: "Accipitridae · especie por confirmar", taxon: "Geranoaetus polyosoma", category: "estable", source: "https://www.gbif.org/dataset/19491596-35ae-4a91-9a98-85cf505f1bd3/taxon/22735520" },
+  "buho-americano": { originalName: "Bubo sp.", taxon: "Bubo virginianus", category: "estable", source: "https://www.gbif.org/dataset/19491596-35ae-4a91-9a98-85cf505f1bd3/taxon/61752071" },
+  "cernicalo": { originalName: "Falco sp.", taxon: "Falco sparverius", category: "estable", source: "https://www.gbif.org/dataset/19491596-35ae-4a91-9a98-85cf505f1bd3/taxon/22696395" },
+  "gato-de-pajonal": { originalName: "Leopardus sp. · complejo de gatos del pajonal", taxon: "Leopardus colocolo", category: "casi-amenazado", source: "https://www.gbif.org/dataset/19491596-35ae-4a91-9a98-85cf505f1bd3/taxon/15309" },
+  "guaman": { originalName: "Ave rapaz · especie por confirmar", taxon: "Buteo albigula", category: "estable", source: "https://www.gbif.org/dataset/19491596-35ae-4a91-9a98-85cf505f1bd3/taxon/22695900" },
+  "lagartos": { originalName: "Squamata · especies por confirmar", taxon: "Iguana iguana", category: "estable", source: "https://www.gbif.org/dataset/19491596-35ae-4a91-9a98-85cf505f1bd3/taxon/174481" },
+  "loro-andino": { originalName: "Psittacidae · especie por confirmar", taxon: "Bolborhynchus orbygnesius", category: "estable", source: "https://www.gbif.org/dataset/19491596-35ae-4a91-9a98-85cf505f1bd3/taxon/22685916" },
+  "loro-cabeza-roja": { originalName: "Psittacidae · especie por confirmar", taxon: "Psittacara erythrogenys", category: "casi-amenazado", source: "https://www.gbif.org/dataset/19491596-35ae-4a91-9a98-85cf505f1bd3/taxon/22685672" },
+  "loro-frente-roja": { originalName: "Psittacidae · especie por confirmar", taxon: "Psittacara wagleri", category: "casi-amenazado", source: "https://www.gbif.org/dataset/19491596-35ae-4a91-9a98-85cf505f1bd3/taxon/62293391" },
+  "machin-blanco": { originalName: "Cebus sp.", taxon: "Cebus capucinus", category: "vulnerable", source: "https://www.gbif.org/dataset/19491596-35ae-4a91-9a98-85cf505f1bd3/taxon/81257277" },
+  "machin-negro": { originalName: "Sapajus sp.", taxon: "Sapajus apella", category: "estable", source: "https://www.gbif.org/dataset/19491596-35ae-4a91-9a98-85cf505f1bd3/taxon/172351505" },
+  "mono-arana": { originalName: "Ateles sp.", taxon: "Ateles chamek", category: "peligro", source: "https://www.gbif.org/dataset/19491596-35ae-4a91-9a98-85cf505f1bd3/taxon/41547" },
+  "mono-aullador": { originalName: "Alouatta sp.", taxon: "Alouatta seniculus", category: "estable", source: "https://www.gbif.org/dataset/19491596-35ae-4a91-9a98-85cf505f1bd3/taxon/198676562" },
+  "mono-choro": { originalName: "Lagothrix sp.", taxon: "Lagothrix lagothricha", category: "vulnerable", source: "https://www.gbif.org/dataset/19491596-35ae-4a91-9a98-85cf505f1bd3/taxon/160881218" },
+  "mono-fraile": { originalName: "Saimiri sp.", taxon: "Saimiri boliviensis", category: "estable", source: "https://www.gbif.org/dataset/19491596-35ae-4a91-9a98-85cf505f1bd3/taxon/41536" },
+  "mono-pichico": { originalName: "Callitrichidae · especie por confirmar", taxon: "Leontocebus weddelli", category: "estable", source: "https://www.gbif.org/dataset/19491596-35ae-4a91-9a98-85cf505f1bd3/taxon/160939221" },
+  "pava-chillona": { originalName: "Cracidae · especie por confirmar", taxon: "Penelope montagnii", category: "estable", source: "https://www.gbif.org/dataset/19491596-35ae-4a91-9a98-85cf505f1bd3/taxon/22678364" },
+  "siwa": { originalName: "Identificación taxonómica pendiente", taxon: "Cavia tschudii", category: "estable", source: "https://www.gbif.org/dataset/19491596-35ae-4a91-9a98-85cf505f1bd3/taxon/4068" },
+  "tortugas": { originalName: "Testudines · especies por confirmar", taxon: "Chelonoidis denticulatus", category: "vulnerable", source: "https://www.gbif.org/dataset/19491596-35ae-4a91-9a98-85cf505f1bd3/taxon/9008" },
+  "venado-gris": { originalName: "Cervidae · especie por confirmar", taxon: "Mazama gouazoubira", category: "estable", source: "https://www.gbif.org/dataset/19491596-35ae-4a91-9a98-85cf505f1bd3/taxon/29620" },
+  "vizcacha": { originalName: "Lagidium sp.", taxon: "Lagidium viscacia", category: "estable", source: "https://www.gbif.org/dataset/19491596-35ae-4a91-9a98-85cf505f1bd3/taxon/11148" },
+}

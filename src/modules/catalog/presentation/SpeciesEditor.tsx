@@ -4,10 +4,10 @@ import type { EnclosureRecord, SpeciesRecord } from '../domain/index'
 import { ChoiceField, MediaField, TextField } from './FaunaFields'
 import { validateSpecies } from '../../../../shared/fauna.mjs'
 import SpeciesPreview from './SpeciesPreview'
-import { UICN_OPTIONS, uicnCategory } from '../../../features/animals/uicn'
+import { DOMESTIC_STATUS, UICN_OPTIONS, uicnCategory, uicnReference } from '../../../features/animals/uicn'
 
 export default function SpeciesEditor({initial,enclosures,ready,onSave,onCancel,onEditing}:{initial:SpeciesRecord;enclosures:EnclosureRecord[];ready:boolean;onSave:(record:SpeciesRecord)=>Promise<void>;onCancel:()=>void;onEditing:(dirty:boolean)=>void}) {
-  const [record,setRecord]=useState<SpeciesRecord>(()=>({...structuredClone(initial),profile:{...structuredClone(initial.profile),images:[]}}))
+  const [record,setRecord]=useState<SpeciesRecord>(()=>structuredClone(initial))
   const [busy,setBusy]=useState(false)
   const [uploads,setUploads]=useState(0)
   const uploading=uploads>0
@@ -23,7 +23,12 @@ export default function SpeciesEditor({initial,enclosures,ready,onSave,onCancel,
   useEffect(()=>{onEditing(dirty||busy||uploading);return()=>onEditing(false)},[dirty,busy,uploading,onEditing])
   useEffect(()=>{if(!dirty)return;const handler=(event:BeforeUnloadEvent)=>{event.preventDefault();event.returnValue=''};window.addEventListener('beforeunload',handler);return()=>window.removeEventListener('beforeunload',handler)},[dirty])
   const profile=record.profile
+  const reference=uicnReference(profile)
   function patchProfile<K extends keyof Animal>(key:K,value:Animal[K]) {setRecord(r=>({...r,profile:{...r.profile,[key]:value}}))}
+  const hasOwnPhoto=Boolean(profile.heroImage && (profile.slug==='vizcacha' || profile.heroImage!=='/vizcacha.png'))
+  function changeHeroImage(heroImage:string) {
+    setRecord(r=>({...r,profile:{...r.profile,heroImage,imageIsPlaceholder:!heroImage,imageAlt:'',imageCredit:'',imageSourceUrl:'',imageLicenseUrl:''}}))
+  }
   function changeList(key:'aliases'|'habitat'|'diet',value:string) {patchProfile(key,value?value.split('\n'):[])}
   async function save(event:React.FormEvent) {
     event.preventDefault();if(saving.current||uploading)return
@@ -59,7 +64,13 @@ export default function SpeciesEditor({initial,enclosures,ready,onSave,onCancel,
     </div>
     <div className="fauna-assignments mt-6" role="group" aria-label="Recintos de la especie">{enclosures.map(e=><label key={e.id} className="fauna-check"><input type="checkbox" checked={record.enclosureIds.includes(e.id)} onChange={event=>setRecord(r=>({...r,enclosureIds:event.target.checked?[...r.enclosureIds,e.id]:r.enclosureIds.filter(id=>id!==e.id)}))}/><span>{e.n}. {e.name}</span></label>)}</div></fieldset>
     <fieldset disabled={busy||uploading||!ready}><legend>Imagen</legend><div className="fauna-fields">
-      <MediaField label="Imagen principal (ruta o archivo subido)" value={profile.heroImage??''} onChange={v=>{patchProfile('heroImage',v)}} onBusy={reportUpload}/>
+      <MediaField label="Imagen principal (ruta o archivo subido)" value={profile.heroImage??''} onChange={changeHeroImage} onBusy={reportUpload}/>
+      {hasOwnPhoto&&<>
+        <label className="fauna-check"><input type="checkbox" checked={!profile.imageIsPlaceholder} onChange={e=>patchProfile('imageIsPlaceholder',!e.target.checked)}/>Mostrar la foto en Explorar</label>
+        <TextField label="Crédito de la foto" value={profile.imageCredit??''} onChange={v=>patchProfile('imageCredit',v)}/>
+        <TextField label="Enlace a la foto original" type="url" value={profile.imageSourceUrl??''} onChange={v=>patchProfile('imageSourceUrl',v)}/>
+        <TextField label="Enlace a la licencia" type="url" value={profile.imageLicenseUrl??''} onChange={v=>patchProfile('imageLicenseUrl',v)}/>
+      </>}
     </div>
     </fieldset>
     <fieldset disabled={busy||uploading||!ready}><legend>Audio</legend><div className="fauna-fields">
@@ -68,14 +79,16 @@ export default function SpeciesEditor({initial,enclosures,ready,onSave,onCancel,
     <fieldset disabled={busy||uploading||!ready}><legend>Contenido educativo</legend><div className="fauna-fields">
       <div className="fauna-field">
         <label htmlFor="species-uicn">Clasificación UICN</label>
-        <select id="species-uicn" required value={uicnCategory(profile)} onChange={event=>{
+        <select id="species-uicn" required={!initial.version} value={profile.statusLevel==='domestico'?'domestico':uicnCategory(profile)} onChange={event=>{
           const value=event.target.value
-          setRecord(r=>({...r,profile:{...r.profile,statusLevel:value as Animal['statusLevel'],conservationStatus:UICN_OPTIONS[value]}}))
+          setRecord(r=>({...r,profile:{...r.profile,statusLevel:value as Animal['statusLevel'],conservationStatus:value==='domestico'?'Animal domesticado':UICN_OPTIONS[value]}}))
         }}>
           <option value="" disabled>Selecciona una clasificación</option>
           {Object.entries(UICN_OPTIONS).map(([value,label])=><option key={value} value={value}>{label}</option>)}
+          <option value="domestico">{DOMESTIC_STATUS}</option>
         </select>
-        {!uicnCategory(profile)&&<p className="fauna-hint">Clasificación anterior: {profile.conservationStatus || 'Sin asignar'}. Revisa la especie antes de elegir una de las tres categorías.</p>}
+        {reference && <p className="fauna-hint">Referencia pública: <i>{reference.taxon}</i> · {reference.label}. Selecciona una categoría propia solo si ya se identificó el ejemplar.</p>}
+        {!reference&&profile.statusLevel!=='domestico'&&!uicnCategory(profile)&&<p className="fauna-hint">{profile.conservationStatus || 'Sin asignar'}. Selecciona una categoría cuando se confirme la especie.</p>}
       </div>
       <TextField label="Hábitat (un dato por línea)" area value={profile.habitat.join('\n')} onChange={v=>changeList('habitat',v)}/>
       <TextField label="Alimentación (un dato por línea)" area value={profile.diet.join('\n')} onChange={v=>changeList('diet',v)}/>
