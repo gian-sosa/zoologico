@@ -63,8 +63,9 @@
   width: 48px;
   height: 48px;
   flex-shrink: 0;
-  border-radius: 50%;
-  object-fit: cover;
+  border-radius: 14px;
+  padding: 4px;
+  object-fit: contain;
   background: var(--nav-paper);
 }
 
@@ -76,7 +77,20 @@
 }
 
 .site-navbar__name span { display: block; }
-.site-navbar__name span:last-child { color: var(--nav-accent); }
+.site-navbar__name span:first-child {
+  color: var(--site-on-forest);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.5;
+  letter-spacing: .05em;
+  text-transform: uppercase;
+}
+.site-navbar__name span:last-child {
+  color: var(--nav-accent);
+  font-size: 20px;
+  font-weight: 750;
+  line-height: 1.2;
+}
 
 .site-navbar__links {
   display: flex;

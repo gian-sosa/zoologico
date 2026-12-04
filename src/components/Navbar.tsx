@@ -90,7 +90,7 @@ export default function Navbar() {
           >
             <img src="/logo-zoo.webp" alt="" width="48" height="48" draggable={false} className="site-navbar__logo" />
             <span className="site-navbar__name">
-              <span>Zoológico</span>
+               <span>Parque Zoológico</span>
               <span>La Totorilla</span>
             </span>
           </Link>

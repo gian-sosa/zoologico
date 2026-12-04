@@ -31,6 +31,13 @@ export function staffRepository(db) {
         p_actor_id: actorId, p_operation: operation, p_email: email, p_role: role,
       })
       if (!error) return
+      if (error.code === '42501' && ![
+        'Permiso de personal insuficiente',
+        'No puedes asignar roles de tu nivel o superior',
+        'No puedes revocar cuentas de tu nivel o superior',
+      ].includes(error.message)) {
+        throw failure('internal', 'La gestión de personal no está disponible por un problema de permisos del servidor. Contacta al responsable del sistema.')
+      }
       const failures = {
         '42501': ['forbidden', 'No puedes modificar una cuenta de tu nivel o superior.'],
         '23505': ['conflict', 'La cuenta ya está autorizada o tiene una invitación.'],

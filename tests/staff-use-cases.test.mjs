@@ -81,10 +81,20 @@ test('personal: el repositorio traduce errores SQL a errores de aplicación', as
     const repository = staffRepository({ rpc: async (name, args) => {
       assert.equal(name, 'manage_staff')
       assert.equal(args.p_actor_id, 'actor')
-      return { error: { code } }
+      return { error: { code, message: code === '42501' ? 'No puedes asignar roles de tu nivel o superior' : '' } }
     } })
     await assert.rejects(() => repository.change('actor', 'invite', user.email, 'colaborador'), { kind })
   }
+})
+
+test('personal: permisos SQL del servidor no se presentan como error de jerarquía', async () => {
+  const repository = staffRepository({
+    rpc: async () => ({ error: { code: '42501', message: 'permission denied for table photo_admins' } }),
+  })
+  await assert.rejects(() => repository.change('actor', 'invite', user.email, 'administrador_zoologico'), {
+    kind: 'internal',
+    message: 'La gestión de personal no está disponible por un problema de permisos del servidor. Contacta al responsable del sistema.',
+  })
 })
 
 test('personal: controlador conserva métodos, estados y respuestas HTTP', async () => {
