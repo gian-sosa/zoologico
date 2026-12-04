@@ -4,7 +4,7 @@ import type { EnclosureRecord, SpeciesRecord } from '../domain/index'
 import { ChoiceField, MediaField, TextField } from './FaunaFields'
 import { validateSpecies } from '../../../../shared/fauna.mjs'
 import SpeciesPreview from './SpeciesPreview'
-import { UICN_OPTIONS, uicnCategory } from '../../../features/animals/uicn'
+import { DOMESTIC_STATUS, UICN_OPTIONS, uicnCategory, uicnReference } from '../../../features/animals/uicn'
 
 export default function SpeciesEditor({initial,enclosures,ready,onSave,onCancel,onEditing}:{initial:SpeciesRecord;enclosures:EnclosureRecord[];ready:boolean;onSave:(record:SpeciesRecord)=>Promise<void>;onCancel:()=>void;onEditing:(dirty:boolean)=>void}) {
   const [record,setRecord]=useState<SpeciesRecord>(()=>structuredClone(initial))
@@ -23,6 +23,7 @@ export default function SpeciesEditor({initial,enclosures,ready,onSave,onCancel,
   useEffect(()=>{onEditing(dirty||busy||uploading);return()=>onEditing(false)},[dirty,busy,uploading,onEditing])
   useEffect(()=>{if(!dirty)return;const handler=(event:BeforeUnloadEvent)=>{event.preventDefault();event.returnValue=''};window.addEventListener('beforeunload',handler);return()=>window.removeEventListener('beforeunload',handler)},[dirty])
   const profile=record.profile
+  const reference=uicnReference(profile)
   function patchProfile<K extends keyof Animal>(key:K,value:Animal[K]) {setRecord(r=>({...r,profile:{...r.profile,[key]:value}}))}
   const hasOwnPhoto=Boolean(profile.heroImage && (profile.slug==='vizcacha' || profile.heroImage!=='/vizcacha.png'))
   function changeHeroImage(heroImage:string) {
@@ -78,14 +79,16 @@ export default function SpeciesEditor({initial,enclosures,ready,onSave,onCancel,
     <fieldset disabled={busy||uploading||!ready}><legend>Contenido educativo</legend><div className="fauna-fields">
       <div className="fauna-field">
         <label htmlFor="species-uicn">Clasificación UICN</label>
-        <select id="species-uicn" required={!initial.version} value={uicnCategory(profile)} onChange={event=>{
+        <select id="species-uicn" required={!initial.version} value={profile.statusLevel==='domestico'?'domestico':uicnCategory(profile)} onChange={event=>{
           const value=event.target.value
-          setRecord(r=>({...r,profile:{...r.profile,statusLevel:value as Animal['statusLevel'],conservationStatus:UICN_OPTIONS[value]}}))
+          setRecord(r=>({...r,profile:{...r.profile,statusLevel:value as Animal['statusLevel'],conservationStatus:value==='domestico'?'Animal domesticado':UICN_OPTIONS[value]}}))
         }}>
           <option value="" disabled>Selecciona una clasificación</option>
           {Object.entries(UICN_OPTIONS).map(([value,label])=><option key={value} value={value}>{label}</option>)}
+          <option value="domestico">{DOMESTIC_STATUS}</option>
         </select>
-        {!uicnCategory(profile)&&<p className="fauna-hint">Clasificación anterior: {profile.conservationStatus || 'Sin asignar'}. Puedes conservarla al editar la foto.</p>}
+        {reference && <p className="fauna-hint">Referencia pública: <i>{reference.taxon}</i> · {reference.label}. Selecciona una categoría propia solo si ya se identificó el ejemplar.</p>}
+        {!reference&&profile.statusLevel!=='domestico'&&!uicnCategory(profile)&&<p className="fauna-hint">{profile.conservationStatus || 'Sin asignar'}. Selecciona una categoría cuando se confirme la especie.</p>}
       </div>
       <TextField label="Hábitat (un dato por línea)" area value={profile.habitat.join('\n')} onChange={v=>changeList('habitat',v)}/>
       <TextField label="Alimentación (un dato por línea)" area value={profile.diet.join('\n')} onChange={v=>changeList('diet',v)}/>

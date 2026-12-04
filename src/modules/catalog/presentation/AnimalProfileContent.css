@@ -291,6 +291,18 @@
   line-height: 1.4;
 }
 
+.species-conservation-reference {
+  display: block;
+  margin-top: 0.45rem;
+  font-size: 0.82rem;
+  font-weight: 500;
+}
+
+.species-conservation-reference a {
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+
 .species-audio {
   grid-area: audio;
   display: flex;
