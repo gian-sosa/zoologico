@@ -45,6 +45,9 @@ export interface Animal {
   imageIsPlaceholder?: boolean
   soundIsPlaceholder?: boolean
   imageAlt?: string
+  imageCredit?: string
+  imageSourceUrl?: string
+  imageLicenseUrl?: string
   images?: { src: string; alt: string; caption: string }[]
 }
 

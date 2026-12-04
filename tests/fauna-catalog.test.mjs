@@ -32,3 +32,18 @@ test('CMS: valida cuestionario, publicaciones, referencias, posiciones y recurso
   for(const src of ['javascript:alert(1)','//bad.invalid/file.png','/../secret.png','https://tracker.invalid/pixel.png','/script.svg'])assert.throws(()=>mediaSource(src))
   assert.equal(mediaSource('/animals/vizcacha.webp'),'/animals/vizcacha.webp')
 })
+
+test('CMS: una foto propia conserva la atribución, se puede mostrar y no cambia el audio',()=>{
+  const record=structuredClone(seedCatalog.species.find(({slug})=>slug==='halcon-peregrino'))
+  const source='https://commons.wikimedia.org/wiki/File:Falco_peregrinus.jpg'
+  const license='https://creativecommons.org/publicdomain/mark/1.0/'
+  const profile={...record.profile,heroImage:'/animals/halcon.webp',imageIsPlaceholder:false,imageCredit:'USFWS',imageSourceUrl:source,imageLicenseUrl:license}
+  const saved=validateSpecies({...record,profile}).profile
+  assert.equal(saved.imageIsPlaceholder,false)
+  assert.equal(saved.imageCredit,'USFWS')
+  assert.equal(saved.imageSourceUrl,source)
+  assert.equal(saved.imageLicenseUrl,license)
+  assert.equal(saved.soundFile,record.profile.soundFile)
+  assert.equal(saved.soundIsPlaceholder,record.profile.soundIsPlaceholder)
+  assert.throws(()=>validateSpecies({...record,profile:{...profile,imageSourceUrl:'javascript:alert(1)'}}),/HTTPS/)
+})

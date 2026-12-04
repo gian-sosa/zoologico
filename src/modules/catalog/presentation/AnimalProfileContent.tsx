@@ -35,7 +35,12 @@ export default function AnimalProfileContent({ animal, version = 0, children, pr
           </div>}
           {animal.heroImage && <figure className="species-portrait animal-figure">
             <img src={animalImageSrc(animal.heroImage)} alt={animal.imageIsPlaceholder ? 'Imagen provisional de otra especie, pendiente de sustitución' : animal.imageAlt || `Representación de ${animal.name.toLowerCase()} en su entorno natural`} width={960} height={720} fetchPriority={preview ? 'auto' : 'high'} />
-            {animal.imageIsPlaceholder && <figcaption>Imagen provisional reutilizada. No representa a {animal.name.toLowerCase()}.</figcaption>}
+            {animal.imageIsPlaceholder
+              ? <figcaption>Imagen provisional reutilizada. No representa a {animal.name.toLowerCase()}.</figcaption>
+              : animal.imageCredit && <figcaption>Foto de referencia: {animal.imageCredit}
+                {animal.imageSourceUrl && <> · <a href={animal.imageSourceUrl} className="underline" target="_blank" rel="noreferrer">Fuente</a></>}
+                {animal.imageLicenseUrl && <> · <a href={animal.imageLicenseUrl} className="underline" target="_blank" rel="noreferrer">Licencia</a></>}
+              </figcaption>}
           </figure>}
           {children && <div className="species-visit-status">
             <span className="species-meta-label">Estado de la visita</span>
