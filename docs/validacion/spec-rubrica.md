@@ -51,3 +51,32 @@ verifica OAuth, PostgREST ni el despliegue de producción.
 5. Abrir el PR con el orden de commits y comprobar la integración continua.
    Verificar la vista previa si el flujo existente la genera; no fusionar ni
    desplegar a producción.
+
+## Incremento SDD: criterio 5, pruebas unitarias e integración
+
+**Base:** `5384946`, incluyendo RF20. El workflow ejecuta Node y navegador;
+Jest mide solo dos suites de dominio y no cubre el conjunto Node. Ya existen
+pruebas unitarias de reglas y casos de uso, integración HTTP y SQL, controles
+de arquitectura y recorridos E2E; no se eliminarán ni se contarán dos veces.
+
+| Aceptación | Evidencia exigida |
+|---|---|
+| C5-CA1 | Ampliar reglas críticas y límites reales de fauna/recintos, documentos, reclamaciones, tarifas, personal/auth y Nosotros. Reusar los casos existentes; documentar cuáles ya estaban cubiertos. |
+| C5-CA2 | Ejercitar el router, controladores y casos de uso de las siete rutas con dobles en los límites externos. Afirmar estado y contrato y, donde proceda, efectos, errores y permisos. Distinguir estos tests de un despliegue real. |
+| C5-CA3 | Conservar RF20 y añadir evidencia SQL de catálogo/recintos y su visibilidad en PGlite, con migraciones reales e identidades/datos sintéticos; sin escrituras ni credenciales remotas. |
+| C5-CA4 | Medir por separado Node y Jest, con inventario explícito y ficheros no ejecutados incluidos en el alcance medible. Publicar JSON/HTML/LCOV y resumen terminal. No sumar ni promediar porcentajes. |
+| C5-CA5 | Mantener el job `validate`, ejecutar ambas suites y publicar artefactos. Metas: 80/80/80/75 (sentencias/funciones/líneas/ramas). Si la evidencia no permite alcanzarlas, fijar un piso antirregresión por instrumento y explicar la diferencia. |
+| C5-CA6 | Registrar base y resultado con el mismo alcance; enlazar HU, RF, atributos de calidad, aceptación, código y pruebas. Abrir PR, verificar CI y no fusionar. |
+
+**Diseño.** Mantener la tarea en los límites existentes: dominio y aplicación
+en pruebas aisladas; router real, adaptadores externos simulados en integración
+HTTP; PostgreSQL embebido para migraciones reales. Jest conserva su alcance
+actual comparable de servidor y shared. Node se medirá independientemente con
+cobertura V8 y un inventario de código explícito, distinguiendo los módulos
+frontend cargados desde URL sintética y el navegador sin instrumentar. Ningún
+objetivo de cobertura se traduce en excluir módulos con baja cobertura.
+
+**Orden de trabajo.** (1) Registrar este plan; (2) extender suites específicas
+y verificar cambios de aplicación solo ante un defecto probado; (3) añadir
+reportes y umbrales; (4) integrar CI conservando nombre de job; (5) documentar
+los resultados y trazabilidad; (6) publicar y revisar los checks.
