@@ -108,11 +108,10 @@ async function measuredPages(tx, volume, table, total, variant) {
   }
 }
 async function sizes() {
-  return (await db.query(`select nspname||'.'||relname as relation,pg_table_size(c.oid)::float8 as table_bytes,
+  return (await db.query(`select nspname||'.'||c.relname as relation,pg_table_size(c.oid)::float8 as table_bytes,
     pg_indexes_size(c.oid)::float8 as index_bytes,pg_total_relation_size(c.oid)::float8 as total_bytes,
     n_live_tup::int as estimated_rows from pg_class c join pg_namespace n on n.oid=c.relnamespace
-    join pg_stat_all_tables s on s.relid=c.oid where nspname||'.'||c.relname=any($1::text[]) order by 1`.replace(
-      '||relname as relation','||c.relname as relation'),[tables])).rows
+    join pg_stat_all_tables s on s.relid=c.oid where nspname||'.'||c.relname=any($1::text[]) order by 1`,[tables])).rows
 }
 async function writeCosts(volume,phase,withIndex) {
   const list=[]
