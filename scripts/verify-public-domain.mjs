@@ -128,7 +128,7 @@ async function pool(items,width,fn) {
 export async function verifyPublicDomain({fetchImpl=fetch,tlsProbe=probeTls,sha=process.env.GITHUB_SHA??null}={}) {
   const report={at:new Date().toISOString(),observedFrom:process.env.GITHUB_ACTIONS==='true'?'GitHub Actions, ubicación del cliente no acreditada':'un entorno de laboratorio, ubicación del cliente no acreditada',
     apex,canonicalOrigin:can,checkerSha:acceptableSha.test(sha)?sha:null,observedReleaseSha:null,checks:[],http:[],dns:[],tls:[]}
-  const check=(id,status,details={})=>report.checks.push({id,status,...details})
+  const check=(id,status,details={})=>report.checks.push({id,...details,status})
   let requests=0
   const read=async (input)=>{
     const url=projectUrl(input)
@@ -190,14 +190,14 @@ export async function verifyPublicDomain({fetchImpl=fetch,tlsProbe=probeTls,sha=
         return {response,meta}
       })
       const last=hops.at(-1)
-      check(id,last.status===200&&last.reactRoot?'pass':'fail',{final,status:last.status,detail:path.startsWith('/animales/')?'React enruta alias de cliente; la redirección real de SPA se comprueba por separado.':null})
+      check(id,last.status===200&&last.reactRoot?'pass':'fail',{final,httpStatus:last.status,detail:path.startsWith('/animales/')?'React enruta alias de cliente; la redirección real de SPA se comprueba por separado.':null})
     })
   }
-  check('canonical en HTML de Inicio',assets?.canonical===can+'/'?'pass':'fail',{value:assets?.canonical??null})
+  check('canonical en HTML de Inicio',!assets?'partial':assets.canonical===can+'/'?'pass':'fail',{value:assets?.canonical??null})
   for(const [kind,expected] of [['js',/javascript|ecmascript/i],['css',/text\/css/i],['image',/^image\//i]]){
     const id='asset '+kind
     await test(id,async()=>{
-      if(!assets?.[kind]){check(id,'fail',{reason:'No se identificó referencia válida en el HTML'});return}
+      if(!assets?.[kind]){check(id,assets?'fail':'partial',{reason:'No se identificó referencia válida en el HTML'});return}
       const {response,meta}=await read(can+assets[kind])
       const bytes=await readBody(response)
       meta.bodyDecodedBytes=bytes.length
