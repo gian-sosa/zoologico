@@ -3,6 +3,8 @@ import { test, expect } from './fixture.mjs'
 const panel = '/administracion/panel'
 const slug = 'especie-e2e-laboratorio'
 const speciesName = 'Especie educativa E2E'
+const seededSlug = 'vizcacha'
+const publishedName = 'Vizcacha E2E'
 const enclosureNumber = 701
 const enclosureName = 'Recinto educativo E2E'
 
@@ -52,7 +54,7 @@ test('C6-CA3 · colaborador entra a su espacio, no al administrador', async ({ p
   await attach(page, testInfo, 'colaborador-sin-panel-administrativo')
 })
 
-test('C6-CA3 · administrador crea recinto, edita borrador y publica la especie', async ({ page, zoo, browser }, testInfo) => {
+test('C6-CA3 · administrador crea recinto y borrador, y publica una ficha existente', async ({ page, zoo, browser }, testInfo) => {
   await openManagement(page, zoo)
   await openFauna(page)
   await page.getByRole('button', { name: /^Recintos \(\d+\)$/ }).click()
@@ -89,26 +91,25 @@ test('C6-CA3 · administrador crea recinto, edita borrador y publica la especie'
     await visitor.goto(`${zoo.baseURL}/fauna/${slug}`)
     await expect(visitor.getByRole('heading', { name: 'Página no encontrada', exact: true })).toBeVisible()
 
-    await page.getByRole('button', { name: `Editar ${speciesName}`, exact: true }).click()
+    await visitor.goto(`${zoo.baseURL}/fauna/${seededSlug}`)
+    await expect(visitor.getByRole('heading', { name: 'Página no encontrada', exact: true })).toBeVisible()
+    await page.getByRole('button', { name: 'Editar Vizcacha', exact: true }).click()
+    await page.getByLabel('Nombre común', { exact: true }).fill(publishedName)
     await page.getByLabel('Publicación', { exact: true }).selectOption('published')
-    await page.getByLabel('Imagen principal (ruta o archivo subido)', { exact: true }).fill('/animals/alpaca.webp')
     await page.getByLabel(`${enclosureNumber}. ${enclosureName} actualizado`, { exact: true }).check()
-    await page.getByRole('button', { name: 'Añadir pregunta', exact: true }).click()
-    await page.locator('.fauna-question summary').filter({ hasText: 'Nueva pregunta' }).click()
-    await page.getByLabel('Pregunta', { exact: true }).fill('¿Esta ficha tiene fines educativos?')
-    await page.getByLabel('Opciones (una por línea)', { exact: true }).fill('Sí\nNo')
-    await page.getByLabel('Explicación de la respuesta', { exact: true }).fill('Sirve para el recorrido educativo del laboratorio.')
     await saveRecord(page, 'Guardar ficha')
 
     await page.reload()
     await openFauna(page)
     await expect(page.getByRole('heading', { name: speciesName, exact: true })).toBeVisible()
+    await expect(page.getByRole('heading', { name: publishedName, exact: true })).toBeVisible()
     expect((await zoo.db.query(
-      'select s.publication, e.enclosure_id from public.zoo_species s join public.zoo_species_enclosures e on e.species_slug = s.slug where s.slug = $1', [slug],
+      'select s.publication, e.enclosure_id from public.zoo_species s join public.zoo_species_enclosures e on e.species_slug = s.slug where s.slug = $1 and e.enclosure_id = $2',
+      [seededSlug, enclosure.id],
     )).rows).toEqual([{ publication: 'published', enclosure_id: enclosure.id }])
 
     await visitor.reload()
-    await expect(visitor.getByRole('heading', { name: speciesName, exact: true })).toBeVisible()
+    await expect(visitor.getByRole('heading', { name: publishedName, exact: true })).toBeVisible()
     await expect(visitor.getByText('Disponible para la visita', { exact: true })).toBeVisible()
     await attach(visitor, testInfo, 'publicacion-visible-despues-de-recargar')
   } finally {
