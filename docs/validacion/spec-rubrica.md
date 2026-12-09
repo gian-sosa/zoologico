@@ -80,3 +80,25 @@ objetivo de cobertura se traduce en excluir módulos con baja cobertura.
 y verificar cambios de aplicación solo ante un defecto probado; (3) añadir
 reportes y umbrales; (4) integrar CI conservando nombre de job; (5) documentar
 los resultados y trazabilidad; (6) publicar y revisar los checks.
+
+## Incremento SDD: criterio 6, pruebas End to End
+
+**Alcance.** Presentar resultados individuales reproducibles desde la interfaz real. No se autoriza ejecutar escrituras, pruebas de permisos ni formularios en producción. El smoke de producción existente tiene otro alcance y no es evidencia de estas operaciones.
+
+| ID | Criterio de aceptación |
+| --- | --- |
+| C6-CA1 | Un visitante navega desde el inicio, busca, usa el croquis y sus controles de zoom, abre una ficha publicada y no encuentra borradores. Tarifas y equipo reflejan los datos de prueba. |
+| C6-CA2 | Mesa de Partes confirma y guarda solicitudes con y sin PDF. Libro de Reclamaciones emite constancia, valida entradas y conserva un solo registro frente a una repetición del mismo envío. Un fallo simulado de red permite recuperar los datos. |
+| C6-CA3 | El panel distingue cuatro contextos de acceso. Los actores permitidos gestionan catálogo, tarifas y equipo; los datos modificados sobreviven a una recarga y, si son públicos, se reflejan en la vista pública. |
+| C6-CA4 | La bandeja autorizada muestra los registros sintéticos ingresados en los formularios públicos; se comprueban invitación, revocación y fin de la sesión local. Las reglas de autorización SQL de RF20 siguen pasando en su propia suite. |
+| C6-CA5 | Chromium en escritorio y móvil. Informes HTML/JSON/JUnit, capturas de los recorridos y trazas en fallo. Los escenarios obligatorios bloquean `validate` al fallar; se conservan las suites y umbrales del criterio 5. |
+
+**Diseño.** Playwright Test es el orquestador para aislar casos, producir informes verificables y evitar que un fallo esconda los siguientes. Reutilizar Vite, la API Node y migraciones SQL con PGlite. El adaptador de protocolo hacia PostgreSQL, el proveedor de identidad y el almacenamiento de prueba no equivalen a Supabase Auth, PostgREST o Storage desplegados; mantener una clasificación independiente para cada caso con sustituciones. Si el motor de base de datos se usa, comprobar las filas además de la pantalla. Si la ruta remota es sustituida, no calificarla como comprobación de la API productiva. No habilitar correo real ni OAuth de Google. Bloquear red no local y evitar .env, credenciales productivas y archivos reales. Chromium es la puerta inicial; otros motores son complementarios y se informan solo si se ejecutan. No confundir viewport móvil con un dispositivo físico.
+
+**Tareas.**
+
+1. Inventariar scripts y evidencia previa; correr las suites de la revisión de partida.
+2. Crear el entorno aislado y parametrizar Playwright con perfiles de escritorio y móvil; acotar los datos y conexiones por prueba.
+3. Implementar y verificar recorridos públicos y administrativos según las capacidades que sí existan; documentar las verificaciones restantes.
+4. Publicar artefactos en el job existente y revisar el PR sin fusionar.
+5. Actualizar la matriz y registrar resultados observados, incluyendo fallos, omisiones y límites de la evidencia.
