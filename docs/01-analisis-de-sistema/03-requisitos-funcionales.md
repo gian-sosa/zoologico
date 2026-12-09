@@ -77,7 +77,7 @@ identifica aceptación no cubierta íntegramente por automatización.
 | RF17 | [Borrado documental](../../server/modules/documents/application/documents.mjs) | [API documentos](../../tests/documents-api.test.mjs) | `documentos: eliminación exige membresía y elimina Storage antes de la fila` | Integración simulada. |
 | RF18 | [Reclamaciones](../../server/modules/claims/application/claims.mjs) | [Casos de uso](../../tests/module-use-cases.test.mjs) | `reclamaciones: dos registros concurrentes reutilizan la hoja; otro payload produce conflicto` | Simulada; configuración en tests de API de reclamos. |
 | RF19 | [Correo](../../server/modules/claims/infrastructure/mail.mjs) | [API reclamaciones](../../server/claims-api.test.mjs) | `El fallo de correo no transforma una hoja ya registrada en un error` | Parcial: proveedor simulado; impresión/entrega manuales. |
-| RF20 | [Bandeja reclamos](../../src/modules/claims/presentation/ClaimsInbox.tsx) | [Seguridad SQL](../../supabase/tests/security.sql) | `visitante lee reclamaciones` | SQL manual, no ejecutado por CI; fixtures de personal pendientes. |
+| RF20 | [Política por rol](../../supabase/migrations/20261122054054_staff_hierarchy_role_management.sql) | [Seguridad SQL](../../supabase/tests/security.sql) | `RF20-CA1` | HU14 · AC01/AC06 · ADR-004 · CA1–CA4, según el desglose siguiente. |
 | RF21 | [Rutas](../../src/app/router.tsx) | [Rutas locales](../../tests/local-api.test.mjs) | `/fauna/puma` | Parcial: ruta; carteles físicos no acreditados. |
 | RF22 | [Cambio catálogo](../../server/modules/catalog/application/catalog.mjs) | [API fauna](../../server/fauna-api.test.mjs) | `CMS API: autoriza miembro institucional, valida payload y transmite versión y actor al RPC` | Simulada; conflictos SQL en script separado. |
 | RF23 | [Reglas catálogo](../../shared/fauna.mjs) | [Disponibilidad](../../tests/fauna-catalog.test.mjs) | `CMS: rojo por recinto cerrado, ámbar por ausencia y verde si queda otro recinto disponible` | Reglas puras; relaciones SQL aparte. |
@@ -90,6 +90,20 @@ identifica aceptación no cubierta íntegramente por automatización.
 | RF30 | [Repositorio personal](../../server/modules/staff/infrastructure/repository.mjs) | [Personal](../../tests/staff-use-cases.test.mjs) | `personal: impide escalamiento, correo externo y autorrevocación` | Parcial: reglas simuladas; atomicidad/auditoría requieren SQL real. |
 | RF31 | [Cierre sesión](../../src/features/auth/sign-out.ts) | [Sesión](../../tests/security-stage2.test.mjs) | `logout: cierra exclusivamente la sesión local y espera la confirmación` | SDK simulado. |
 | RF32 | [Router backend](../../server/app/router.mjs) | [Contratos](../../tests/api-contract.test.mjs) | `/api/photos` | API 404; ruta web retirada en script navegador de equipo. |
+
+## Trazabilidad detallada: autorización de reclamaciones (RF20)
+
+[Aceptación y diseño](../validacion/spec-rubrica.md#incremento-sdd-rf20-y-autorización-del-personal) · [Arnés PostgreSQL](../../tests/rf20-sql.test.mjs) · [Bandeja React](../../src/modules/claims/presentation/ClaimsInbox.tsx).
+
+| Historia | RF | RNF | Aceptación | Código que aplica la regla | Evidencia |
+|---|---|---|---|---|---|
+| HU14 | RF20 | AC01 | RF20-CA1: público, visitante y colaborador no leen la hoja | [Permisos/RLS](../../supabase/migrations/20261023040645_secure_zoo_persistence.sql) y [jerarquía](../../supabase/migrations/20261122054054_staff_hierarchy_role_management.sql) | [Aserciones SQL](../../supabase/tests/security.sql) |
+| HU14 | RF20 | AC01 | RF20-CA2: ambos niveles administrativos sí leen la hoja | [RLS y jerarquía](../../supabase/migrations/20261122054054_staff_hierarchy_role_management.sql) | [Aserciones SQL](../../supabase/tests/security.sql) |
+| HU14 (integridad de la hoja) | RF20 | AC06 | RF20-CA3: el rol de servicio no altera ni borra la hoja; se conserva idempotencia | [Permisos y restricciones](../../supabase/migrations/20261023040645_secure_zoo_persistence.sql) | [Aserciones SQL](../../supabase/tests/security.sql) |
+| HU14 (control relacionado: RF27–RF30) | RF20 | AC01 | RF20-CA4: ejecutar el RPC de personal es un permiso reservado al servidor | [Permisos del RPC](../../supabase/migrations/20261122054054_staff_hierarchy_role_management.sql) | [Aserciones SQL](../../supabase/tests/security.sql) |
+
+Estos escenarios verifican autorización e integridad en un entorno controlado.
+No validan la paginación de la bandeja ni Google OAuth.
 
 ## Demostración SDD reproducible
 

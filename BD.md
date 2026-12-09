@@ -142,12 +142,12 @@ Una fila en `nosotros` no concede acceso a ninguna cuenta.
 
 ## Verificación
 
-`supabase/tests/security.sql` es una suite transaccional histórica: crea fixtures,
-cambia a `anon`, `authenticated` y `service_role` y termina con `ROLLBACK`.
-Se verificó antes de introducir la jerarquía de personal. **Sus fixtures de
-membresía requieren actualización**: el alta solo con `user_id` ya no satisface
-las reglas de rol, correo e invitación. No se declara aprobada para la versión
-actual y no debe ejecutarse ciegamente sobre producción.
+`node --test tests/rf20-sql.test.mjs` ejecuta `supabase/tests/security.sql`
+en PostgreSQL local (PGlite), con migraciones del repositorio y fixtures
+de la jerarquía actual. La suite cambia a `anon`, `authenticated` y
+`service_role`, termina con `ROLLBACK` y verifica que no conserva los
+fixtures de la prueba. También se ejecuta vía `npm test`. El archivo SQL
+depende de la preparación del arnés; no se debe ejecutar en producción.
 
 Los escenarios contemplan RLS, lectura pública de Nosotros, escritura exclusiva de administradores,
 denegación de autoalta, privacidad de documentos/reclamos, cuotas, upsert
