@@ -148,7 +148,8 @@ export default function IllustratedMap({ ref, enclosures, highlighted, zoom, exp
   const style = {
     '--map-zoom': zoom,
     '--map-fit-width': fitWidth ? `${fitWidth}px` : '100%',
-    '--map-mobile-width': expanded && fitWidth ? `${Math.min(1100, fitWidth)}px` : '1100px',
+    // En móvil, separar los recintos adyacentes sin cambiar sus coordenadas.
+    '--map-mobile-width': expanded && fitWidth ? `${Math.min(1200, fitWidth)}px` : '1200px',
   } as CSSProperties
 
   return (

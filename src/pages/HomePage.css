@@ -297,12 +297,11 @@
     transform-origin: 70% center;
     animation: home-hero-settle 2400ms var(--home-entry-easing) backwards;
   }
-  .home-welcome h1,
+  /* El título se lee desde el primer cuadro; el movimiento sigue en elementos de apoyo. */
   .home-intro-copy > p,
   .home-intro-actions {
     animation: home-hero-reveal 1200ms var(--home-entry-easing) backwards;
   }
-  .home-welcome h1 { animation-delay: 180ms; }
   .home-intro-copy > p { animation-delay: 420ms; }
   .home-intro-actions { animation-delay: 660ms; }
   /* El teclado revela el contenido de inmediato sin reiniciar la secuencia. */

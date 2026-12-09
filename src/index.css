@@ -45,6 +45,27 @@
   }
 }
 
+/* Primer control al navegar por teclado; no ocupa espacio en la interfaz habitual. */
+.site-skip-link {
+  position: fixed;
+  z-index: 60;
+  inset-block-start: 0.75rem;
+  inset-inline-start: 0.75rem;
+  max-inline-size: calc(100% - 1.5rem);
+  padding: 0.75rem 1rem;
+  border-radius: 0.5rem;
+  color: var(--site-ink);
+  background: var(--site-sun);
+  font-weight: 700;
+  transform: translateY(calc(-100% - 2rem));
+}
+
+.site-skip-link:focus {
+  transform: none;
+  outline: 3px solid var(--site-ink);
+  outline-offset: 2px;
+}
+
 /* Evita el sombreado azul al seleccionar contenido y el resaltado táctil en móvil. */
 * {
   -webkit-tap-highlight-color: transparent;
