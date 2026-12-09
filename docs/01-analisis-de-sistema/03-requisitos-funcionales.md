@@ -34,7 +34,7 @@ El ID `CA-RFxx` identifica el criterio de aceptación de la misma fila.
 | RF17 | Eliminar documentos solo con autorización. | Dado un actor sin membresía, al borrar se rechaza; autorizado elimina primero el objeto y luego el registro. |
 | RF18 | Registrar reclamos/quejas idempotentes. | Dada la misma clave y contenido, al reintentar se devuelve la misma hoja; contenido distinto con la misma clave produce conflicto. Sin configuración no se crea una hoja. |
 | RF19 | Permitir imprimir la hoja y gestionar su copia por correo. | Dada una hoja persistida, al fallar el correo el registro no se pierde y el estado no se anuncia como entrega confirmada; impresión y recepción efectiva requieren ensayo aparte. |
-| RF20 | Consultar hojas solo con autorización administrativa. | Dada una bandeja privada, al consultar sin permiso RLS deniega la lectura; con permiso se pagina sin permitir borrar el original desde la UI. La prueba SQL heredada requiere actualizar fixtures. |
+| RF20 | Consultar hojas solo con autorización administrativa. | Dada una bandeja privada, al consultar sin permiso RLS deniega la lectura; con permiso se pagina sin permitir borrar el original desde la UI. La autorización e integridad se verifican en PostgreSQL local con la jerarquía actual. |
 | RF21 | Mantener URLs públicas aptas para QR por especie. | Dado un slug válido, su URL conserva la ruta `/fauna/:slug`; no se acredita que exista un cartel físico por cada especie. |
 | RF22 | Administrar publicación y contenido de especies. | Dado un cambio autorizado, al guardar se validan datos y versión; versión obsoleta devuelve conflicto y borradores no se publican por accidente. |
 | RF23 | Administrar recintos, asociaciones y estado de visita. | Dado un recinto cerrado por mantenimiento, al consultar se refleja la disponibilidad según los demás recintos de la especie; referencias inexistentes se rechazan. |
@@ -104,6 +104,23 @@ identifica aceptación no cubierta íntegramente por automatización.
 
 Estos escenarios verifican autorización e integridad en un entorno controlado.
 No validan la paginación de la bandeja ni Google OAuth.
+
+## Trazabilidad complementaria: criterio 5
+
+[Especificación](../validacion/spec-rubrica.md#incremento-sdd-criterio-5-pruebas-unitarias-e-integración) ·
+[Resultados, cobertura y límites](../validacion/ejecucion-rubrica.md#criterio-5-pruebas-unitarias-e-integración).
+
+| Historia según registro vigente | RF | RNF | Aceptación C5 | Código representativo | Pruebas nuevas |
+|---|---|---|---|---|---|
+| HU03, HU16–HU18 (fichas, recintos y medios) | RF05, RF22–RF24 | AC01, AC06 | C5-CA1 a C5-CA3 | [Catálogo backend](../../server/modules/catalog/domain/change.mjs) | [Dominio](../../tests/jest/criterio5-domain.test.mjs), [HTTP](../../tests/criterio5-http.test.mjs), [SQL](../../tests/criterio5-catalog-sql.test.mjs) |
+| HU08 (cambiar tarifas) | RF12 | AC01, AC06 | C5-CA1 y C5-CA2 | [Módulo tarifas](../../server/modules/tariffs/domain/tariff.mjs) | [Dominio](../../tests/jest/criterio5-domain.test.mjs), [HTTP](../../tests/criterio5-http.test.mjs) |
+| HU10–HU14 (solicitudes y reclamaciones) | RF15–RF20 | AC01, AC06 | C5-CA1 a C5-CA3 | [Documentos](../../server/modules/documents/application/documents.mjs), [reclamaciones](../../server/modules/claims/application/claims.mjs) | [Dominio](../../tests/jest/criterio5-domain.test.mjs), [HTTP](../../tests/criterio5-http.test.mjs), [RF20 conservado](../../tests/rf20-sql.test.mjs) |
+| HU07, HU21–HU24 (personal y sesión) | RF11, RF27–RF31 | AC01 | C5-CA1 y C5-CA2 | [Personal](../../server/modules/staff/application/staff.mjs), [autenticación](../../src/features/auth/roles.ts) | [Unidades frontend](../../tests/criterio5-unit-frontend.test.mjs), [HTTP](../../tests/criterio5-http.test.mjs) |
+| HU19–HU20 (perfiles del equipo) | RF25–RF26 | AC01, AC06 | C5-CA1 | [Equipo](../../src/modules/team/application/team.ts) | [Unidades frontend](../../tests/criterio5-unit-frontend.test.mjs) |
+
+Los identificadores de historias y criterios funcionales completos se conservan
+en el [registro de historias](02-historias-del-usuario.md) y en los requisitos
+activos de esta especificación; la tabla resume los módulos ampliados.
 
 ## Demostración SDD reproducible
 

@@ -58,3 +58,78 @@ No hubo cambios en la aplicación, dependencias, esquema productivo ni flujo
 de publicación. GitHub Actions ejecuta el nuevo caso dentro de su paso
 `npm test`; consultar los checks del PR para ver el estado efectivo de esa
 revisión. El ensayo no mide paginación, OAuth, PostgREST ni producción.
+
+## Criterio 5: pruebas unitarias e integración
+
+**Base:** `5384946`. [Especificación y aceptación C5-CA1 a C5-CA6](spec-rubrica.md#incremento-sdd-criterio-5-pruebas-unitarias-e-integración).
+No se confirmó un defecto de aplicación; este incremento no modifica el código productivo.
+
+### Clasificación y resultados de la ejecución local
+
+| Familia | Qué se verifica | Base | Resultado del incremento |
+|---|---|---:|---:|
+| Node Test Runner (total) | Unidades de dominio y aplicación con dobles; integración HTTP y SQL; reglas de arquitectura, trazabilidad y regresión | 133/133 | 146/146 |
+| Jest (unidades) | Dominio de backend y reglas compartidas con dependencias aisladas | 15/15 (2 suites) | 27/27 (3 suites) |
+| API (subset de Node) | Métodos, JSON, validación y permisos; servidor HTTP y adaptadores reales con servicios externos doblados | 18/18 | 26/26 |
+| SQL (subset de Node) | RF20 y catálogo: migraciones en PostgreSQL 17.5 con PGlite, datos sintéticos | 1/1 (RF20) | 2/2 |
+| Arquitectura (subset de Node) | Límites del monolito modular y enlaces de trazabilidad | 11/11 | 11/11 |
+| Navegador (fuera de la cobertura V8 aquí) | Interfaz con servicios simulados y flujo público de catálogo sobre API/SDK y PostgreSQL locales | Workflow anterior: navegador simulado | Ver ambos pasos y capturas en GitHub Actions del PR |
+| Build y lint | TypeScript/Vite y revisión estática | No contados como pruebas | Ambos exit 0; 5 advertencias de lint preexistentes |
+
+Los subconjuntos no se suman al total Node. Los tests nuevos cubren publicación y
+mantenimiento, coordenadas y medios; límites y manejo de errores en documentos,
+reclamaciones y tarifas; caducidad, roles y sesión; y reemplazo de fotos en Nosotros.
+La nueva integración pasa por `api/index.mjs` y las siete rutas especificadas,
+sin conectarse a Supabase, correo u OAuth externos. Las dos pruebas SQL son
+separadas del contrato HTTP; no prueban PostgREST administrado.
+
+### Cobertura medida por instrumento, no global
+
+| Instrumento | Revisión | Sentencias | Funciones | Líneas | Ramas |
+|---|---|---:|---:|---:|---:|
+| Node/c8 | Base | 25,95 % | 56,84 % | 25,95 % | 80,30 % |
+| Node/c8 | Incremento | 26,42 % | 60,08 % | 26,42 % | 82,79 % |
+| Jest/V8 | Base | 13,75 % | 25,45 % | 13,75 % | 45,45 % |
+| Jest/V8 | Incremento | 31,66 % | 47,76 % | 31,66 % | 65,50 % |
+
+Node/c8 incluye todo el código JS/TS de `api/`, `server/`, `shared/` y
+`src/`, incluso archivos no cargados (`all: true`). Excluye solo pruebas
+y declaraciones de tipos. Algunos helpers de frontend cargan TypeScript
+transpilado desde URLs `data:`, que no suma ejecución atribuible al archivo
+original, y el navegador no aporta cobertura a este informe. Por ello la
+métrica amplia de líneas es conservadora. V8 solo informa ramas que
+descubre al cargar código: un porcentaje de ramas alto no implica que la
+mayoría de las ramas del producto se hayan ejecutado.
+
+Jest usa el alcance original `server/{app,modules,core}/` y `shared/` y
+mide únicamente sus propias suites, no los 146 casos Node. Se incluyen
+los archivos no ejecutados dentro de esos patrones. Los denominadores V8
+de ramas y funciones pueden crecer cuando se cargan módulos adicionales.
+Por estas diferencias no se combinan ni se promedian los dos informes.
+
+**Metas y pisos.** Las metas de 80 % de sentencias/funciones/líneas y 75 % de
+ramas no se declaran cumplidas en conjunto. Los pisos de CI en ese mismo orden
+son Node **26/59/26/81** y Jest **30/45/30/63**, por debajo de lo medido en esta
+revisión y por encima de la base publicada para cada instrumento. Protegen
+la mejora sin excluir pantallas, adaptadores ni otros módulos con cobertura
+baja. El siguiente paso para acercarse a las metas es atribuir la cobertura
+de React mediante instrumentación del navegador y cubrir ramas de adaptadores
+que aún solo se prueban indirectamente.
+
+### Reproducción y fuentes para la monografía
+
+- `npm ci` y `npm run test:coverage` (Node.js 24). Para repetir la base Node,
+  ejecutar el mismo c8 con la lista de archivos de prueba de `5384946` y con
+  `--check-coverage=false`; las pruebas añadidas no pertenecen a esa medición.
+  Para la base Jest, ejecutar el comando de cobertura de `5384946`, sin los
+  pisos posteriores; los patrones de producción no cambian.
+- `npm run test:api`, `npm run test:sql`, `npm run test:architecture`,
+  `npm run build` y `npm run lint`. Con Chromium instalado, ejecutar
+  `npm run test:browser` y `npm run test:e2e:local`.
+- HTML: `coverage/node/index.html` y `coverage/jest/index.html`.
+  JSON: `coverage-final.json` y `coverage-summary.json` en cada carpeta.
+  LCOV: `lcov.info` en cada carpeta. Los reportes históricos guardados
+  directamente en `coverage/` no corresponden a este incremento.
+- En el PR: historial con especificación primero, job `validate`, resumen
+  de métricas y artefactos `cobertura-criterio-5` y `ci-screenshots`. La
+  evidencia no debe presentarse como prueba contra sistemas de producción.
