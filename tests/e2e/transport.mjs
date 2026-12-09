@@ -44,7 +44,7 @@ async function tableRequest(db, principal, name, url, req, res) {
   const param = value => { params.push(value); return '$' + params.length }
   const predicates = []
   for (const [column, value] of url.searchParams) {
-    if (['select','order','limit','offset','on_conflict'].includes(column)) continue
+    if (['select','order','limit','offset','on_conflict','columns'].includes(column)) continue
     if (value.startsWith('eq.')) predicates.push(field(name,column) + '=' + param(value.slice(3)))
     else if (value.startsWith('in.(') && value.endsWith(')')) {
       predicates.push(field(name,column) + ' in (' + value.slice(4,-1).split(',').map(param).join(',') + ')')
@@ -136,7 +136,14 @@ export function transport({ db, objects, sessions, service, anonymous }) {
           return res.end(objects.get(object))
         }
         if (req.method === 'POST' && !publicRead && key) {
-          const buffer = await bytes(req)
+          let buffer = await bytes(req)
+          const contentType = req.headers['content-type'] ?? ''
+          if (contentType.startsWith('multipart/form-data;')) {
+            const form = await new Response(buffer, { headers:{ 'Content-Type':contentType } }).formData()
+            const files = [...form.values()].filter(value=>value instanceof Blob)
+            assert.equal(files.length,1,'Solo se permite un objeto sintético por subida')
+            buffer = Buffer.from(await files[0].arrayBuffer())
+          }
           await asRole(db,principal, tx=>tx.query('insert into storage.objects values ($1,$2)',[bucket,key]))
           objects.set(object,buffer)
           return json(res,200,{ Key:object, Id:key })
