@@ -72,6 +72,10 @@ try {
       await search.fill(String(catalog.enclosures.find(e=>e.id===original.enclosureIds[0]).n))
       await page.getByRole('link',{name:'Especie 0001',exact:true}).waitFor()
       const filterMs=performance.now()-filterStart
+      if (size===1000 && run===1) {
+        await search.scrollIntoViewIfNeeded()
+        await page.screenshot({path:join(target,'directorio-1000.png')})
+      }
       const next=page.getByRole('button',{name:'Página siguiente',exact:true})
       const hasPagination=await next.count()>0
       if (hasPagination) {
