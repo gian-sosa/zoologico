@@ -1,10 +1,11 @@
 import assert from 'node:assert/strict'
 import { mkdtemp, readFile, readdir, rm, stat, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { join, resolve } from 'node:path'
 import { gzipSync } from 'node:zlib'
 import { build } from 'vite'
 
+const root = resolve(process.env.BUDGET_SOURCE_ROOT || '.')
 const outDir = await mkdtemp(join(tmpdir(), 'totorilla-budget-'))
 const adminKey = 'src/pages/AdminDashboardPage.tsx'
 const homeKey = 'src/pages/HomePage.tsx'
@@ -13,7 +14,7 @@ const loginKey = 'src/modules/auth/presentation/AdminLoginPage.tsx'
 const animalKey = 'src/modules/catalog/presentation/AnimalPage.tsx'
 const limits = { entryGzipBytes: 110 * 1024, homeJavascriptGzipBytes: 125 * 1024 }
 try {
-  await build({ envDir: false, logLevel: 'error', build: { outDir, emptyOutDir: true, manifest: true } })
+  await build({ root, envDir: false, logLevel: 'error', build: { outDir, emptyOutDir: true, manifest: true } })
   const manifest = JSON.parse(await readFile(join(outDir, '.vite', 'manifest.json'), 'utf8'))
   assert.equal(manifest['index.html']?.isEntry, true, 'No se encontró la entrada del sitio.')
   for (const route of [homeKey, animalKey, exploreKey, adminKey, loginKey]) {
