@@ -6,14 +6,20 @@ async function openAdmin(page, zoo) {
   return page.getByRole('navigation', { name: 'Secciones del panel de gestión' })
 }
 
-async function inPublicContext(browser, zoo, run) {
-  const context = await browser.newContext()
+// Auth uses sessionStorage: an independent tab with no opener has its own session,
+// while reusing the already guarded context with the current device settings.
+async function inPublicPage(context, run) {
+  const publicPage = await context.newPage()
   try {
-    await zoo.guard(context)
-    return await run(await context.newPage())
+    await publicPage.bringToFront()
+    return await run(publicPage)
   } finally {
-    await context.close()
+    await publicPage.close()
   }
+}
+
+async function attachProof(testInfo, label, page) {
+  await testInfo.attach(label, { body: await page.screenshot({ timeout: 5000 }), contentType: 'image/png' })
 }
 
 // Build a synthetic image in the browser, exercising the real PNG → WebP path on upload.
@@ -47,7 +53,7 @@ async function expectPublicProfile(page, { name, occupation, biography, path }) 
   await expect.poll(() => photo.evaluate(img => img.naturalWidth)).toBe(48)
 }
 
-test('Nosotros: un administrador publica, edita y elimina un perfil y su foto', async ({ page, browser, zoo }) => {
+test('Nosotros: un administrador publica, edita y elimina un perfil y su foto', async ({ page, context, zoo }, testInfo) => {
   const original = { name: 'Perfil de conservación E2E', occupation: 'Guía sintética', biography: 'Perfil sintético para verificar la publicación del equipo institucional.' }
   const updated = { name: 'Perfil actualizado E2E', occupation: 'Cuidador sintético', biography: 'Biografía actualizada mediante la edición en el panel de pruebas.' }
   const navigation = await openAdmin(page, zoo)
@@ -69,20 +75,24 @@ test('Nosotros: un administrador publica, edita y elimina un perfil y su foto', 
   original.path = await persistedTeamPath(zoo, original.name)
   expect(zoo.objects.has(`nosotros/${original.path}`)).toBe(true)
 
-  await inPublicContext(browser, zoo, async (publicPage) => {
+  await inPublicPage(context, async (publicPage) => {
     await publicPage.goto(`${zoo.baseURL}/nosotros`)
     await expectPublicProfile(publicPage, original)
 
+    await page.bringToFront()
     await team.getByRole('button', { name: `Editar a ${original.name}`, exact: true }).click()
     await fillAndSave(updated, '#345982')
     updated.path = await persistedTeamPath(zoo, updated.name)
     expect(updated.path).not.toBe(original.path)
     expect(zoo.objects.has(`nosotros/${updated.path}`)).toBe(true)
     expect(zoo.objects.has(`nosotros/${original.path}`)).toBe(false)
+    await publicPage.bringToFront()
     await publicPage.reload()
     await expectPublicProfile(publicPage, updated)
+    await attachProof(testInfo, 'Perfil editado en la página pública', publicPage)
     await expect(publicPage.getByRole('heading', { name: original.name, exact: true })).toHaveCount(0)
 
+    await page.bringToFront()
     page.once('dialog', dialog => dialog.accept())
     await team.getByRole('button', { name: `Eliminar a ${updated.name}`, exact: true }).click()
     await expect(team.getByRole('status').filter({ hasText: /^Perfil eliminado\.$/ })).toBeVisible()
@@ -90,18 +100,19 @@ test('Nosotros: un administrador publica, edita y elimina un perfil y su foto', 
     const { rows } = await zoo.db.query('select nombre from public.nosotros where nombre in ($1, $2)', [original.name, updated.name])
     expect(rows).toEqual([])
 
+    await publicPage.bringToFront()
     await publicPage.reload()
     await expect(publicPage.getByRole('heading', { name: 'Persona E2E', exact: true })).toBeVisible()
     await expect(publicPage.getByRole('heading', { name: updated.name, exact: true })).toHaveCount(0)
   })
 })
 
-test('Mesa de Partes: el envío ciudadano llega a la bandeja del administrador', async ({ page, browser, zoo }) => {
+test('Mesa de Partes: el envío ciudadano llega a la bandeja del administrador', async ({ page, context, zoo }, testInfo) => {
   const sender = 'Remitente sintético E2E'
   const email = 'mesa-e2e@example.test'
   const subject = 'Solicitud de visita educativa E2E'
   const message = 'Solicito orientación para una visita educativa de prueba al parque zoológico.'
-  const code = await inPublicContext(browser, zoo, async (publicPage) => {
+  const code = await inPublicPage(context, async (publicPage) => {
     await zoo.session(publicPage, 'visitor')
     await publicPage.goto(`${zoo.baseURL}/mesadepartes`)
     await publicPage.locator('#mp-name').fill(sender)
@@ -111,6 +122,7 @@ test('Mesa de Partes: el envío ciudadano llega a la bandeja del administrador',
     await publicPage.locator('#mp-consent').check()
     await publicPage.getByRole('button', { name: 'Enviar documento' }).click()
     await expect(publicPage.getByRole('heading', { name: 'Tu documento fue recibido' })).toBeVisible()
+    await attachProof(testInfo, 'Constancia pública de Mesa de Partes', publicPage)
     return (await publicPage.getByText('Código de registro', { exact: true }).locator('..').locator('dd').innerText()).trim()
   })
   expect(code).not.toBe('')
@@ -124,11 +136,11 @@ test('Mesa de Partes: el envío ciudadano llega a la bandeja del administrador',
   await expect(document.getByText(message, { exact: false })).toBeVisible()
 })
 
-test('Libro de Reclamaciones: la hoja ciudadana llega a la bandeja del administrador', async ({ page, browser, zoo }) => {
+test('Libro de Reclamaciones: la hoja ciudadana llega a la bandeja del administrador', async ({ page, context, zoo }, testInfo) => {
   const name = 'Consumidor sintético E2E'
   const detail = 'Detalle sintético de un incidente durante una visita de prueba.'
   const request = 'Solicito la revisión del incidente de prueba indicado.'
-  const code = await inPublicContext(browser, zoo, async (publicPage) => {
+  const code = await inPublicPage(context, async (publicPage) => {
     await publicPage.goto(`${zoo.baseURL}/libro-de-reclamaciones`)
     for (const [field, value] of Object.entries({
       name, document_number: '00000012', address: 'Dirección sintética 123',
@@ -140,6 +152,7 @@ test('Libro de Reclamaciones: la hoja ciudadana llega a la bandeja del administr
     await publicPage.locator('#claim-conformity').check()
     await publicPage.getByRole('button', { name: 'Registrar reclamación' }).click()
     await expect(publicPage.getByRole('heading', { name: 'Reclamación registrada' })).toBeVisible()
+    await attachProof(testInfo, 'Constancia pública de reclamación', publicPage)
     const heading = publicPage.getByRole('heading', { name: /^Hoja de Reclamación LR-/ })
     return (await heading.innerText()).trim().replace('Hoja de Reclamación ', '')
   })
@@ -151,7 +164,7 @@ test('Libro de Reclamaciones: la hoja ciudadana llega a la bandeja del administr
   await navigation.getByRole('button', { name: 'Reclamaciones', exact: true }).click()
   const inbox = page.getByRole('region', { name: 'Bandeja del Libro de Reclamaciones' })
   const claim = inbox.getByRole('listitem').filter({ has: page.getByText(code, { exact: true }) })
-  await expect(claim.getByText(name, { exact: true })).toBeVisible()
+  await expect(claim.getByText(name, { exact: true }).filter({ visible: true })).toBeVisible()
   await expect(claim.getByText('Pendiente de respuesta', { exact: true })).toBeVisible()
   await claim.getByText('Consultar hoja completa y datos del consumidor', { exact: true }).click()
   await expect(claim.getByText(detail, { exact: true })).toBeVisible()

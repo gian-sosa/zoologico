@@ -78,8 +78,7 @@ test('C6-CA1 · inicio, búsqueda, croquis, zoom, ficha pública y borrador', as
 })
 
 test('C6-CA1 · tarifas y equipo aparecen desde PostgreSQL', async ({ page, zoo }) => {
-  await page.goto(zoo.baseURL)
-  await navigate(page, 'Entradas')
+  await page.goto(new URL('/entradas', zoo.baseURL).href)
   await expect(page).toHaveURL(/\/entradas$/)
   const adult = page.locator('#tarifas dl > div').filter({ has: page.getByText('Adulto', { exact: true }) })
   await expect(adult.locator('dd')).toHaveText('S/ 8.00')
@@ -153,7 +152,8 @@ test('C6-CA2 · Libro valida y recupera la misma constancia después de perder l
   // Fallo de transporte después de guardar: la aplicación no recibe el 201.
   // Se usa la URL local exacta y no se permiten redirecciones en esta petición.
   const claimUrl = new URL('/api/claims', zoo.baseURL).href
-  let first, firstStatus, sent = []
+  let first, firstStatus
+  const sent = []
   await page.route(claimUrl, async route => {
     const request = route.request()
     if (request.method() !== 'POST') return route.fallback()

@@ -24,8 +24,11 @@ async function saveRecord(page, name) {
   await expect(page.getByText('Cambios guardados. El mapa y las fichas usan la información actualizada.', { exact: true })).toBeVisible()
 }
 
-async function publicPage(browser, zoo) {
-  const context = await browser.newContext({ reducedMotion: 'reduce', serviceWorkers: 'block' })
+async function publicContext(browser, zoo, testInfo) {
+  const { viewport, deviceScaleFactor, isMobile, hasTouch, userAgent } = testInfo.project.use
+  const context = await browser.newContext({
+    viewport, deviceScaleFactor, isMobile, hasTouch, userAgent, reducedMotion: 'reduce', serviceWorkers: 'block',
+  })
   await zoo.guard(context)
   return context
 }
@@ -75,11 +78,12 @@ test('C6-CA3 · administrador crea recinto, edita borrador y publica la especie'
   await page.getByLabel('Nombre común', { exact: true }).fill(speciesName)
   await page.getByLabel('URL de la ficha (no cambia después de crearla)', { exact: true }).fill(slug)
   await page.getByLabel('Descripción', { exact: true }).fill('Ficha educativa creada por el recorrido E2E del laboratorio.')
+  await page.locator('#species-uicn').selectOption('domestico')
   await saveRecord(page, 'Guardar ficha')
   expect((await zoo.db.query('select publication from public.zoo_species where slug = $1', [slug])).rows)
     .toEqual([{ publication: 'draft' }])
 
-  const context = await publicPage(browser, zoo)
+  const context = await publicContext(browser, zoo, testInfo)
   try {
     const visitor = await context.newPage()
     await visitor.goto(`${zoo.baseURL}/fauna/${slug}`)
@@ -125,12 +129,12 @@ test('C6-CA3 · tarifa editada en el panel se refleja en una visita pública nue
   const { rows: [item] } = await zoo.db.query('select price from public.tariff_overrides where id = $1', ['adulto'])
   expect(Number(item.price)).toBe(9.25)
 
-  const context = await publicPage(browser, zoo)
+  const context = await publicContext(browser, zoo, testInfo)
   try {
     const visitor = await context.newPage()
     await visitor.goto(zoo.baseURL + '/entradas')
     const group = visitor.getByRole('region', { name: 'Ingreso de visitantes' })
-    const adult = group.locator('.tickets-price-list > div').filter({ has: group.getByText('Adulto', { exact: true }) })
+    const adult = group.locator('.tickets-price-list > div').filter({ has: visitor.getByText('Adulto', { exact: true }) })
     await expect(adult).toContainText('S/ 9.25')
     await attach(visitor, testInfo, 'tarifa-publica-actualizada')
   } finally {
@@ -160,7 +164,7 @@ test('C6-CA3/CA4 · general invita, revoca, verifica auditoría en la base y cie
   expect((await zoo.db.query('select operation from public.staff_audit where target_email = $1 order by id', [email])).rows)
     .toEqual([{ operation: 'invite' }, { operation: 'cancel_invite' }])
 
-  const context = await publicPage(browser, zoo)
+  const context = await publicContext(browser, zoo, testInfo)
   try {
     const collaborator = await context.newPage()
     await zoo.session(collaborator, 'collaborator')
