@@ -63,6 +63,16 @@ jobs:
         run: npm run test:e2e:local
         env:
           TEST_SCREENSHOT_DIR: ${{ runner.temp }}/ci-screenshots/catalogo-local
+      - name: Ejecutar recorridos E2E de escritorio y móvil en aislamiento
+        run: npm run test:e2e
+      - name: Conservar informes y pruebas visuales E2E
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: evidencia-e2e-criterio-6
+          path: artifacts/e2e/
+          if-no-files-found: warn
+          retention-days: 30
       - name: Conservar evidencia de interfaz
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
@@ -80,7 +90,7 @@ jobs:
             echo "## Validación CI"
             echo "- SHA evaluado: $GITHUB_SHA"
             echo "- Resultado: $RESULT"
-            echo "- Build, lint, suites Node/Jest y navegación con servicios simulados o locales."
+            echo "- Build, lint, suites Node/Jest y E2E Chromium móvil/escritorio. Las pruebas con servicios simulados y con persistencia local se informan por separado."
             node --input-type=module <<'JS'
           import { existsSync, readFileSync } from 'node:fs'
           for (const name of ['node', 'jest']) {
