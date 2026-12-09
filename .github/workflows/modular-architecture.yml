@@ -38,14 +38,31 @@ jobs:
         run: npm run build
       - name: Comprobar lint
         run: npm run lint
-      - name: Ejecutar pruebas
-        run: npm test
+      - name: Pruebas Node y cobertura (incluye API, arquitectura y SQL)
+        run: npm run test:coverage:node
+      - name: Pruebas Jest y cobertura de servidor y shared
+        run: npm run test:coverage:jest
+      - name: Conservar cobertura separada por instrumento
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: cobertura-criterio-5
+          path: |
+            coverage/node/
+            coverage/jest/
+            !coverage/node/tmp/**
+          if-no-files-found: warn
+          retention-days: 30
       - name: Instalar Chromium para las pruebas de interfaz
         run: npx playwright install --with-deps chromium
       - name: Verificar flujos en navegador con servicios simulados
         run: npm run test:browser
         env:
           TEST_SCREENSHOT_DIR: ${{ runner.temp }}/ci-screenshots
+      - name: Verificar catálogo en navegador con API y PostgreSQL locales
+        run: npm run test:e2e:local
+        env:
+          TEST_SCREENSHOT_DIR: ${{ runner.temp }}/ci-screenshots/catalogo-local
       - name: Conservar evidencia de interfaz
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
@@ -63,6 +80,16 @@ jobs:
             echo "## Validación CI"
             echo "- SHA evaluado: $GITHUB_SHA"
             echo "- Resultado: $RESULT"
-            echo "- Build, lint, pruebas Node y navegador con servicios simulados."
+            echo "- Build, lint, suites Node/Jest y navegación con servicios simulados o locales."
+            node --input-type=module <<'JS'
+          import { existsSync, readFileSync } from 'node:fs'
+          for (const name of ['node', 'jest']) {
+            const path = `coverage/${name}/coverage-summary.json`
+            if (!existsSync(path)) continue
+            const { total } = JSON.parse(readFileSync(path, 'utf8'))
+            const metrics = [['statements', 'Sentencias'], ['functions', 'Funciones'], ['lines', 'Líneas'], ['branches', 'Ramas']]
+            console.log(`- ${name}: ${metrics.map(([key, label]) => `${label} ${total[key].pct}%`).join(' · ')}`)
+          }
+          JS
             echo "- No ejecuta k6 ni modifica Supabase."
           } >> "$GITHUB_STEP_SUMMARY"

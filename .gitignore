@@ -35,3 +35,6 @@ supabase/.branches/
 .impeccable/review/
 __pycache__/
 *.py[cod]
+
+# Reportes de pruebas generados localmente y en CI.
+/coverage/
