@@ -193,9 +193,8 @@ jobs:
           path: ${{ runner.temp }}/domain-c10/
           if-no-files-found: warn
           retention-days: 30
-      - name: Observar caché pública de Vercel (diagnóstico no bloqueante)
+      - name: Observar caché pública de Vercel (diagnóstico separado)
         if: ${{ !cancelled() }}
-        continue-on-error: true
         env:
           CACHE_REPORT_DIR: ${{ runner.temp }}/cache-c11
         run: node scripts/verify-cache-public.mjs
