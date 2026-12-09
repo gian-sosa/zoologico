@@ -62,3 +62,7 @@ de producción.
 ### Evidencia de escalabilidad (criterio 8)
 
 La [bitácora del criterio 8](../validacion/ejecucion-rubrica.md#criterio-8-escalabilidad-del-frontend-y-backend) relaciona AC02/EQ-02 con los presupuestos, la optimización de medios y la prueba de directorio (C8-CA1–CA3), y AC05/EQ-05 con la concurrencia, la planificación k6 y CI (C8-CA4–CA6). Las mediciones locales no acreditan los umbrales en campo ni sustituyen la prueba de 500 usuarios concurrentes en staging.
+
+### Evidencia de persistencia bajo crecimiento (criterio 9)
+
+La [ejecución y matriz del criterio 9](../validacion/ejecucion-rubrica.md#criterio-9-escalabilidad-de-base-de-datos) relacionan AC01/EQ-01 con RLS y jerarquía administrativa, AC02/EQ-02 con planes y transferencia potencial, AC05/EQ-05 con volúmenes SQL y AC06/EQ-06 con idempotencia, cuotas y control transaccional. Las mediciones sintéticas no verifican el SLA productivo ni la campaña k6 del criterio 13.
