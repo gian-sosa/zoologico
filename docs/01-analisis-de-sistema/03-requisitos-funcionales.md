@@ -168,3 +168,16 @@ flowchart LR
   No se ejecuta automáticamente ni se declara aprobada por pasar `npm test`.
 - No se acreditan k6, OAuth completo, correo real, QR físicos, SLA o pruebas con
   usuarios por la sola existencia de esta matriz.
+
+## Trazabilidad complementaria: criterio 6, pruebas End to End
+
+Los identificadores E2E se desarrollan en la [bitácora de ejecución](../validacion/ejecucion-rubrica.md#criterio-6-pruebas-end-to-end-e2e). Las metas AC no se dan por acreditadas fuera del recorrido indicado.
+
+| Historia | Requisitos (incluye CA-RF correspondiente) | RNF | Aceptación y casos E2E | Código y prueba |
+| --- | --- | --- | --- | --- |
+| HU01, HU02, HU03 | RF01–RF05 | AC04 | C6-CA1: E2E-01, E2E-02 | [Mapa](../../src/modules/catalog/presentation/MapaPage.tsx), [API fauna](../../server/modules/catalog/presentation/catalog.mjs) y [suite pública](../../tests/e2e/public.spec.mjs) |
+| HU01, HU08, HU19 | RF02, RF12, RF25 | AC04, AC06 | C6-CA1/3: E2E-02, E2E-09 | [Tarifas UI](../../src/features/tickets/prices.store.ts), [tarifas API](../../server/modules/tariffs/presentation/controller.mjs), [pública](../../tests/e2e/public.spec.mjs) y [administrativa](../../tests/e2e/admin.spec.mjs) |
+| HU10–HU14 | RF15–RF20 | AC01, AC04, AC06 | C6-CA2/4: E2E-03/04/05/12/13 | [Documentos](../../server/modules/documents/application/documents.mjs), [reclamaciones](../../server/modules/claims/application/claims.mjs), [pública](../../tests/e2e/public.spec.mjs), [cruces UI y SQL](../../tests/e2e/roundtrip.spec.mjs) y [RF20 SQL](../../tests/rf20-sql.test.mjs) |
+| HU07, HU21–HU24 | RF11, RF27–RF31 | AC01 | C6-CA3/4: E2E-06/07/10 | [Autenticación](../../src/features/auth/auth.context.tsx), [personal](../../server/modules/staff/application/staff.mjs) y [suite administrativa](../../tests/e2e/admin.spec.mjs) |
+| HU03, HU16–HU17 | RF05, RF22–RF23 | AC01, AC06 | C6-CA3: E2E-08 | [Dominio del catálogo](../../server/modules/catalog/domain/change.mjs), [suite administrativa](../../tests/e2e/admin.spec.mjs) |
+| HU19, HU20 | RF25, RF26 | AC01, AC06 | C6-CA3: E2E-11 | [Repositorio de Nosotros](../../src/modules/team/infrastructure/team.store.ts), [suite UI y SQL](../../tests/e2e/roundtrip.spec.mjs) |

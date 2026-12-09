@@ -133,3 +133,47 @@ que aún solo se prueban indirectamente.
 - En el PR: historial con especificación primero, job `validate`, resumen
   de métricas y artefactos `cobertura-criterio-5` y `ci-screenshots`. La
   evidencia no debe presentarse como prueba contra sistemas de producción.
+
+## Criterio 6: pruebas End to End (E2E)
+
+### Línea base y diseño
+
+- Revisión de partida: `ac83e2d` (criterio 5 integrado). Node: **146/146**; Jest: **27/27**. Los subconjuntos de Node no se suman al total.
+- El script `verify-improvements-browser.mjs` recorre grupos de interfaz con APIs y SDK simulados: tarifas, equipo público, personal, visualización y errores recuperables. La prueba anterior `verify-catalog-e2e-local.mjs` acredita **dos lecturas**: publicada visible y borrador no disponible. No hacía mutaciones ni probaba Auth o Storage. Los scripts específicos de fauna, equipo y movimiento son comprobaciones complementarias de interfaz: no se convierten en resultados de persistencia por estar automatizados. El workflow de producción es un smoke público, de lectura, separado.
+- Se fijó Playwright Test a la misma versión que Playwright. Cada caso inicia Vite/React, SDK real y una base PGlite en memoria con las migraciones del repositorio. Las rutas `/api/*` pasan por el backend Node real; las lecturas de tarifas, equipo y bandejas usan el SDK real desde el navegador. Un adaptador HTTP acotado traduce esas peticiones a SQL; la base ejecuta las políticas, restricciones y funciones migradas. La identidad y los objetos se sustituyen localmente: no se ejecutan servicios Auth, PostgREST o Storage de Supabase. No hay envío de correo, OAuth de Google ni conexión con producción.
+- Se evaluó la [pila local de Supabase](https://supabase.com/docs/guides/local-development/cli/getting-started) para verificar los servicios sustituidos. Se conservó PGlite en la puerta obligatoria: no hay runtime de contenedores en el entorno de trabajo, no existe una configuración de Supabase local versionada y el objetivo de esta suite es observar aplicación y persistencia, no reemplazar la comprobación del proveedor. Queda una segunda pasada opcional con un proyecto local desechable no vinculado, identidades nuevas y almacenamiento local para verificar Auth, rangos PostgREST, cargas y enlaces firmados; no usar respaldos de producción. Para OAuth real, usar un cliente de Google dedicado a pruebas y cuenta de QA; para correo, usar un buzón capturador de QA, nunca destinatarios reales.
+- Los contextos bloquean conexiones de navegador fuera del origen de la aplicación, service workers y WebSocket. El backend usa solo el listener de loopback y bloquea salidas no locales. El entorno carga configuración sintética, no `.env`; se libera la base, las sesiones y los objetos al terminar cada caso. Avance por elementos, eventos HTTP y estado real, sin pausas fijas ni reintentos automáticos.
+
+### Inventario de escenarios
+
+Cada ejecución usa su propia base y los perfiles Chromium escritorio y móvil emulado. **BD** = migraciones/RLS y persistencia real PostgreSQL local; **A** = sesión/identidad sintética; **O** = transporte y bytes de objetos locales; **R** = pérdida de respuesta de red provocada tras la persistencia real. En todos ellos se usa un adaptador HTTP de Supabase, no el servicio desplegado.
+
+| Caso | Precondición y pasos | Resultado esperado | Entorno |
+| --- | --- | --- | --- |
+| E2E-01 | Visitante; Inicio → Explorar → búsqueda y zoom; abrir una ficha publicada y la URL de un borrador. | La ficha publicada se muestra y el borrador no se lista ni se abre. | BD |
+| E2E-02 | Tarifa y perfil iniciales; visitar Entradas y Nosotros. | La interfaz muestra el precio y el perfil guardados localmente. | BD |
+| E2E-03 | Visitante de prueba; enviar solicitud válida sin adjunto. | HTTP 201, código y fila recibida, sin ruta de archivo. | BD+A |
+| E2E-04 | Visitante de prueba y PDF generado; enviar solicitud con el archivo. | HTTP 201, código, fila recibida y mismos bytes PDF en el objeto local. | BD+A+O |
+| E2E-05 | Libro habilitado con proveedor sintético; ingresar DNI inválido, corregir, perder la primera respuesta y reenviar. | Mensaje de validación, valores conservados, misma constancia y una sola fila. | BD+R |
+| E2E-06 | Navegador sin sesión; abrir la URL del panel. | Se envía al acceso, no muestra el panel. | BD |
+| E2E-07 | Colaborador sintético; abrir el panel. | Accede al espacio del personal sin opciones de administrador. | BD+A |
+| E2E-08 | Administrador sintético; alta/edición de recinto y alta de ficha como borrador; publicar, recargar. | Persiste la relación, la edición y la publicación aparece en la ficha pública. | BD+A |
+| E2E-09 | Administrador sintético, tarifa adulta 8; guardar 9,25 y abrir Entradas como visitante. | SQL y precio público reflejan el nuevo importe. | BD+A |
+| E2E-10 | General y colaborador sintéticos; invitar, cancelar, revocar membresía, recargar y cerrar sesión. | Cambios y auditoría SQL, colaborador revocado sin acceso y cierre efectivo de la sesión local. | BD+A |
+| E2E-11 | Administrador sintético y PNG generado; crear, sustituir foto, recargar, eliminar. | El perfil y WebP se muestran; al sustituir o borrar se retira el objeto anterior. | BD+A+O |
+| E2E-12 | Visitante y administrador sintéticos; enviar documento desde Mesa, consultar Solicitudes. | La fila recibida es la misma que aparece en la bandeja autorizada. | BD+A |
+| E2E-13 | Libro preparado; registrar hoja y entrar a Reclamaciones como administrador. | La constancia, el código y el contenido coinciden con la hoja local en la bandeja. | BD+A |
+
+### Ejecución y evidencias
+
+```sh
+npm ci
+npx playwright install chromium
+npm run test:e2e
+```
+
+Los formatos están en `artifacts/e2e/html/index.html`, `artifacts/e2e/results.json` y `artifacts/e2e/junit.xml`. Las capturas de casos aprobados y capturas/trazas de los fallidos, cuando el navegador sigue disponible, quedan en `artifacts/e2e/test-results/`. Para abrir el HTML después de descargar el artefacto: `npx playwright show-report artifacts/e2e/html` o señalar la ruta `html` extraída. Para diagnóstico puntual: `npx playwright show-trace <trace.zip>`. Chromium es obligatorio; Firefox y WebKit se seleccionan con `E2E_BROWSER_MATRIX=1` tras instalarlos. Mientras no se ejecuten, no se reportan como aprobados ni como parte del total obligatorio. Móvil emulado no acredita teléfonos físicos.
+
+**Resultados verificables.** La [ejecución de referencia en main](https://github.com/gian-sosa/zoologico/actions/runs/48215541555) terminó satisfactoriamente antes de este incremento. La comprobación local anterior del catálogo también pasó con dos lecturas. En el entorno de trabajo, build y lint pasaron (cinco advertencias preexistentes), Node 146/146, Jest 27/27, API 26/26, arquitectura 11/11 y SQL 2/2. Los reportes de cobertura del criterio 5 siguen separados y con sus umbrales intactos.
+
+El resultado observado y estado de cada caso E2E se conservan en `results.json` y el reporte HTML del job `validate` en las [comprobaciones del PR #36](https://github.com/gian-sosa/zoologico/pull/36/checks). Usar `expected`, `unexpected`, `flaky` y `skipped` del JSON (ejecuciones por perfil), no contar las filas de aceptación como ejecuciones. Las capturas recomendadas para la monografía son: consola de CI con el SHA, HTML de ambos perfiles, croquis en móvil, recibo de Mesa de Partes con PDF, constancia idempotente y una evidencia posterior a un cambio del panel. Todas las identidades y envíos en esas capturas son de prueba. No confundir esta evidencia con una validación en producción.
