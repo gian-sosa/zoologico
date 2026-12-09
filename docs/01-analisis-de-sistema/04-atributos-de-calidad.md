@@ -58,3 +58,7 @@ La [prueba SQL de RF20](../../tests/rf20-sql.test.mjs) aplica las migraciones
 pertinentes en PostgreSQL local (PGlite) con identidades de prueba. Verifica
 AC01 y AC06 dentro de ese alcance; no verifica OAuth, PostgREST ni el entorno
 de producción.
+
+### Evidencia de escalabilidad (criterio 8)
+
+La [bitácora del criterio 8](../validacion/ejecucion-rubrica.md#criterio-8-escalabilidad-del-frontend-y-backend) relaciona AC02/EQ-02 con los presupuestos, la optimización de medios y la prueba de directorio (C8-CA1–CA3), y AC05/EQ-05 con la concurrencia, la planificación k6 y CI (C8-CA4–CA6). Las mediciones locales no acreditan los umbrales en campo ni sustituyen la prueba de 500 usuarios concurrentes en staging.
