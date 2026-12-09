@@ -109,17 +109,37 @@ test('C7 · teclado, salto a contenido, foco visible y movimiento reducido', asy
   await page.goto(zoo.baseURL)
   await expect(page.getByRole('navigation', { name: 'Navegación principal' })).toBeVisible()
   const checks = []
+  // La posición del enlace depende del tamaño de fuente; medir con las fuentes listas.
+  await page.evaluate(async () => { await document.fonts.ready })
   await page.keyboard.press('Tab')
   const skip = page.locator('a[href="#contenido-principal"]').first()
   const skipReady = await skip.evaluateAll(nodes => nodes[0] === document.activeElement && nodes.length > 0)
   checks.push({ label: 'El enlace de salto recibe el primer tabulador', passed: skipReady })
   if (skipReady) {
-    const result = await skip.evaluate(link => {
+    // El foco y la geometría visible pueden actualizarse en frames distintos.
+    // No se relaja el requisito: el enlace completo debe quedar dentro del viewport.
+    const inspectSkip = () => skip.evaluate(link => {
       const bounds = link.getBoundingClientRect()
       const css = getComputedStyle(link)
-      return { visible: bounds.top >= 0 && bounds.left >= 0 && bounds.bottom <= innerHeight && bounds.right <= innerWidth && css.visibility === 'visible' && css.opacity !== '0', focusVisible: link.matches(':focus-visible') }
+      return {
+        visible: bounds.width > 0 && bounds.height > 0 && bounds.top >= 0 && bounds.left >= 0 && bounds.bottom <= innerHeight && bounds.right <= innerWidth && css.visibility === 'visible' && Number(css.opacity) > 0,
+        focusVisible: link.matches(':focus-visible'),
+        focused: document.activeElement === link,
+        bounds: { top: bounds.top, left: bounds.left, bottom: bounds.bottom, right: bounds.right, width: bounds.width, height: bounds.height },
+        viewport: { width: innerWidth, height: innerHeight },
+        transform: css.transform,
+        transitionProperty: css.transitionProperty,
+        transitionDuration: css.transitionDuration,
+      }
     })
-    checks.push({ label: 'El enlace de salto se muestra al enfocarse', passed: result.visible && result.focusVisible, result })
+    if (!baseline) {
+      await expect.poll(inspectSkip, {
+        timeout: 1000,
+        message: 'El primer Tab debe revelar completamente el enlace de salto y conservar el foco visible',
+      }).toMatchObject({ visible: true, focusVisible: true, focused: true })
+    }
+    const result = await inspectSkip()
+    checks.push({ label: 'El enlace de salto se muestra al enfocarse', passed: result.visible && result.focusVisible && result.focused, result })
     await testInfo.attach('salto-en-foco.png', { body: await page.screenshot({ animations: 'disabled' }), contentType: 'image/png' })
     await page.keyboard.press('Enter')
     checks.push({ label: 'Enter transfiere el foco al contenido', passed: await page.evaluate(() => document.activeElement?.id === 'contenido-principal') })

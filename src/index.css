@@ -58,6 +58,8 @@
   background: var(--site-sun);
   font-weight: 700;
   transform: translateY(calc(-100% - 2rem));
+  /* El salto debe aparecer inmediatamente, también con movimiento reducido. */
+  transition: none;
 }
 
 .site-skip-link:focus {
