@@ -95,6 +95,28 @@ try {
       await writeFile(join(target,'frontend.json'),JSON.stringify(output,null,2)+'\n')
     } finally { await context.close() }
   }
+  // Portada: se ejecuta aparte de las muestras de crecimiento.
+  const heroContext=await browser.newContext({ ...devices['Pixel 7'], reducedMotion:'reduce', serviceWorkers:'block' })
+  try {
+    const hero=await heroContext.newPage()
+    const arrivals=[]
+    hero.on('request',req=>{ if(req.resourceType()==='image' && req.url().startsWith(origin+'/home/')) arrivals.push(new URL(req.url()).pathname) })
+    await heroContext.route('**/*', route => new URL(route.request().url()).origin===origin?route.continue():route.abort('blockedbyclient'))
+    await hero.goto(origin+'/',{waitUntil:'load'})
+    const group=hero.getByRole('group',{name:'Fotografías de portada'})
+    const second=group.getByRole('button',{ name:/^Ver fotografía 2/ })
+    await second.waitFor()
+    const initial=arrivals.slice()
+    const secondPath='/home/bienvenida1.webp'
+    if(process.env.SCALE_EXPECT_PAGING==='1') assert.ok(!initial.includes(secondPath),'Movimiento reducido no debe pedir la segunda imagen')
+    await second.click()
+    await hero.waitForFunction(() => document.querySelector('.home-hero-image.is-base')?.getAttribute('src')?.endsWith('bienvenida1.webp'))
+    assert.ok(arrivals.includes(secondPath))
+    await group.getByRole('button',{ name:/^Ver fotografía 1/ }).click()
+    await hero.waitForFunction(() => document.querySelector('.home-hero-image.is-base')?.getAttribute('src')?.endsWith('bienvenida.webp'))
+    output.heroMedia={initial,afterControls:arrivals,manualSelection:true}
+    await writeFile(join(target,'frontend.json'),JSON.stringify(output,null,2)+'\n')
+  } finally { await heroContext.close() }
 } finally {
   await browser?.close()
   if(server) await new Promise((done,reject)=>server.httpServer.close(err=>err?reject(err):done()))

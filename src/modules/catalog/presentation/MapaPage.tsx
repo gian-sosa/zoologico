@@ -245,10 +245,10 @@ function MapaContent({ enclosureFilter }: { enclosureFilter: string }) {
             ))}
           </ul>
           {pageCount > 1 && <nav aria-label="Páginas del directorio de fauna" className="explore-pagination">
-            <button type="button" className="explore-map-control" disabled={currentPage === 1}
+            <button type="button" className="discovery-button" disabled={currentPage === 1}
               onClick={() => changePage(currentPage - 1)} aria-label="Página anterior">Anterior</button>
             <p role="status">Página {currentPage} de {pageCount} · {results.length} resultados</p>
-            <button type="button" className="explore-map-control" disabled={currentPage === pageCount}
+            <button type="button" className="discovery-button" disabled={currentPage === pageCount}
               onClick={() => changePage(currentPage + 1)} aria-label="Página siguiente">Siguiente</button>
           </nav>}
           </>
