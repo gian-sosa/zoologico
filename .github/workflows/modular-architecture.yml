@@ -53,8 +53,31 @@ jobs:
             !coverage/node/tmp/**
           if-no-files-found: warn
           retention-days: 30
+      - name: Comprobar presupuesto JavaScript y registrar CSS y medios
+        run: |
+          mkdir -p artifacts/scale
+          npm run test:budget
+        env:
+          FRONTEND_BUDGET_JSON: artifacts/scale/budget.json
+      - name: Comprobar contratos concurrentes del origen local
+        run: npm run test:scale:backend
+        env:
+          SCALE_SMOKE: '1'
       - name: Instalar Chromium para las pruebas de interfaz
         run: npx playwright install --with-deps chromium
+      - name: Comprobar directorio con 50 a 1000 registros sintéticos
+        run: npm run test:scale:frontend
+        env:
+          SCALE_SMOKE: '1'
+          SCALE_EXPECT_PAGING: '1'
+      - name: Conservar evidencia de escalabilidad local
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: evidencia-escalabilidad-criterio-8
+          path: artifacts/scale/
+          if-no-files-found: warn
+          retention-days: 30
       - name: Verificar flujos en navegador con servicios simulados
         run: npm run test:browser
         env:
