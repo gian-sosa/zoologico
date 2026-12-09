@@ -36,11 +36,19 @@ jobs:
           EXPECTED_SHA: ${{ github.event.deployment.sha }}
           SMOKE_REPORT_PATH: ${{ runner.temp }}/deployment-smoke.json
         run: node scripts/verify-deployment.mjs
+      - name: Diagnosticar dominio, DNS, TLS y CDN publicados
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        env:
+          DOMAIN_REPORT_DIR: ${{ runner.temp }}/domain-c10
+        run: node scripts/verify-public-domain.mjs
       - name: Conservar comprobación posterior al despliegue
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: deployment-smoke
-          path: ${{ runner.temp }}/deployment-smoke.json
+          path: |
+            ${{ runner.temp }}/deployment-smoke.json
+            ${{ runner.temp }}/domain-c10/
           if-no-files-found: warn
           retention-days: 14

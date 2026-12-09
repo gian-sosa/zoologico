@@ -79,6 +79,7 @@ export function probeTls(host) {
       const verificationError=/CERT|SELF_SIGNED|UNABLE_TO_VERIFY|UNABLE_TO_GET_ISSUER/.test(error.code??'')
       done({ok:verificationError?false:null,reason:error.code??'conexión TLS no disponible'})
     })
+    socket.once('close',()=>done({ok:null,reason:'Conexión cerrada sin certificado'}))
     socket.once('secureConnect',()=>{
       const cert=socket.getPeerCertificate(true)
       const names=cert.subjectaltname??''
@@ -163,7 +164,11 @@ export async function verifyPublicDomain({fetchImpl=fetch,tlsProbe=probeTls,sha=
     const id=`redirect-${scheme}-${host}`
     await test(id,async()=>{
       const path='/fauna/alpaca?evidencia=c10'
-      const {hops,final}=await followPublic(`${scheme}://${host}${path}`,read)
+      const {hops,final}=await followPublic(`${scheme}://${host}${path}`,async url=>{
+        const result=await read(url)
+        if(!redirectStatus.has(result.response.status))await result.response.body?.cancel()
+        return result
+      })
       const last=hops.at(-1)
       const ok=final===can+path&&last.status===200&&hops.slice(0,-1).every(h=>permanentStatus.has(h.status))
       check(id,ok?'pass':'fail',{hops,final})
@@ -228,6 +233,13 @@ export async function verifyPublicDomain({fetchImpl=fetch,tlsProbe=probeTls,sha=
     const path=[find(apex,'NS'),find(apex,'A'),find(www,'CNAME')]
     const ok=path.every((i,p)=>i?.rcode===0&&i.records.some(rr=>rr.section==='answer'&&rr.type===['NS','A','CNAME'][p]))
     check('DNS '+name,ok?'pass':'partial',{queries:subset.length,errors:subset.filter(x=>x.error||x.rcode!==0).length})
+  }
+  for(const [host,type] of [[apex,'NS'],[apex,'A'],[www,'CNAME']]){
+    const successful=report.dns.filter(x=>x.host===host&&x.type===type&&x.rcode===0)
+      .map(x=>x.records.filter(r=>r.section==='answer'&&r.type===type).map(r=>r.data).toSorted().join(','))
+      .filter(Boolean)
+    check('consenso DNS '+host+' '+type,successful.length<2?'partial':new Set(successful).size===1?'pass':'fail',
+      {resolverCount:successful.length,distinctAnswers:[...new Set(successful)]})
   }
   report.tls=await tlsPromise
   for(const value of report.tls)check('TLS '+value.host,value.ok===true?'pass':value.ok===false?'fail':'partial',{reason:value.reason??null})

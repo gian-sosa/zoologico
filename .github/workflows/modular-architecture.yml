@@ -153,3 +153,33 @@ jobs:
           JS
             echo "- No ejecuta k6 ni modifica Supabase."
           } >> "$GITHUB_STEP_SUMMARY"
+
+  public-infra:
+    name: Dominio público (diagnóstico C10)
+    # Diagnóstico separado del Deployment Check existente. No necesita secretos
+    # ni ejecuta código de forks con acceso a recursos del propietario.
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event_name == 'pull_request' &&
+       github.event.pull_request.head.repo.full_name == github.repository)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '24'
+      - name: Observar infraestructura pública (sin credenciales)
+        env:
+          DOMAIN_REPORT_DIR: ${{ runner.temp }}/domain-c10
+        run: node scripts/verify-public-domain.mjs
+      - name: Conservar diagnóstico de dominio
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: evidencia-dominio-criterio-10
+          path: ${{ runner.temp }}/domain-c10/
+          if-no-files-found: warn
+          retention-days: 30
