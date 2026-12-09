@@ -70,7 +70,7 @@ export default function HomeHeroImage() {
           />
         )
       })}
-      <div className="home-hero-slides-indicator" aria-label="Fotografías de portada">
+      <div className="home-hero-slides-indicator" role="group" aria-label="Fotografías de portada">
         {HERO_IMAGES.map((image, index) => (
           <button
             key={image.src}

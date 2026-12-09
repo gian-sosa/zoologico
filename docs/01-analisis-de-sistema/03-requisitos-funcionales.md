@@ -181,3 +181,15 @@ Los identificadores E2E se desarrollan en la [bitácora de ejecución](../valida
 | HU07, HU21–HU24 | RF11, RF27–RF31 | AC01 | C6-CA3/4: E2E-06/07/10 | [Autenticación](../../src/features/auth/auth.context.tsx), [personal](../../server/modules/staff/application/staff.mjs) y [suite administrativa](../../tests/e2e/admin.spec.mjs) |
 | HU03, HU16–HU17 | RF05, RF22–RF23 | AC01, AC06 | C6-CA3: E2E-08 | [Dominio del catálogo](../../server/modules/catalog/domain/change.mjs), [suite administrativa](../../tests/e2e/admin.spec.mjs) |
 | HU19, HU20 | RF25, RF26 | AC01, AC06 | C6-CA3: E2E-11 | [Repositorio de Nosotros](../../src/modules/team/infrastructure/team.store.ts), [suite UI y SQL](../../tests/e2e/roundtrip.spec.mjs) |
+
+## Trazabilidad complementaria: criterio 7, interfaz y experiencia de usuario
+
+La [bitácora del criterio 7](../validacion/ejecucion-rubrica.md#criterio-7-interfaz-y-experiencia-de-usuario) distingue resultados técnicos y participación humana. RNF AC04/EQ-04 aporta el alcance de usabilidad; AC02/EQ-02 solo contextualiza las mediciones de laboratorio.
+
+| Historia y requisito | RNF | Aceptación | Implementación o evidencia |
+| --- | --- | --- | --- |
+| HU01: RF01–RF02, navegación y tarifas | AC04/EQ-04 | C7-CA1/2/3 | [Marco común](../../src/app/RootLayout.tsx), [UI y teclado](../../tests/ux/ux.spec.mjs), [Lighthouse](../../scripts/verify-lighthouse-c7.mjs) |
+| HU02–HU03: RF03–RF05, mapa y ficha | AC04/EQ-04 | C7-CA1/2 | [Mapa](../../src/modules/catalog/presentation/IllustratedMap.tsx), [auditoría](../../tests/ux/ux.spec.mjs), tareas V1/V2 |
+| HU10–HU14: RF15–RF20, solicitudes y reclamaciones | AC04/EQ-04 | C7-CA1/2/4 | [Formularios y foco](../../tests/ux/ux.spec.mjs), [tareas V4/V5 y P3](../validacion/usabilidad-c7.md) |
+| HU07, HU16–HU17, HU21–HU24: RF11, RF22–RF23, RF27–RF31 | AC04/EQ-04 | C7-CA1/2/4 | [Acceso, resumen y catálogo del panel](../../tests/ux/ux.spec.mjs), [tareas del personal](../validacion/usabilidad-c7.md) |
+| Transversal | AC04/EQ-04 | C7-CA5 | [Job validate](../../.github/workflows/modular-architecture.yml) y artefacto `evidencia-ux-criterio-7` |

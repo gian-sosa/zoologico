@@ -1,0 +1,53 @@
+{
+  "codigo": "",
+  "perfil": "personal",
+  "fecha": "",
+  "revision": "",
+  "dispositivo": "",
+  "tareas": [
+    {
+      "id": "P1",
+      "estado": null,
+      "segundos": null,
+      "errores": null,
+      "ayudas": null,
+      "observacion": ""
+    },
+    {
+      "id": "P2",
+      "estado": null,
+      "segundos": null,
+      "errores": null,
+      "ayudas": null,
+      "observacion": ""
+    },
+    {
+      "id": "P3",
+      "estado": null,
+      "segundos": null,
+      "errores": null,
+      "ayudas": null,
+      "observacion": ""
+    },
+    {
+      "id": "P4",
+      "estado": null,
+      "segundos": null,
+      "errores": null,
+      "ayudas": null,
+      "observacion": ""
+    }
+  ],
+  "sus": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+  ]
+}

@@ -1,0 +1,61 @@
+{
+  "codigo": "",
+  "perfil": "visitante",
+  "fecha": "",
+  "revision": "",
+  "dispositivo": "",
+  "tareas": [
+    {
+      "id": "V1",
+      "estado": null,
+      "segundos": null,
+      "errores": null,
+      "ayudas": null,
+      "observacion": ""
+    },
+    {
+      "id": "V2",
+      "estado": null,
+      "segundos": null,
+      "errores": null,
+      "ayudas": null,
+      "observacion": ""
+    },
+    {
+      "id": "V3",
+      "estado": null,
+      "segundos": null,
+      "errores": null,
+      "ayudas": null,
+      "observacion": ""
+    },
+    {
+      "id": "V4",
+      "estado": null,
+      "segundos": null,
+      "errores": null,
+      "ayudas": null,
+      "observacion": ""
+    },
+    {
+      "id": "V5",
+      "estado": null,
+      "segundos": null,
+      "errores": null,
+      "ayudas": null,
+      "observacion": ""
+    }
+  ],
+  "sus": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+  ]
+}

@@ -1045,6 +1045,7 @@
     width: max(calc(100% * var(--map-zoom)), calc(var(--map-mobile-width) * var(--map-zoom)));
   }
   .illustrated-map-point {
+    width: clamp(24px, 2%, 36px);
     font-size: 1rem;
   }
   .explore-map-guide {

@@ -40,3 +40,5 @@ __pycache__/
 /coverage/
 
 /artifacts/e2e/
+
+/artifacts/ux/

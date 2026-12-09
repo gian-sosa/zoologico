@@ -19,6 +19,7 @@ export default function RootLayout() {
       }}
     >
       <ScrollManager />
+      <a href="#contenido-principal" className="site-skip-link">Saltar al contenido principal</a>
       <Navbar />
       {/* La barra fija mide 72px en móvil y 80px en escritorio.
           La portada ya reserva ese espacio dentro de su hero. */}

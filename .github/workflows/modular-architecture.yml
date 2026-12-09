@@ -73,6 +73,21 @@ jobs:
           path: artifacts/e2e/
           if-no-files-found: warn
           retention-days: 30
+      - name: Comprobar diseño adaptable y accesibilidad UI/UX
+        run: npm run test:ux
+      - name: Medir UI pública con Lighthouse (sin umbral de puntuación)
+        if: ${{ !cancelled() }}
+        run: npm run audit:ux
+        env:
+          LIGHTHOUSE_LABEL: ${{ github.sha }}
+      - name: Conservar informes y capturas UI/UX
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: evidencia-ux-criterio-7
+          path: artifacts/ux/
+          if-no-files-found: warn
+          retention-days: 30
       - name: Conservar evidencia de interfaz
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
@@ -90,7 +105,7 @@ jobs:
             echo "## Validación CI"
             echo "- SHA evaluado: $GITHUB_SHA"
             echo "- Resultado: $RESULT"
-            echo "- Build, lint, suites Node/Jest y E2E Chromium móvil/escritorio. Las pruebas con servicios simulados y con persistencia local se informan por separado."
+            echo "- Build, lint, suites Node/Jest y E2E Chromium móvil/escritorio. Diseño adaptativo y accesibilidad automatizada se informan por separado; Lighthouse no impone un corte por puntuación."
             node --input-type=module <<'JS'
           import { existsSync, readFileSync } from 'node:fs'
           for (const name of ['node', 'jest']) {

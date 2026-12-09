@@ -102,3 +102,17 @@ los resultados y trazabilidad; (6) publicar y revisar los checks.
 3. Implementar y verificar recorridos públicos y administrativos según las capacidades que sí existan; documentar las verificaciones restantes.
 4. Publicar artefactos en el job existente y revisar el PR sin fusionar.
 5. Actualizar la matriz y registrar resultados observados, incluyendo fallos, omisiones y límites de la evidencia.
+
+## Incremento SDD: criterio 7, Interfaz y experiencia de usuario
+
+**Base y alcance.** Revisar AC04/EQ-04 sobre la rama principal con la suite E2E de criterio 6 ya integrada. Conservar la identidad de La Totorilla, todo su contenido y la arquitectura. No probar escrituras en producción, usar datos/credenciales de prueba y corregir solo defectos respaldados por la línea base. No equiparar navegador emulado con personas ni auditoría automatizada con conformidad WCAG 2.2 AA.
+
+| ID | Aceptación observable |
+| --- | --- |
+| C7-CA1 | Las rutas de visita, croquis, ficha, formularios y estados clave del panel no producen scroll horizontal de página ni controles inaccesibles en 320, 390, 430, 768, 1024, 1280, 1440 y 1920 px. El scroll interno deliberado del croquis permanece. |
+| C7-CA2 | En los estados auditados, axe evalúa WCAG hasta 2.2 AA y el navegador verifica teclado, salto a contenido, foco, nombres y estados textuales, al menos en recorridos representativos; las correcciones tienen pruebas antes/después. Los criterios manuales conservan alcance explícito. |
+| C7-CA3 | Lighthouse medido tres veces por página/perfil comparable, publica medianas de accesibilidad, rendimiento, buenas prácticas y SEO. Meta inicial 90; resultados inferiores se explican. No bloquear por la variabilidad de laboratorio, ni identificar TBT como INP de campo. |
+| C7-CA4 | La evaluación exploratoria de 10 personas tiene guion, tareas, plantilla anónima, SUS validado en español y cálculo reproducible. Éxito sin ayuda ≥90%, 0 bloqueantes y SUS promedio ≥80 son metas, no resultados. Participantes y registro reales pendientes hasta reclutamiento consentido. |
+| C7-CA5 | `validate` mantiene las suites y umbrales previos; añade regresión de UI/UX, informes y evidencias reproducibles, sin fusionar ni promover cambios a producción. |
+
+**Diseño y tareas.** (1) Medir la revisión base con navegador local y perfiles definidos, reutilizando datos y sesión sintéticos del criterio 6; (2) priorizar hallazgos reproducibles de accesibilidad, reflujo y legibilidad; (3) hacer cambios acotados de presentación y verificar que no hayan roto los recorridos; (4) repetir medición comparable y recopilar capturas e informes; (5) versionar el protocolo y automatizar las regresiones estables; (6) actualizar trazabilidad y documentar limitaciones sin declarar prueba humana o certificación.
