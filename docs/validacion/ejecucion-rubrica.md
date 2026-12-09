@@ -177,3 +177,21 @@ Los formatos están en `artifacts/e2e/html/index.html`, `artifacts/e2e/results.j
 **Resultados verificables.** La [ejecución de referencia en main](https://github.com/gian-sosa/zoologico/actions/runs/48215541555) terminó satisfactoriamente antes de este incremento. La comprobación local anterior del catálogo también pasó con dos lecturas. En el entorno de trabajo, build y lint pasaron (cinco advertencias preexistentes), Node 146/146, Jest 27/27, API 26/26, arquitectura 11/11 y SQL 2/2. Los reportes de cobertura del criterio 5 siguen separados y con sus umbrales intactos.
 
 El resultado observado y estado de cada caso E2E se conservan en `results.json` y el reporte HTML del job `validate` en las [comprobaciones del PR #36](https://github.com/gian-sosa/zoologico/pull/36/checks). Usar `expected`, `unexpected`, `flaky` y `skipped` del JSON (ejecuciones por perfil), no contar las filas de aceptación como ejecuciones. Las capturas recomendadas para la monografía son: consola de CI con el SHA, HTML de ambos perfiles, croquis en móvil, recibo de Mesa de Partes con PDF, constancia idempotente y una evidencia posterior a un cambio del panel. Todas las identidades y envíos en esas capturas son de prueba. No confundir esta evidencia con una validación en producción.
+
+## Criterio 7: interfaz y experiencia de usuario
+
+**Revisión base:** `13f717b` (criterio 6 integrado). **Alcance:** mejorar problemas reproducibles sin reemplazar identidad, estructura, contenidos ni funciones. [Especificación C7-CA1–CA5](spec-rubrica.md#incremento-sdd-criterio-7-interfaz-y-experiencia-de-usuario), [protocolo de usabilidad](usabilidad-c7.md) e [instrucciones de Lighthouse](lighthouse-c7.md).
+
+**Diagnóstico y correcciones.** La interfaz ya mantenía paleta, botones, tarjetas reutilizadas, navegación adaptable y mensajes textuales. La ruta pública del croquis usa scroll **interno** de forma deliberada; no se elimina para hacer pasar un informe. La base no tenía enlace de salto a contenido. Ahora es el primer Tab y Enter mueve el foco al contenido: la navegación habitual permanece intacta. Axe identificó tres marcadores con problemas de área táctil a 390 px (recintos 5, 6, 7); el mapa móvil aumenta la separación sin cambiar las coordenadas y conserva zoom, selección y desplazamiento. En Inicio, Lighthouse identificó retraso de renderizado del título en móvil; se elimina solo la animación que ocultaba ese título al inicio, no el contenido ni el resto de la identidad visual.
+
+**Tabla para la monografía.** Matriz de resultados técnicos y de tareas humanas. El informe es del alcance observado, no una certificación WCAG ni una medición de experiencia de campo.
+
+| Aspecto | Línea base / problema | Evidencia posterior y alcance |
+| --- | --- | --- |
+| Adaptación y controles | Comparar anchos 320, 390, 430, 768, 1024, 1280, 1440 y 1920. | Inicio, Explorar, Alpaca, Mesa de Partes, Libro, acceso, panel y Fauna del panel: 64 combinaciones. |
+| Accesibilidad automatizada | `target-size` en tres marcadores móviles; no atribuir a todo el sitio. | Escaneos axe de los ocho estados a 390 y 1440 px, sin excluir nodos; resultado y elementos pendientes de revisión en JSON. |
+| Teclado y percepción | No existía salto de bloques; Toque, zoom y movimiento requieren comprobación adicional. | Casos de foco visible, salto, menú/Escape, errores textuales, zoom táctil y movimiento reducido. |
+| Lighthouse | Medianas por página y perfil, tres mediciones por celda. | Revisar los reportes comparativos; no sumar puntuaciones ni tratar TBT como INP. |
+| Usuarios y SUS | Sin participantes observados. | Guion para 6 visitantes y 4 personas de personal, plantillas anónimas y cálculo. No se ha medido éxito sin ayuda, bloqueos ni SUS. |
+
+**Reproducción.** `npm ci`, `npx playwright install --with-deps chromium`, `npm run test:ux`, `npm run audit:ux`. Axe es la regresión con aserciones; Lighthouse no bloquea por una puntuación menor a 90. GitHub conserva el mismo job `validate` con las suites anteriores y añade el artefacto `evidencia-ux-criterio-7`. El informe incluye reglas que axe deja para revisión manual. Aún debe comprobarse con lector de pantalla y dispositivos reales, incluyendo ampliación de texto del navegador, navegación de todos los diálogos y contraste de estados y fondos dinámicos. La simulación de tamaño de fuente no reemplaza esa prueba.
