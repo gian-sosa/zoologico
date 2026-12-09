@@ -8,8 +8,8 @@ Docker**. React se ejecuta en el navegador; el monolito es el backend Node.
 ```mermaid
 flowchart LR
     U["Visitantes y personal"]
-    DNS["Cloudflare DNS"]
-    EDGE["Dominio HTTPS y entrega Vercel"]
+    DNS["Cloudflare DNS autoritativo · solo DNS"]
+    EDGE["Vercel · TLS, CDN y hosting"]
     subgraph OWN["Aplicación propia"]
         SPA["SPA React y TypeScript: navegador"]
         API["Backend Node: api/index.mjs"]
@@ -25,7 +25,8 @@ flowchart LR
     MAIL["Resend condicionado"]
     OBS["Vercel Analytics y Speed Insights"]
     U --> DNS
-    DNS -. Resolución del dominio .-> EDGE
+    DNS -. "Devuelve destinos A y CNAME" .-> U
+    U -->|"HTTPS a www"| EDGE
     EDGE -->|Entrega archivos compilados| SPA
     SPA -->|HTTPS /api/* en Vercel| API
     SPA -->|Sesión| AUTH
@@ -42,6 +43,7 @@ flowchart LR
 DNS resuelve nombres: la flecha discontinua **no** significa que todas las
 peticiones HTTP pasen por un proxy Cloudflare. El sitio de referencia comprobado
 es `https://www.zoototorilla.lat`, servido por Vercel; el dominio raíz redirige a `www`.
+Los dos registros son DNS-only. La [medición del criterio 10](../validacion/infraestructura-c10.md) separa resolución, TLS, CDN y servicios de datos.
 Existe además Workers Builds como integración independiente; no se deduce que
 ejecute correctamente las API Node por el solo estado de ese check.
 

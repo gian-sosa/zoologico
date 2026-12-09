@@ -378,3 +378,15 @@ Ante crecimiento real, medir latencia y saturación con métricas agregadas ante
 **Decisión.** El cursor es la primera opción si crecen las bandejas: especificar navegación hacia delante/atrás, anclas, refresco frente a inserciones y total exacto antes de cambiar el store. Para fauna, priorizar resumen paginado y ficha por separado preservando búsqueda, recintos, caché y autorización; la serialización completa ya supera 200 ms en el nivel de 5000 especies sintéticas. No cambiar el contrato actual para sustituir todas las fichas por un resumen. No se agrega el índice de pendientes por una carga hipotética: la consulta no rompe su presupuesto, el proyecto tenía una estimación de cero reclamos vivos y el índice aumenta espacio y mantenimiento. La evidencia conserva planes y un candidato cuantificado para reevaluar.
 
 **Cobertura del criterio.** Se demostró el comportamiento SQL ante hasta 100 000 filas, las rutas de acceso de los índices, el coste de proyecciones y el resultado bajo conflictos reales de dos sesiones. Quedan sin acreditar capacidad sostenida, tiempos productivos bajo carga, límites efectivos del pool/API y la campaña de VU de AC05. No se modificaron los datos ni las políticas de producción.
+
+## Criterio 10: configuración de dominio, DNS y CDN
+
+La [bitácora de infraestructura](infraestructura-c10.md) aporta diagrama, roles de proveedores, registros NS/A/CNAME, redirecciones, evidencias de CDN, compatibilidad y limitaciones. [Especificación previa](spec-rubrica.md#criterio-10-configuración-de-dominio-dns-y-cdn). No se alteraron registros ni infraestructura.
+
+| Aceptación | Evidencia y trazabilidad |
+| --- | --- |
+| C10-CA1 | Cloudflare y Vercel de solo lectura, delegación del registro, Cloudflare/Google/Quad9. |
+| C10-CA2 | Cuatro entradas HTTP/HTTPS, ruta/consulta verificadas, RF01–RF05 y ficha QR Alpaca; canónicas comprobadas en React. |
+| C10-CA3 | HTTPS, cabeceras y ausencia observada de contenido mixto en tres vistas públicas. TLS independiente se distingue del intermediario local. |
+| C10-CA4 | Archivos del HTML real y evidencia del borde Vercel; no extrapolar geografía o ratio de caché. |
+| C10-CA5 | Script acotado, pruebas offline, diagnóstico CI y smoke productivo preservado, sin cambios de hosting ni credenciales. |
