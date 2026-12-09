@@ -17,6 +17,7 @@ import useScrollReveal from '../../../shared/useScrollReveal'
 
 const MIN_ZOOM = 1
 const MAX_ZOOM = 3
+const PAGE_SIZE = 24
 
 const VISIT_LABELS: Record<VisitState, string> = {
   available: 'Disponible',
@@ -44,22 +45,36 @@ function MapaContent({ enclosureFilter }: { enclosureFilter: string }) {
   }, [catalog.data, catalog.source])
   const [zoom, setZoom] = useState(1)
   const [fullscreen, setFullscreen] = useState(false)
-  const [query, setQuery] = useState(enclosureFilter)
+  const [query, setSearch] = useState(enclosureFilter)
+  const [page, setPage] = useState(1)
+  const resultsHeading = useRef<HTMLHeadingElement>(null)
+  function setQuery(value: string) {
+    setSearch(value)
+    setPage(1)
+  }
   const [selected, setSelected] = useState<number[]>([])
   const dialogRef = useRef<HTMLDialogElement>(null)
   const mapRef = useRef<IllustratedMapHandle>(null)
   const expandedMapRef = useRef<IllustratedMapHandle>(null)
-  const results = useMemo(() => mapAnimals.filter((animal) => (
-    matchesMapAnimal(animal, query)
-  )).sort((a, b) => {
-    const firstEnclosureA = Math.min(...a.enclosures.map(({ n }) => n))
-    const firstEnclosureB = Math.min(...b.enclosures.map(({ n }) => n))
-    if (firstEnclosureA === firstEnclosureB) return 0
-    return firstEnclosureA < firstEnclosureB ? -1 : 1
-  }), [query, mapAnimals])
-  const matches = new Set(query.trim()
+  const sortedAnimals = useMemo(() => mapAnimals.map(animal => ({
+    animal,
+    firstEnclosure: Math.min(...animal.enclosures.map(({ n }) => n)),
+  })).sort((a, b) => a.firstEnclosure === b.firstEnclosure ? 0 : a.firstEnclosure < b.firstEnclosure ? -1 : 1)
+    .map(({ animal }) => animal), [mapAnimals])
+  const results = useMemo(() => query.trim()
+    ? sortedAnimals.filter(animal => matchesMapAnimal(animal, query))
+    : sortedAnimals, [query, sortedAnimals])
+  const matches = useMemo(() => new Set(query.trim()
     ? results.flatMap((animal) => animal.enclosures.map(({ n }) => n))
-    : selected)
+    : selected), [query, results, selected])
+  const pageCount = Math.max(1, Math.ceil(results.length / PAGE_SIZE))
+  const currentPage = Math.min(page, pageCount)
+  const shown = results.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE)
+
+  function changePage(value: number) {
+    setPage(value)
+    resultsHeading.current?.focus()
+  }
 
   function locateAnimal(animal: MapAnimal) {
     const enclosure = animal.enclosures.find(({ n }) => illustratedMapPoint(n))
@@ -180,7 +195,7 @@ function MapaContent({ enclosureFilter }: { enclosureFilter: string }) {
           <div className="explore-fauna-title">
             <div className="explore-fauna-copy">
               <span className="explore-fauna-kicker">Directorio de fauna</span>
-              <h2 id="map-fauna-heading">Conoce a <span>nuestras especies.</span></h2>
+              <h2 id="map-fauna-heading" ref={resultsHeading} tabIndex={-1}>Conoce a <span>nuestras especies.</span></h2>
               <p className="explore-fauna-subtitle">Consulta hábitat, número de recinto y estado de disponibilidad en tiempo real.</p>
             </div>
           </div>
@@ -193,8 +208,9 @@ function MapaContent({ enclosureFilter }: { enclosureFilter: string }) {
           </div>
         </div>
         {results.length ? (
+          <>
           <ul className="explore-directory">
-            {results.map((animal, index) => (
+            {shown.map((animal, index) => (
               <li key={animal.id} className={`explore-species explore-species--${animal.visitStatus}`} data-scroll-reveal="item" data-scroll-order={index % 3}>
                 <div className="explore-species-media">
                   {animal.image
@@ -228,6 +244,14 @@ function MapaContent({ enclosureFilter }: { enclosureFilter: string }) {
               </li>
             ))}
           </ul>
+          {pageCount > 1 && <nav aria-label="Páginas del directorio de fauna" className="explore-pagination">
+            <button type="button" className="discovery-button" disabled={currentPage === 1}
+              onClick={() => changePage(currentPage - 1)} aria-label="Página anterior">Anterior</button>
+            <p role="status">Página {currentPage} de {pageCount} · {results.length} resultados</p>
+            <button type="button" className="discovery-button" disabled={currentPage === pageCount}
+              onClick={() => changePage(currentPage + 1)} aria-label="Página siguiente">Siguiente</button>
+          </nav>}
+          </>
         ) : <div className="explore-empty"><h3>No encontramos especies con esa búsqueda.</h3><p>Prueba con otro nombre o número de recinto.</p><button type="button" onClick={() => setQuery('')} className="discovery-button">Ver todas las especies</button></div>}
       </section>
       </div>

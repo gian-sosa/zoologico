@@ -195,3 +195,95 @@ El resultado observado y estado de cada caso E2E se conservan en `results.json` 
 | Usuarios y SUS | Sin participantes observados. | Guion para 6 visitantes y 4 personas de personal, plantillas anónimas y cálculo. No se ha medido éxito sin ayuda, bloqueos ni SUS. |
 
 **Reproducción.** `npm ci`, `npx playwright install --with-deps chromium`, `npm run test:ux`, `npm run audit:ux`. Axe es la regresión con aserciones; Lighthouse no bloquea por una puntuación menor a 90. GitHub conserva el mismo job `validate` con las suites anteriores y añade el artefacto `evidencia-ux-criterio-7`. El informe incluye reglas que axe deja para revisión manual. Aún debe comprobarse con lector de pantalla y dispositivos reales, incluyendo ampliación de texto del navegador, navegación de todos los diálogos y contraste de estados y fondos dinámicos. La simulación de tamaño de fuente no reemplaza esa prueba.
+
+## Criterio 8: escalabilidad del frontend y backend
+
+**Revisión base:** `bb7f6ef` (criterio 7 fusionado). [Especificación y aceptación](spec-rubrica.md#criterio-8-escalabilidad-del-frontend-y-backend) registradas antes de cambiar código. No se modifica Vercel, Cloudflare, Supabase, bases, arquitectura ni despliegue productivo. Node 24 y Chromium 143 en laboratorio; tasas y latencias de esta bitácora no constituyen un compromiso operativo.
+
+### Diseño actual y límites
+
+- Vite y React separan Inicio, Explorar, ficha, login y panel mediante importaciones dinámicas por ruta; separan vendor React y permiten diferir imágenes de tarjetas. Se conserva la fuente Inter variable local (preload del subconjunto latino) y el video de Inicio sigue cargando el reproductor externo solo al pulsar el botón. Las fotografías mantienen dimensiones y el mapa conserva su archivo de descarga y sus coordenadas. Los originales históricos PNG/MP3 no son el peso de la entrada inicial; medir sus descargas cuando la ficha los requiera.
+- Antes, las dos fotos de portada se pedían prácticamente al mismo tiempo; la segunda pesa 169 362 B. Ahora se difiere para que no compita inicialmente; con movimiento reducido solo se solicita si se elige. El mapa usa prioridad baja y decodificación asíncrona; el directorio limita el DOM a 24 tarjetas, ordena una vez por catálogo y filtra sobre todos los registros. La foto y el mapa mantienen contenido, resolución, botones y destinos. No se agregan dependencias.
+- `api/index.mjs` usa reescrituras estáticas hacia un solo router y módulos por caso de uso. El mapa de handlers de arranque no guarda usuarios; el cliente Supabase se construye por solicitud, sin persistir sesión ni refrescarla automáticamente, y el token queda en el contexto de la petición. No se demostró una fuga ni un cuello de botella del código del backend por lo que no se modificó. Las fallas/latencias de Supabase o proveedores y las operaciones de imagen siguen siendo riesgos; los 504 inducidos aquí prueban manejo de resultado externo sintético, **no prueban** un límite de espera productivo. El cliente web ya usa límites de 15 s (lectura de catálogo) y 30 s (escritura).
+- Solo GET público anónimo de fauna, sin credenciales, cookie ni actualización explícita, es elegible para `s-maxage=60`. Lectura administrativa, refresh y errores se comprueban como `no-store`. En el laboratorio **todas** las solicitudes HTTP alcanzan el router local, no hay CDN; no se presupone ni se cuantifica el HIT de Vercel/Cloudflare. La SPA reutiliza el catálogo público en memoria durante 60 segundos y deduplica peticiones en curso; la prueba registra una sola consulta al navegar a la ficha. El JSON del catálogo completo aún crece linealmente: paginar la interfaz reduce el DOM, no la transferencia; ante un crecimiento real, evaluar un contrato de resúmenes paginados y consulta separada de ficha/recintos, con revisión de AC/compatibilidad y datos del criterio 9.
+- La consulta de solo lectura de Vercel devuelve framework Vite, Node 24.x, despliegue productivo READY y región reportada `iad1`, y el API de registros confirma plan Hobby. No se verificaron activación de Fluid Compute ni valores efectivos de memoria, duración, concurrencia o cuotas de esta función; no se sustituyen por tablas de valores predeterminados. Observability Plus no está habilitado (API 404); el agregado de registros de producción de 30 minutos no devolvió grupos de niveles y la consulta de métricas no devolvió serie (400). **No acredita cero errores ni cero tráfico**. No se obtuvieron series de invocaciones, latencia, errores, memoria, transferencia ni Core Web Vitals de usuarios. Los componentes Analytics y Speed Insights están montados en `src/App.tsx`. No se compraron ni habilitaron servicios.
+- Escalamiento horizontal: Vercel puede crear instancias independientes y, con Fluid Compute cuando esté habilitado, gestionar trabajo concurrente en la misma instancia. Varios procesos no eliminan los límites de Supabase, proveedor de correo o integridad de escrituras. Escalamiento vertical: considerar CPU/memoria y duración solo después de medir utilización por ruta, costos, consultas y errores de staging; no asumir que aumentar recursos resuelve colas, red o cuota. Fuentes: [Vercel Functions: límites](https://vercel.com/docs/functions/limitations), [Fluid Compute](https://vercel.com/fluid), [Core Web Vitals](https://web.dev/articles/vitals) y [escenarios k6](https://grafana.com/docs/k6/latest/using-k6/scenarios/).
+
+### Reproducción y alcance
+
+| Evidencia | Comando / artefacto | Qué representa |
+| --- | --- | --- |
+| Presupuesto | `FRONTEND_BUDGET_JSON=artifacts/scale/budget.json npm run test:budget`; usar `BUDGET_SOURCE_ROOT` para un checkout base con dependencias. | Suma gzip por archivo y cierre de importaciones estáticas, no bytes transferidos. CSS, medios y Explorar informativos; los límites de entrada e Inicio continúan como bloqueo. |
+| Crecimiento UI | `npm run test:scale:frontend`; `SCALE_SOURCE_ROOT` para el checkout base; `SCALE_EXPECT_PAGING=1` en revisión final. | Build Vite de producción, Pixel 7 emulado, CPU ×4, tres contextos fríos por volumen; renderer real, respuesta sintética, sin base de datos. Mediana de latencias desde el navegador automatizado hasta resultado observable; no INP. Conteo de peticiones incluidas visitas a ficha y página siguiente si existe. Heap JS CDP es puntual, no RSS del navegador ni comparación de compresión. |
+| Origen HTTP | `npm run test:scale:backend`, `backend.json`. | 5 oleadas por nivel, cliente y servidor mismo proceso, controlador y caso de uso reales; DB/Auth simulados con retardos, sin CDN. Paralelismo del doble, RSS/CPU compartidos y percentiles se reportan. 401/403 esperados cuentan como chequeos válidos, no errores técnicos. 503/504 inducidos se separan. |
+| Lighthouse | `npm run audit:ux`, `LIGHTHOUSE_OUTPUT`, `LIGHTHOUSE_LABEL`. | Tres navegaciones por ruta y perfil con fixture efímero y PGlite, medianas y reportes HTML/JSON. Lighthouse no reproduce el tráfico ni el INP de campo; TBT no es INP. |
+| Diseño de carga | [`profiles-c8.json`](../../tests/load/profiles-c8.json), scripts k6 existentes `catalog.k6.js` y `fauna-1000.k6.js`. | Diseño de 50/100/250/500/1000/1500/2000 VU. 500 es meta AC05; 2000 es exploratorio. Etapas, umbrales por métricas y tratamientos cacheable/origen documentados; ejecución de k6 y autorización de staging quedan para C13. |
+| CI | `validate` conserva suites anteriores y publica `evidencia-escalabilidad-criterio-8` más informes C7. | Presupuesto, cuatro volúmenes con una muestra por nivel y prueba concurrente reducida de 12 clientes. Sin k6 masivo ni umbral Lighthouse variable por runner. |
+
+### Trazabilidad para la monografía
+
+| Atributo y escenario | Requisitos relacionados / alcance | aceptación | Implementación y evidencia |
+| --- | --- | --- | --- |
+| AC02 / EQ-02 | HU01–HU03, RF01–RF05: Inicio, tarifas, mapa, búsqueda y ficha. | C8-CA1, C8-CA2, C8-CA3 | `src/app/router.tsx`, `HomeHeroImage.tsx`, `MapaPage.tsx`, `IllustratedMap.tsx`; presupuesto, navegador y Lighthouse. Cumple presupuesto y regresión funcional; rendimiento de campo parcial. |
+| AC05 / EQ-05 | HU03, HU07, HU16–HU18; RF05, RF11 y RF22–RF24: catálogo, autorización y roles. La regresión de RF20 se conserva. | C8-CA4, C8-CA5 | `api/index.mjs`, `server/app`, `server/modules/catalog`; prueba HTTP local y perfiles. Capacidad de staging y producción no demostrada. |
+| AC02 / AC05 | Reproducibilidad del cambio, validación continua y evidencia. | C8-CA6 | `.github/workflows/modular-architecture.yml`, artefactos y esta bitácora. |
+
+Para APA 7, usar numeración de la monografía vigente y pies de tabla con el alcance del entorno. No mezclar «registros» (UI), «solicitudes simultáneas» (oleadas HTTP) y «usuarios virtuales» (campaña sostenida).
+
+**Regresión local.** Build y lint correctos (cinco advertencias previas); 146 pruebas Node, 27 Jest, 26 E2E, 12 UI/UX, 15 verificaciones antiguas de navegador y dos lecturas del catálogo con PostgreSQL efímero. Se conservaron los límites separados de cobertura Node/Jest. Los recorridos de Vite en desarrollo usaron dependencias locales enlazadas y emitieron una advertencia local por la ruta de la fuente; las compilaciones de producción para presupuesto, crecimiento y Lighthouse sirvieron los recursos sin ese problema. El workflow instala dependencias en el checkout y vuelve a ejecutar todas las suites. No se cambiaron diagramas: no hubo cambio estructural.
+
+### Resultados comparativos de laboratorio
+
+**Presupuesto y recursos compilados**
+
+| Conjunto | Antes (KiB gzip) | Después (KiB gzip) | Límite (KiB gzip) |
+| --- | --- | --- | --- |
+| Entrada JS | 82.49 | 82.49 | 110 |
+| Inicio JS | 92.74 | 92.83 | 125 |
+| Explorar JS | 117.05 | 117.32 | Informativo |
+| Entrada CSS | 18.43 | 18.43 | Informativo |
+| Inicio CSS | 25.99 | 25.99 | Informativo |
+| Explorar CSS | 25.43 | 25.48 | Informativo |
+
+*Nota.* Tamaño gzip por archivo, sin caché ni red. CSS y Explorar solo informativos; medios en budget.json.
+
+**Crecimiento del directorio: antes → después**
+
+| Registros | Tarjetas | Nodos | Render, ms | Búsqueda, ms | Filtro de recinto, ms | Ficha, ms | Peticiones HTTP |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 50 | 50 → 24 | 1234 → 796 | 1910 → 1799 | 114 → 135 | 284 → 166 | 152 → 142 | 33 → 37 |
+| 250 | 250 → 24 | 4634 → 796 | 2492 → 1772 | 237 → 136 | 1301 → 184 | 190 → 152 | 33 → 37 |
+| 500 | 500 → 24 | 8884 → 796 | 3670 → 1798 | 367 → 166 | 2424 → 262 | 153 → 227 | 33 → 36 |
+| 1000 | 1000 → 24 | 17384 → 796 | 7303 → 1992 | 527 → 201 | 4924 → 228 | 178 → 176 | 33 → 35 |
+
+*Nota.* Medianas de tres muestras por tamaño. Incluye navegación por página siguiente en la revisión final. En ambos casos, una sola petición de catálogo compartida con la ficha; payload de 2 226 923 B sin comprimir con 1000 registros. Heap JS y tamaño de payload en el CSV. Las fichas pueden fluctuar; la reducción corresponde a la lista y el filtro, no a todos los tiempos.
+
+**Lighthouse: medianas antes → después**
+
+| Ruta | Perfil | Rendimiento (/100) | LCP (s) | TBT (ms) | CLS |
+| --- | --- | --- | --- | --- | --- |
+| / | Móvil | 80 → 82 | 4.95 → 4.59 | 37 → 14 | 0.00 → 0.00 |
+| / | Escritorio | 99 → 99 | 0.93 → 0.88 | 14 → 8 | 0.00 → 0.00 |
+| /explorar | Móvil | 82 → 82 | 4.52 → 4.51 | 65 → 34 | 0.00 → 0.00 |
+| /explorar | Escritorio | 99 → 99 | 0.91 → 0.91 | 0 → 0 | 0.00 → 0.00 |
+| /entradas | Móvil | 97 → 97 | 2.39 → 2.39 | 26 → 9 | 0.00 → 0.00 |
+| /entradas | Escritorio | 100 → 100 | 0.54 → 0.54 | 0 → 26 | 0.00 → 0.00 |
+
+*Nota.* Tres muestras por ruta y perfil en Lighthouse 13.7.0 con Chromium 143 y PGlite. Inicio y Explorar móvil siguen por encima de 2,5 s de LCP y por debajo de 90/100; CLS sí cumple en las muestras. No hay medición válida de INP de campo. El criterio 7 registró 79/82 de rendimiento móvil para Inicio/Explorar; no se mezcla con esta comparación.
+
+En la primera traza móvil de Inicio, la solicitud de la segunda fotografía comenzó a los 236 ms antes, frente a 2606 ms después; su transferencia registrada fue 169632 B. Diferir no equivale a eliminar bytes para quien ve la segunda foto.
+
+**Solicitudes al origen HTTP simulado en aislamiento**
+
+| Concurrentes por oleada | Completadas después | RPC después | p50 después (ms) | p95 antes → después (ms) | p99 después (ms) | Req/s después | Error técnico (%) | Checks (%) |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 10 | 50 | 40 | 13.84 | 19.92 → 18.38 | 24.01 | 281.63 | 0.00 | 100.00 |
+| 25 | 125 | 95 | 15.86 | 51.63 → 33.48 | 40.68 | 574.06 | 0.00 | 100.00 |
+| 50 | 250 | 190 | 22.30 | 32.89 → 36.42 | 42.99 | 936.51 | 0.00 | 100.00 |
+| 100 | 500 | 375 | 34.07 | 63.00 → 77.51 | 114.14 | 1196.57 | 0.00 | 100.00 |
+
+*Nota.* 925 solicitudes normales por revisión, sin CDN. Además, 8 respuestas 503, 8 respuestas 504 inducidas y 2 comprobaciones de recuperación por revisión, excluidas de la tasa normal. Sin cambios en el backend, diferencias temporales no demuestran una mejora allí. El JSON conserva CPU, RSS y p95 del bucle local. No equivale a VU sostenidos.
+
+En las comprobaciones puntuales de la infraestructura publicada, ambas rutas de scripts de Analytics y Speed Insights respondieron HTTP 200 con JavaScript. El catálogo devolvió HTTP 200 JSON en la revisión bb7f6ef, X-Vercel-Cache: MISS y Cache-Control: public, max-age=0. Un MISS observado no describe una tasa de aciertos.
+
+**Resultado de evaluación:** se demuestra el presupuesto, la separación de rutas, la mejora del directorio con catálogos grandes y la consistencia concurrente local. La medición de campo de AC02 y la capacidad objetivo de AC05 siguen abiertas; las 500 VU de staging y la exploración hasta 2000 no se ejecutaron.

@@ -1,0 +1,23 @@
+{
+  "scope": "Diseño para C13; no ejecutado por el criterio 8 ni por CI.",
+  "executor": "ramping-vus",
+  "campaigns": {
+    "AC05": [
+      {"duration":"30s","target":50}, {"duration":"60s","target":50},
+      {"duration":"30s","target":100}, {"duration":"60s","target":100},
+      {"duration":"30s","target":250}, {"duration":"60s","target":250},
+      {"duration":"30s","target":500}, {"duration":"120s","target":500},
+      {"duration":"30s","target":0}
+    ],
+    "exploratoryMaximum": [
+      {"duration":"30s","target":50}, {"duration":"30s","target":100},
+      {"duration":"30s","target":250}, {"duration":"30s","target":500},
+      {"duration":"45s","target":1000}, {"duration":"60s","target":1000},
+      {"duration":"45s","target":1500}, {"duration":"60s","target":1500},
+      {"duration":"45s","target":2000}, {"duration":"60s","target":2000},
+      {"duration":"45s","target":0}
+    ]
+  },
+  "thresholds": {"http_req_duration":"p(95)<2000","http_req_failed":"rate<0.01","checks":"rate>0.99"},
+  "conditions": "Solo staging sintético autorizado, previamente verificado: datos, cuotas, costes, telemetría y parada. Separar GET cacheable (HIT/MISS) y GET /api/fauna?refresh=1 al origen, con etiqueta por ruta y tratamiento. Pausa de 1 s por iteración, registrar mezcla, calentamiento, resultados por fase y recursos del generador. No reutilizar la autorización de laboratorio para tráfico remoto. La campaña exploratoria depende de que AC05 apruebe y de la capacidad autorizada."
+}

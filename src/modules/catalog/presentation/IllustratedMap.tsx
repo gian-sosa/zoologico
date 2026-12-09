@@ -176,7 +176,7 @@ export default function IllustratedMap({ ref, enclosures, highlighted, zoom, exp
           className="illustrated-map-scene"
           style={mobile ? undefined : { transform: `translate(${offsetX * 100}%, ${offsetY * 100}%) scale(${zoom})` }}
         >
-          <img src={ILLUSTRATED_MAP.src} width={ILLUSTRATED_MAP.width} height={ILLUSTRATED_MAP.height} alt="Mapa ilustrado del zoológico La Totorilla, con senderos, recintos numerados y servicios." draggable={false} />
+          <img src={ILLUSTRATED_MAP.src} width={ILLUSTRATED_MAP.width} height={ILLUSTRATED_MAP.height} alt="Mapa ilustrado del zoológico La Totorilla, con senderos, recintos numerados y servicios." draggable={false} decoding="async" fetchPriority="low" />
           {ILLUSTRATED_MAP_POINTS.map(([n, x, y], index) => {
             const enclosure = byNumber.get(n)
             if (!enclosure) return null

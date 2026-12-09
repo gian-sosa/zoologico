@@ -1183,3 +1183,18 @@
     display: none !important;
   }
 }
+
+.explore-pagination {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: .75rem;
+  margin-block: 1rem;
+}
+.explore-pagination p {
+  margin: 0;
+  font-size: .875rem;
+  font-weight: 600;
+}
+#map-fauna-heading { scroll-margin-top: 6rem; }

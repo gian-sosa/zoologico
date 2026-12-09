@@ -116,3 +116,18 @@ los resultados y trazabilidad; (6) publicar y revisar los checks.
 | C7-CA5 | `validate` mantiene las suites y umbrales previos; añade regresión de UI/UX, informes y evidencias reproducibles, sin fusionar ni promover cambios a producción. |
 
 **Diseño y tareas.** (1) Medir la revisión base con navegador local y perfiles definidos, reutilizando datos y sesión sintéticos del criterio 6; (2) priorizar hallazgos reproducibles de accesibilidad, reflujo y legibilidad; (3) hacer cambios acotados de presentación y verificar que no hayan roto los recorridos; (4) repetir medición comparable y recopilar capturas e informes; (5) versionar el protocolo y automatizar las regresiones estables; (6) actualizar trazabilidad y documentar limitaciones sin declarar prueba humana o certificación.
+
+## Criterio 8: escalabilidad del frontend y backend
+
+**Objetivo.** Verificar AC02/EQ-02 y AC05/EQ-05 en la revisión posterior al criterio 7, sin confundir rendimiento del navegador con capacidad de producción. Mantener arquitectura, identidad visual, funcionalidades y servicios actuales.
+
+| Aceptación | Contrato verificable |
+| --- | --- |
+| C8-CA1 | Conservar los límites de JS gzip (entrada 110 KiB, Inicio 125 KiB), medir también CSS y Explorar, comprobar carga diferida y ausencia del panel en la navegación pública. |
+| C8-CA2 | Comparar Lighthouse de laboratorio en condiciones iguales y registrar el costo de medios iniciales. Separar LCP/CLS/TBT de INP real. Solo cambiar recursos con costo demostrado y preservar controles, rotación y diseño. |
+| C8-CA3 | Probar 50, 250, 500 y 1000 registros sintéticos en Chromium móvil, midiendo búsqueda, filtro de recintos, ficha, nodos, peticiones y latencias. Si el DOM crece sin límite y penaliza la interacción, acotar tarjetas visibles sin recortar la búsqueda ni modificar datos productivos. |
+| C8-CA4 | Medir el router y controladores reales con dependencias inyectadas, consultas simultáneas, distintos permisos y fallos externos acotados. Distinguir directas al origen de elegibilidad de caché, sin equiparar un doble con Supabase desplegado. |
+| C8-CA5 | Diseñar etapas de 50/100/250/500/1000/1500/2000 VU, p95 <2000 ms, errores técnicos <1 % y checks >99 %. Ejecutar aquí solo concurrencia controlada local. EQ-05 en staging y campaña k6 corresponden al criterio 13; 2000 es exploratorio. |
+| C8-CA6 | Mantener `validate`, suites/regresiones previas, evidencias JSON/HTML y trazabilidad; observar Vercel solo con autorización de lectura. No cambiar configuración ni desplegar a producción. |
+
+**Diseño y tareas, en orden:** (1) guardar línea base con build Vite, navegador y fixture local; (2) probar si la segunda imagen del carrusel se descarga incluso con movimiento reducido y revisar CSS/JS estáticos; (3) instrumentar el directorio y verificar que se mantengan acceso a todos los resultados, filtro y navegación; (4) aislar el backend HTTP en loopback y preparar la matriz de perfiles k6 sin ejecutarlos fuera del laboratorio; (5) añadir controles rápidos al CI, contrastar antes/después y registrar telemetría y límites disponibles. Los umbrales de campo permanecen en AC02 y AC05. Si una métrica local se degrada, se reporta aunque no bloquee CI.
