@@ -52,3 +52,17 @@ jobs:
             ${{ runner.temp }}/domain-c10/
           if-no-files-found: warn
           retention-days: 14
+      - name: Observar caché pública de Vercel tras el despliegue
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        env:
+          CACHE_REPORT_DIR: ${{ runner.temp }}/cache-c11
+        run: node scripts/verify-cache-public.mjs
+      - name: Conservar toma de caché de producción
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: evidencia-cache-criterio-11
+          path: ${{ runner.temp }}/cache-c11/
+          if-no-files-found: warn
+          retention-days: 14

@@ -75,6 +75,16 @@ jobs:
           path: artifacts/db-scale/
           if-no-files-found: warn
           retention-days: 30
+      - name: Medir reutilización de caché y origen en loopback
+        run: node scripts/verify-cache-local.mjs
+      - name: Conservar medición de caché aislada
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: evidencia-cache-criterio-11
+          path: artifacts/cache/local/
+          if-no-files-found: warn
+          retention-days: 30
       - name: Instalar Chromium para las pruebas de interfaz
         run: npx playwright install --with-deps chromium
       - name: Comprobar directorio con 50 a 1000 registros sintéticos
@@ -181,5 +191,19 @@ jobs:
         with:
           name: evidencia-dominio-criterio-10
           path: ${{ runner.temp }}/domain-c10/
+          if-no-files-found: warn
+          retention-days: 30
+      - name: Observar caché pública de Vercel (diagnóstico no bloqueante)
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        env:
+          CACHE_REPORT_DIR: ${{ runner.temp }}/cache-c11
+        run: node scripts/verify-cache-public.mjs
+      - name: Conservar diagnóstico público de caché
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: evidencia-cache-criterio-11-cdn
+          path: ${{ runner.temp }}/cache-c11/
           if-no-files-found: warn
           retention-days: 30
