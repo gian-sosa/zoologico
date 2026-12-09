@@ -157,7 +157,7 @@ Cada ejecución usa su propia base y los perfiles Chromium escritorio y móvil e
 | E2E-05 | Libro habilitado con proveedor sintético; ingresar DNI inválido, corregir, perder la primera respuesta y reenviar. | Mensaje de validación, valores conservados, misma constancia y una sola fila. | BD+R |
 | E2E-06 | Navegador sin sesión; abrir la URL del panel. | Se envía al acceso, no muestra el panel. | BD |
 | E2E-07 | Colaborador sintético; abrir el panel. | Accede al espacio del personal sin opciones de administrador. | BD+A |
-| E2E-08 | Administrador sintético; alta/edición de recinto y alta de ficha como borrador; publicar, recargar. | Persiste la relación, la edición y la publicación aparece en la ficha pública. | BD+A |
+| E2E-08 | Administrador sintético; alta/edición de recinto, alta de ficha como borrador y publicación de una ficha existente; recargar. | Persiste la relación, la edición y la publicación aparece en la ficha pública. | BD+A |
 | E2E-09 | Administrador sintético, tarifa adulta 8; guardar 9,25 y abrir Entradas como visitante. | SQL y precio público reflejan el nuevo importe. | BD+A |
 | E2E-10 | General y colaborador sintéticos; invitar, cancelar, revocar membresía, recargar y cerrar sesión. | Cambios y auditoría SQL, colaborador revocado sin acceso y cierre efectivo de la sesión local. | BD+A |
 | E2E-11 | Administrador sintético y PNG generado; crear, sustituir foto, recargar, eliminar. | El perfil y WebP se muestran; al sustituir o borrar se retira el objeto anterior. | BD+A+O |
