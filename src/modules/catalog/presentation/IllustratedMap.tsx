@@ -158,6 +158,7 @@ export default function IllustratedMap({ ref, enclosures, highlighted, zoom, exp
         ref={viewportRef}
         className={`explore-map-viewport${zoom > 1 ? ' is-zoomed' : ''}${dragging ? ' is-dragging' : ''}`}
         tabIndex={0}
+        role="group"
         aria-label={mobile ? 'Mapa ilustrado. Desliza horizontalmente y selecciona un número para conocer sus especies.' : 'Mapa ilustrado. Usa Tab para elegir un recinto. Con zoom, arrastra o usa las teclas de dirección para mover el mapa.'}
         onPointerDown={startDrag}
         onPointerMove={moveDrag}
