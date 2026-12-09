@@ -6,11 +6,14 @@ import type { Catalog } from './catalog.types'
 type Snapshot = { data: Catalog; source: 'loading'|'database'|'seed'|'error'; error: string }
 let snapshot: Snapshot = {data:seedCatalog,source:'loading',error:''}
 const listeners = new Set<()=>void>()
-let inFlight: Promise<void> | null = null
+let inFlight: { promise: Promise<void>; bypassHttp: boolean } | null = null
 let revision = 0
 let databaseSeen = false
 const FRESH_FOR_MS = 60000
+// Debe cubrir el s-maxage de GET /api/fauna en el CDN.
+const EDGE_MAX_AGE_MS = 60000
 let loadedAt: number | null = null
+let bypassEdgeUntil: number | null = null
 function emit(value: Snapshot) { snapshot=value; listeners.forEach(fn=>fn()) }
 const subscribe = (fn:()=>void) => { listeners.add(fn); return ()=>{listeners.delete(fn)} }
 const getSnapshot = () => snapshot
@@ -43,22 +46,26 @@ export async function catalogRequest(method='GET', body?:unknown, admin=false, f
   return result
 }
 export function refreshCatalog(force=true):Promise<void> {
-  if(inFlight) return inFlight
-  if(!force && snapshot.source==='database' && loadedAt!==null && Date.now()-loadedAt<FRESH_FOR_MS) return Promise.resolve()
+  const now=Date.now()
+  const bypassHttp=force || (bypassEdgeUntil!==null && now<bypassEdgeUntil)
+  if(inFlight && (!bypassHttp || inFlight.bypassHttp)) return inFlight.promise
+  if(!force && snapshot.source==='database' && loadedAt!==null && now-loadedAt<FRESH_FOR_MS) return Promise.resolve()
+  // Un refresh explícito puede reemplazar una lectura normal; esta no podrá publicar su resultado.
   const current=++revision
-  inFlight=catalogRequest('GET',undefined,false,force).then(data=>{
+  const promise=catalogRequest('GET',undefined,false,bypassHttp).then(data=>{
     if(current===revision) {loadedAt=Date.now();databaseSeen=true;emit({data,source:'database',error:''})}
   }).catch((error:Error & {code?:string})=>{
     if(current!==revision) return
     if(error.code==='CATALOG_NOT_READY' && !databaseSeen) emit({data:seedCatalog,source:'seed',error:''})
     else {loadedAt=null;emit({data:snapshot.source==='loading'?{species:[],enclosures:[]}:snapshot.data,source:'error',error:'No se pudo verificar el catálogo ni la disponibilidad. Intenta actualizar.'})}
-  }).finally(()=>{inFlight=null})
-  return inFlight
+  }).finally(()=>{if(current===revision) inFlight=null})
+  inFlight={promise,bypassHttp}
+  return promise
 }
 export function useCatalog() {
   const value=useSyncExternalStore(subscribe,getSnapshot)
   useEffect(()=>{void refreshCatalog(false); const onFocus=()=>{void refreshCatalog(false)};window.addEventListener('focus',onFocus)
-    const timer=window.setInterval(onFocus,60000)
+    const timer=window.setInterval(onFocus,FRESH_FOR_MS)
     return ()=>{window.removeEventListener('focus',onFocus);window.clearInterval(timer)}
   },[])
   return {...value,refresh:refreshCatalog}
@@ -67,8 +74,10 @@ export async function saveCatalogChange(body:unknown) {
   const data=await catalogRequest('POST',body,true)
   // Nunca colocar borradores/archivados en la caché pública.
   revision++
-  // La siguiente lectura pública debe comprobar el catálogo, no reutilizar
-  // durante otro minuto el resultado administrativo filtrado.
+  inFlight=null
+  // Una lectura previa o una copia todavía vigente del CDN no revierte el guardado.
+  // La próxima lectura sí revalida, pero sin usar la caché HTTP durante esa ventana.
+  bypassEdgeUntil=Date.now()+EDGE_MAX_AGE_MS
   loadedAt=null
   databaseSeen=true
   emit({data:{...data,species:data.species.filter(s=>s.publication==='published')},source:'database',error:''})

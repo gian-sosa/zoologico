@@ -41,7 +41,7 @@ export default function RouteMetadata() {
           const animal=getCatalogSnapshot().data.species.find(s=>s.slug===slug&&s.publication==='published')?.profile
           applyMetadata(animal ? { title: `${animal.name} | ${SITE.name}`, description: `${animal.name}: ${animal.tagline}. Consulta su hábitat, alimentación, curiosidades y cuestionario educativo.` } : getNotFoundMetadata())
         }
-        update();unsubscribe=subscribeCatalog(update);void refreshCatalog()
+        update();unsubscribe=subscribeCatalog(update);void refreshCatalog(false)
       }).catch(() => { /* La pantalla de error permite recargar si falla el chunk. */ })
     }
     return () => { active = false;unsubscribe?.() }
