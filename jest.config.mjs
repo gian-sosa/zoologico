@@ -11,12 +11,14 @@ export default {
     'shared/**/*.mjs'
   ],
   coverageProvider: 'v8',
-  coverageDirectory: 'coverage',
+  coverageThreshold: { global: { statements: 30, functions: 45, lines: 30, branches: 63 } },
+  coverageDirectory: 'coverage/jest',
   coverageReporters: [
     'text',
     'text-summary',
     'html',
     'lcov',
+    'json',
     'json-summary'
   ]
 }
