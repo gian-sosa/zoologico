@@ -38,3 +38,5 @@ __pycache__/
 
 # Reportes de pruebas generados localmente y en CI.
 /coverage/
+
+/artifacts/e2e/
