@@ -33,11 +33,11 @@ que no estén en la referencia revisada.
 | `node scripts/verify-team-browser.mjs` | CRUD de equipo, fotos, reemplazo, errores y permisos visuales, con servicios simulados. | Escrituras remotas. |
 | `node scripts/verify-fauna-browser.mjs` | CMS en navegador con fixtures. | RPC real. |
 | `scripts/verify-fauna-db.mjs` | PostgreSQL embarcado y RLS/catálogo, si se proporciona PGlite. | Ejecución automática en CI o contra Supabase real. |
-| `supabase/tests/security.sql` | Suite SQL manual histórica. | Resultado vigente: los fixtures de personal necesitan actualizarse. |
+| `supabase/tests/security.sql` | RF20 y regresión de seguridad, vía `npm test` y PGlite. | Sin OAuth, PostgREST ni Supabase de producción. |
 | `supabase/tests/fauna_security.sql` | Casos SQL de catálogo en un entorno preparado. | Aprobación actual sin ejecutar y registrar resultado. |
 
-Los scripts SQL son **evidencia de escenarios**, no informes actuales. No se
-ejecutan por `npm test` ni deben lanzarse ciegamente contra producción.
+RF20 se ejecuta con `npm test`. Las demás suites SQL se ejecutan por separado
+y no deben lanzarse ciegamente contra producción.
 
 ## Regresión local y CI
 

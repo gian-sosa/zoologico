@@ -51,8 +51,10 @@ Los RF de [la especificación](03-requisitos-funcionales.md) describen
 comportamiento funcional; AC/EQ fijan atributos no funcionales. Un RF aprobado
 con servicios simulados no acredita el p95, la disponibilidad ni la seguridad
 completa de producción. `npm run check` ejecuta tipos/build, lint, Node tests y
-navegador simulado; no ejecuta k6, Lighthouse, ZAP ni la suite SQL.
+navegador simulado y la suite SQL de RF20 incluida en `npm test`; no ejecuta
+k6, Lighthouse ni ZAP.
 
-La suite `supabase/tests/security.sql` tiene fixtures de membresía anteriores
-a la jerarquía actual y requiere actualización antes de volver a declararse
-aprobada. Los resultados previos a ese cambio no se extrapolan a esta versión.
+La [prueba SQL de RF20](../../tests/rf20-sql.test.mjs) aplica las migraciones
+pertinentes en PostgreSQL local (PGlite) con identidades de prueba. Verifica
+AC01 y AC06 dentro de ese alcance; no verifica OAuth, PostgREST ni el entorno
+de producción.
