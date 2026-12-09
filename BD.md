@@ -165,3 +165,9 @@ Continúa el aviso preexistente de **protección contra contraseñas filtradas d
 en Auth según el plan: [guía oficial](https://supabase.com/docs/guides/auth/password-security#password-strength-and-leaked-password-protection).
 Los índices recién creados pueden aparecer como «sin uso» hasta que haya tráfico;
 no eliminarlos solo por ese aviso inicial: [explicación del advisor](https://supabase.com/docs/guides/database/database-linter?lint=0005_unused_index).
+
+## Escalabilidad y evidencia (criterio 9)
+
+Las nueve versiones del historial seguían coincidiendo con `supabase/migrations/` en la revisión de solo lectura del 9 de diciembre de 2026. Se conserva `discount_requests_inbox_idx` y los índices de asociación; no se aplicó ninguna migración. El [diagnóstico y las comparativas](docs/validacion/ejecucion-rubrica.md#criterio-9-escalabilidad-de-base-de-datos) separan métricas agregadas de Supabase, volúmenes sintéticos hasta 100 000 filas en PGlite y cuatro invariantes de concurrencia en PostgreSQL nativo. Los presupuestos de SQL locales (100 ms para paginadas y 200 ms para críticas, p95) son referencias, no SLA de la aplicación ni promesa de usuarios concurrentes.
+
+Reproducción: `npm run test:db-scale` para la línea base anterior y `npm run test:db-growth` para la matriz ampliada. El workflow `validate` publica JSON, CSV y planes de su ejecución corta. La prueba opcional de PostgreSQL nativo usa binarios locales, un clúster descartable y dos conexiones de trabajo observadas; nunca apunta al servidor alojado.

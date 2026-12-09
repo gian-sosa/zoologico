@@ -287,3 +287,94 @@ En la primera traza móvil de Inicio, la solicitud de la segunda fotografía com
 En las comprobaciones puntuales de la infraestructura publicada, ambas rutas de scripts de Analytics y Speed Insights respondieron HTTP 200 con JavaScript. El catálogo devolvió HTTP 200 JSON en la revisión bb7f6ef, X-Vercel-Cache: MISS y Cache-Control: public, max-age=0. Un MISS observado no describe una tasa de aciertos.
 
 **Resultado de evaluación:** se demuestra el presupuesto, la separación de rutas, la mejora del directorio con catálogos grandes y la consistencia concurrente local. La medición de campo de AC02 y la capacidad objetivo de AC05 siguen abiertas; las 500 VU de staging y la exploración hasta 2000 no se ejecutaron.
+
+## Criterio 9: escalabilidad de base de datos
+
+**Base:** `8a35484`, con el criterio 8 ya fusionado. La [especificación](spec-rubrica.md#criterio-9-escalabilidad-de-base-de-datos) precede las pruebas. No se cambiaron contratos de aplicación, configuraciones ni esquema remoto. Se separan tres fuentes: metadatos agregados de la base operativa, volumen sintético bajo PGlite y solapamientos controlados en PostgreSQL nativo.
+
+### Esquema efectivo y consultas críticas
+
+| Flujo | Evidencia en migraciones y esquema | Lectura medible |
+| --- | --- | --- |
+| Mesa de Partes | UUID, FK de titular, ruta única de adjunto, estados `uploading/received`, trigger transaccional de cuota y RLS administrativa. `discount_requests_inbox_idx` indexa estado y fecha, sin el desempate UUID. | Consulta del store: solo `received`, fecha e ID descendentes, OFFSET de 50 y conteo exacto. Cursor alternativo de fecha + UUID; una comparación SQL, no una nueva interfaz. |
+| Libro de Reclamaciones | Clave única de idempotencia, hash y comprobaciones sobre JSON; código/identidad única; RLS y grants por columnas. | Bandeja por `sequence_number` único; recuperación de un reintento por `submission_key`; cola de correo pendiente por fecha y límite 50, invocada por script administrativo. |
+| Fauna y recintos | Slug y número únicos; asociaciones con PK de dos columnas y FK; publicación protegida por RLS; RPC de lectura agrega JSON y RPC de escritura hace cambios/versiones y auditoría en una transacción. | Lectura completa real, resumen exploratorio de 50, ficha, relaciones por especie y recinto, recinto por número. Una fila de EXPLAIN para el RPC no equivale a una fila leída. |
+| Personal y auditoría | PK de membresía, unicidad de correo y de administrador general; invitaciones y auditoría restringidas al servidor, triggers de activación/protección y bloqueos de fila. | Membresía por PK; consultas diagnósticas de auditoría reciente y por actor (no se presentan como funciones públicas existentes). |
+
+**Supabase 17.11, región São Paulo, plan Free.** Confirmados los nueve identificadores de migraciones, diez relaciones públicas de alcance con RLS activa y los índices de consulta efectiva. Punto de observación en UTC del 9 de diciembre de 2026: `max_connections=60`, tres reservadas a superusuario, cinco conexiones cliente y ningún bloqueo de tipo Lock visible en ese instante. Esto no determina el límite de Supavisor, del API, los recursos contratados o la capacidad sostenida. Las métricas privadas no se difundieron: solo conteos, bytes, nombres de esquema/índice y atributos de objetos. `pg_stat_statements` mostró 633 entradas y 84 455 llamadas acumuladas, sin leer ni exportar SQL, parámetros, usuarios o registros; no atribuir el agregado al tráfico de una consulta o a una hora específica. El índice de Mesa de Partes registraba 350 escaneos acumulados. `n_live_tup` es una estimación, no un conteo exacto.
+
+**Advisors.** Rendimiento: dos FK sin índice en tablas pequeñas de personal, y cero escaneos registrados para el índice inverso de recintos. Se conserva: soporta la consulta por recinto en escala y la FK, y no se elimina un índice por baja actividad. Seguridad: dos tablas de personal con RLS sin política cliente (denegación por diseño); el Advisor marca políticas dirigidas al rol `authenticated`, que también puede existir para una sesión anónima. Para las bandejas, la condición adicional de membresía se comprobó con roles sintéticos; el aviso genérico no es evidencia de lectura indebida. También hubo aviso de protección de contraseñas filtradas: fuera de este criterio; no se cambiaron autenticación ni configuraciones. Los resultados son una observación, no una certificación de seguridad. [Advisors de Supabase](https://supabase.com/docs/guides/database/database-advisors).
+
+### Metodología y reproducción
+
+- Línea base original: `npm run test:db-scale`, 1 000 y 25 000 solicitudes. Versión ampliada: `npm run test:db-growth`. CI ejecuta `DB_GROWTH_SMOKE=1`: 1 000 filas, tres muestras por consulta e invariantes de paginación/RLS, sin umbral temporal bloqueante. Para un destino distinto use `DB_GROWTH_DIR`. No se utilizan URLs ni credenciales de producción.
+- PGlite 17.5, migraciones versionadas completas, fixture de administración vigente y sin red. Cinco documentos por titular sintético, 80 % recibidos; fechas repetidas cada siete filas, reclamos en tres estados (5 % pendientes). El volumen principal mide 1k/5k/10k/25k/50k/100k de solicitudes, reclamaciones y eventos sintéticos de personal. Fauna añade hasta 25k especies sintéticas y sus relaciones; recintos añade 900 respetando la numeración máxima 999 y el catálogo inicial. El sistema no adquiere 100k recintos ni se implica que ese volumen descrito exista en producción. Los fixtures no rebajan RLS, restricciones ni cuotas durante la medición; el arranque compartido instala su identidad General sintética y vuelve a activar el trigger antes de las pruebas. No se siembran archivos reales ni se envían correos.
+- `ANALYZE`, calentamiento por consulta y 20 mediciones en serie por nivel (p95 de rango más cercano). `EXPLAIN (ANALYZE, BUFFERS, FORMAT JSON)` con el planificador por defecto; se exportan tiempos de planificación/ejecución, índices, tipos de escaneo, filas y bloques. Las filas examinadas se aproximan por nodos de escaneo; el plan externo de una función puede ser opaco. Sin latencia de red, PostgREST, colas o caché CDN. Los tamaños de catálogo comparan JSON generado localmente sin compresión; no son bytes transferidos por HTTP. [EXPLAIN](https://www.postgresql.org/docs/17/using-explain.html).
+- Páginas de 50: primera, aproximadamente 30 % y 80 % de registros visibles. El ancla preexistente del cursor excluye el coste de buscarla mediante OFFSET: sirve para navegación secuencial, no para saltar directamente a una página. El ensayo contrasta identidades de filas para cada posición y recorre el prefijo del snapshot sin duplicados ni omisiones (todo el fixture en CI); no garantiza igualdad al recibir inserciones en medio del recorrido. El conteo exacto se separa; una consulta de 51 filas solo informa si queda otra página, no reemplaza el total exacto mostrado. [PostgreSQL: LIMIT/OFFSET](https://www.postgresql.org/docs/17/queries-limit.html).
+- PostgreSQL nativo 17.12: `C9_PG_BIN=/ruta/bin C9_PG_DRIVER=/ruta/node_modules/pg node scripts/verify-db-native-concurrency.mjs informe.json`. Driver `pg` local separado, no se agrega a las dependencias del producto. Puede usar socket Unix local; si el entorno lo impide, `C9_PG_LOOPBACK=1` usa TCP privado 127.0.0.1 y contraseña aleatoria efímera. Dos sesiones de trabajo y una observadora con `pg_blocking_pids`; aislamiento READ COMMITTED, esquema real (se excluyen dos migraciones de contenido no necesarias para estas carreras). No es una medición de throughput. Los hashes y resultados exactos se guardan en el JSON portable.
+
+### Integridad verificada
+
+| Caso paralelo | Resultado PostgreSQL nativo |
+| --- | --- |
+| Reintento de reclamación | Una fila; ambos resultados recuperan el mismo código; la misma clave con contenido distinto se rechaza. No se midió envío ni doble entrega de correo. |
+| Cuota de Mesa de Partes | La décima solicitud se confirma, la undécima se rechaza (`P0001`); quedan diez filas y contador 10. |
+| Versión de catálogo | El segundo cambio con la versión anterior recibe `40001`; versión final 2 y auditoría coherente, incluyendo creación. |
+| Revocación frente a invitación | El administrador revocado no termina de invitar (`42501`); cero invitaciones y una revocación registrada. |
+
+La prueba automatizada en PGlite también verifica cuatro perfiles: General/administrador pueden leer ambas bandejas; colaborador/visitante no leen ninguna. Ninguno de los cuatro en consultas directas recibe especies no publicadas por las tablas expuestas. Las suites SQL heredadas siguen probando relaciones, privacidad y RF20.
+
+### Trazabilidad y decisiones
+
+| Atributo / escenario | RF y aceptación | Evidencia |
+| --- | --- | --- |
+| AC01 / EQ-01 | RF11, RF16, RF23, RF27–RF31; C9-CA1/CA5 | RLS, roles del fixture, RPC de personal, SQL heredado y ensayo nativo. |
+| AC02 / EQ-02 | RF03–RF05, RF16; C9-CA2–CA4 | Planes de consulta y tamaños del catálogo; no sustituye el LCP/INP del criterio 8. |
+| AC05 / EQ-05 | RF05, RF16, RF21–RF24; C9-CA2–CA4/CA6 | Volumen hasta 100k de filas sintéticas; no sustituye VU, capacidad de Supabase ni staging. |
+| AC06 / EQ-06 | RF15–RF24; C9-CA3/CA5 | Deduplificación, cuotas, relaciones, conflicto de versión y orden estable. |
+
+Ante crecimiento real, medir latencia y saturación con métricas agregadas antes de cambiar la arquitectura. Si suben conexiones o aparecen tiempos de espera, comparar pool directo, sesión o transacción en [Supavisor](https://supabase.com/docs/guides/database/supavisor); si CPU/memoria sostienen el problema, evaluar escalamiento vertical; si aumentan lecturas satisfechas sin consistencia inmediata, evaluar réplica; si retención/volumen y planes lo justifican, revisar particionamiento. No habilitar estos mecanismos por el solo resultado sintético.
+
+### Resultados de laboratorio y dictamen
+
+**Paginación profunda y conteo (p95, ms)**
+
+| Filas por bandeja | Mesa OFFSET | Mesa cursor | Reclamos OFFSET | Reclamos cursor | Mesa conteo exacto |
+| --- | --- | --- | --- | --- | --- |
+| 1 000 | 0,852 | 0,384 | 0,561 | 0,242 | 0,480 |
+| 5 000 | 3,545 | 0,308 | 1,855 | 0,214 | 2,069 |
+| 10 000 | 19,366 | 0,370 | 3,730 | 0,225 | 3,555 |
+| 25 000 | 36,916 | 0,288 | 14,447 | 0,209 | 12,345 |
+| 50 000 | 96,286 | 0,275 | 19,610 | 0,316 | 16,034 |
+| 100 000 | 200,184 | 0,330 | 41,802 | 0,253 | 32,307 |
+
+*Nota.* PGlite, 20 muestras por consulta. Páginas de 50 al 80 % de filas visibles. El cursor se compara con un ancla conocida; no incluye el salto por OFFSET ni sustituye el conteo exacto. Ambas variantes devolvieron los mismos IDs bajo los filtros ensayados.
+
+
+**Coste de catálogo completo frente a proyección**
+
+| Especies totales (con semillas) | Recintos | Relaciones | RPC completo p95 (ms) | RPC JSON (MiB) | Proyección de 50 p95 (ms) | Proyección de 50 (bytes) |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1057 | 957 | 1321 | 46,092 | 2,13 | 0,224 | 4859 |
+| 5057 | 957 | 6321 | 222,501 | 9,58 | 0,225 | 4859 |
+| 10057 | 957 | 12571 | 505,518 | 18,89 | 0,202 | 4859 |
+| 25057 | 957 | 31321 | 1 259,712 | 46,83 | 0,229 | 4859 |
+
+*Nota.* La proyección es una alternativa exploratoria; devuelve 50 resúmenes, no todas las fichas ni recintos. El tamaño de una ficha sintética fue de 2261 bytes en la proyección de detalle. El catálogo queda fijo en los dos niveles siguientes, que aumentan las bandejas y auditoría.
+
+
+**Cola de correo: índice parcial experimental a 100 000 reclamaciones**
+
+| Variante | p95 (ms) | Escaneo | Filas examinadas aprox. | Mediana insertar 500 (ms) |
+| --- | --- | --- | --- | --- |
+| Índices actuales | 23,113 | Limit, Sort, Seq Scan | 100000 | 11,358 |
+| Índice parcial experimental | 0,098 | Limit, Index Scan | 50 | 12,045 |
+
+*Nota.* La cola contiene 5 % de pendientes. El índice local ocupó 128 KiB; la inserción tuvo siete muestras con rollback, comparación descriptiva sin p95. Es una mejora de la consulta en laboratorio, no una migración aprobada. La cola actual quedó debajo del presupuesto de 200 ms.
+
+
+**Lectura de la prueba.** A 100 000 solicitudes, la primera página dio p95 0,255 ms y la intermedia 23,082 ms. La página profunda con OFFSET superó 100 ms y recorrió una parte amplia de la bandeja; el cursor equivalente pasó a 0,330 ms y el plan eligió el índice real sin forzarlo. El conteo exacto añadió hasta 32,307 ms; adelantar 51 filas informa si hay más pero no ofrece el total. La primera referencia histórica registró mediana 30,009 ms en OFFSET 12 500 con 25 000 filas; no se compara esa posición con el 80 % de visibles de la nueva matriz como si fuera el mismo escenario.
+
+**Decisión.** El cursor es la primera opción si crecen las bandejas: especificar navegación hacia delante/atrás, anclas, refresco frente a inserciones y total exacto antes de cambiar el store. Para fauna, priorizar resumen paginado y ficha por separado preservando búsqueda, recintos, caché y autorización; la serialización completa ya supera 200 ms en el nivel de 5000 especies sintéticas. No cambiar el contrato actual para sustituir todas las fichas por un resumen. No se agrega el índice de pendientes por una carga hipotética: la consulta no rompe su presupuesto, el proyecto tenía una estimación de cero reclamos vivos y el índice aumenta espacio y mantenimiento. La evidencia conserva planes y un candidato cuantificado para reevaluar.
+
+**Cobertura del criterio.** Se demostró el comportamiento SQL ante hasta 100 000 filas, las rutas de acceso de los índices, el coste de proyecciones y el resultado bajo conflictos reales de dos sesiones. Quedan sin acreditar capacidad sostenida, tiempos productivos bajo carga, límites efectivos del pool/API y la campaña de VU de AC05. No se modificaron los datos ni las políticas de producción.

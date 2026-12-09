@@ -131,3 +131,18 @@ los resultados y trazabilidad; (6) publicar y revisar los checks.
 | C8-CA6 | Mantener `validate`, suites/regresiones previas, evidencias JSON/HTML y trazabilidad; observar Vercel solo con autorización de lectura. No cambiar configuración ni desplegar a producción. |
 
 **Diseño y tareas, en orden:** (1) guardar línea base con build Vite, navegador y fixture local; (2) probar si la segunda imagen del carrusel se descarga incluso con movimiento reducido y revisar CSS/JS estáticos; (3) instrumentar el directorio y verificar que se mantengan acceso a todos los resultados, filtro y navegación; (4) aislar el backend HTTP en loopback y preparar la matriz de perfiles k6 sin ejecutarlos fuera del laboratorio; (5) añadir controles rápidos al CI, contrastar antes/después y registrar telemetría y límites disponibles. Los umbrales de campo permanecen en AC02 y AC05. Si una métrica local se degrada, se reporta aunque no bloquee CI.
+
+## Criterio 9: escalabilidad de base de datos
+
+**Objetivo.** Validar crecimiento de PostgreSQL con las migraciones y roles reales, sin modificar Supabase alojado ni exponer contenido privado. Relaciona AC01/EQ-01 (RLS), AC02/EQ-02 (coste de lectura, no métricas del navegador), AC05/EQ-05 (crecimiento SQL, no VU), AC06/EQ-06 (integridad y concurrencia).
+
+| Aceptación | Contrato verificable |
+| --- | --- |
+| C9-CA1 | Reconciliar historial y catálogo efectivo de Supabase, Advisor y métricas agregadas de solo lectura; no recuperar filas privadas, texto SQL, credenciales ni usuarios reales. Documentar lo no accesible. |
+| C9-CA2 | Reutilizar todas las migraciones versionadas y el fixture jerárquico. Medir 1k/5k/10k/25k/50k/100k cuando lo permita la entidad; conservar límite de 999 recintos y cuotas/triggers/políticas. Separar tiempo de semilla, tamaños, proyecciones, planes y recursos. |
+| C9-CA3 | Comparar primera/intermedia/profunda, OFFSET y cursor equivalente, conteo y proyecciones; comprobar integridad del recorrido con fechas repetidas en snapshot fijo. No cambiar contratos UI/API por una comparación teórica. |
+| C9-CA4 | Calentar y medir planes reales sin forzar tipo de escaneo. Capturar bytes, bloques, filas, índices, p50 y p95 donde haya suficientes muestras. Referencias iniciales en laboratorio: p95 ≤100 ms paginadas, ≤200 ms consultas críticas; no un SLA ni bloqueo CI. |
+| C9-CA5 | Validar roles y preservación de restricciones. Si el entorno permite PostgreSQL nativo, usar sesiones independientes para observar bloqueos y resultados de cuota, idempotencia, catálogo y personal. Si no, declarar el alcance de instancia única. |
+| C9-CA6 | Aceptar cambios efectivos solo si el plan a volumen razonable y sus costes sustentan el beneficio; no suprimir índices, ni aplicar DDL remoto. CI mantiene `validate` y suites previas, publica JSON/CSV/planes de muestra. |
+
+**Diseño y tareas.** Registrar la línea base legada y revisar repositorios. Crear fixture reproducible con estados y fechas repetidos y scopes explícitos; usar semillas internas de prueba, no datos remotos. Ejecutar pares comparables de SQL bajo los roles correspondientes y medir la alternativa de índice para una consulta existente solo si el plan lo justifica. Evaluar por separado la cola de correo, bandejas, RPC de catálogo y auditoría. Integrar controles deterministas, registrar límites de staging/producción, justificar decisiones y entregar PR sin fusionar.

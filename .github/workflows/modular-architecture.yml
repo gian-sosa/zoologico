@@ -63,6 +63,18 @@ jobs:
         run: npm run test:scale:backend
         env:
           SCALE_SMOKE: '1'
+      - name: Verificar crecimiento y paginación SQL en PGlite
+        run: npm run test:db-growth
+        env:
+          DB_GROWTH_SMOKE: '1'
+      - name: Conservar estadísticas y planes SQL de escalabilidad
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: evidencia-escalabilidad-criterio-9
+          path: artifacts/db-scale/
+          if-no-files-found: warn
+          retention-days: 30
       - name: Instalar Chromium para las pruebas de interfaz
         run: npx playwright install --with-deps chromium
       - name: Comprobar directorio con 50 a 1000 registros sintéticos
