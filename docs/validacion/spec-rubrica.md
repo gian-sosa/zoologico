@@ -146,3 +146,17 @@ los resultados y trazabilidad; (6) publicar y revisar los checks.
 | C9-CA6 | Aceptar cambios efectivos solo si el plan a volumen razonable y sus costes sustentan el beneficio; no suprimir índices, ni aplicar DDL remoto. CI mantiene `validate` y suites previas, publica JSON/CSV/planes de muestra. |
 
 **Diseño y tareas.** Registrar la línea base legada y revisar repositorios. Crear fixture reproducible con estados y fechas repetidos y scopes explícitos; usar semillas internas de prueba, no datos remotos. Ejecutar pares comparables de SQL bajo los roles correspondientes y medir la alternativa de índice para una consulta existente solo si el plan lo justifica. Evaluar por separado la cola de correo, bandejas, RPC de catálogo y auditoría. Integrar controles deterministas, registrar límites de staging/producción, justificar decisiones y entregar PR sin fusionar.
+
+## Criterio 10: configuración de dominio, DNS y CDN
+
+**Objetivo.** Acreditar con lecturas verificables el dominio y alojamiento realmente utilizados, sin modificar DNS, seguridad, despliegues, contratos ni proveedores. Separar el plano DNS (Cloudflare) del plano de entrega HTTP (Vercel) si la evidencia lo confirma.
+
+| Aceptación | Contrato verificable |
+| --- | --- |
+| C10-CA1 | Inventariar dominios/configuración autorizada y contrastar la delegación, registros web y TTL con al menos tres resolutores públicos cuando estén disponibles. Registrar DNSSEC/CAA y distinguir ausencia de error. |
+| C10-CA2 | Las cuatro variantes raíz/www y HTTP/HTTPS convergen en HTTPS del host principal; conservar ruta y consulta de prueba, sin bucles. Verificar rutas internas, ficha pública conocida y un destino QR acreditado según su alcance. |
+| C10-CA3 | Validar cadena y nombre TLS de ambos hosts mediante conexión real, registrar vigencias y cabeceras sin activar políticas nuevas. Hacer verificación de navegador público por separado, sin credenciales ni escrituras. |
+| C10-CA4 | Obtener un JS, un CSS y una imagen referenciados por el HTML publicado. Corroborar identidad de CDN, estados, tipos, encabezados y tamaños sin forzar aciertos o invalidaciones. No inferir cobertura multirregional a partir de nombres del borde. |
+| C10-CA5 | Automatizar solo GET/lecturas acotadas, con plazos, destinos fijos, pruebas unitarias sin red y resultados JSON/Markdown. Extender smoke posterior al despliegue preservando `validate` y el smoke existente; resolver transitorios como evidencia parcial. |
+
+**Diseño y tareas:** (1) baseline y configuración de solo lectura; (2) rutas HTTPS y DNS públicos; (3) certificado y entrega en un solo punto de observación; (4) pruebas de navegación/canónicas sin inicio de sesión; (5) controles deterministas, artefacto y documentación. La evidencia HTTP no reemplaza auditoría de caché del criterio 11. No publicar identificadores de sesión, cookies, credenciales, ni hacer pruebas de carga.
