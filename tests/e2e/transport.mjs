@@ -131,7 +131,7 @@ export function transport({ db, objects, sessions, service, anonymous }) {
         const [,publicRead,bucket,encoded] = match
         const key = encoded ? decodeURIComponent(encoded) : ''
         const object = bucket+'/'+key
-        if (req.method === 'GET' && publicRead && bucket === 'nosotros' && objects.has(object)) {
+        if (req.method === 'GET' && publicRead && ['nosotros','species-media'].includes(bucket) && key.endsWith('.webp') && objects.has(object)) {
           res.setHeader('content-type','image/webp')
           return res.end(objects.get(object))
         }
