@@ -191,10 +191,11 @@ test('C7 · explorar permite ampliar el texto base al 200 %', async ({ page, zoo
   const search = page.getByRole('searchbox', { name: 'Buscar por nombre o número' })
   await expect(search).toBeVisible()
   // Solo simula el ajuste de tamaño de texto raíz. No es zoom nativo ni certificación WCAG.
-  const scale = await page.evaluate(() => {
+  const scale = await page.evaluate(async () => {
     const root = document.documentElement
     const initial = parseFloat(getComputedStyle(root).fontSize)
-    root.style.fontSize = `${initial * 2}px`
+    root.style.setProperty('font-size', `${initial * 2}px`, 'important')
+    await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))
     return { initial, scaled: parseFloat(getComputedStyle(root).fontSize) }
   })
   await search.fill('Alpaca')
