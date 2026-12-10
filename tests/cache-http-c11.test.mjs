@@ -78,19 +78,20 @@ const privateResponse = (response, status) => {
 
 test('C11-CA3: catálogo público canónico con s-maxage=60, directo y rewrite de Vercel', async () => {
   const { handle, operations, published } = fixture()
-  for (const path of ['/api/fauna', '/api/index?__route=fauna']) {
+  for (const path of ['/api/fauna', '/api/index?__route=fauna', '/api/fauna?__route=fauna']) {
     const response = await request(handle, path)
     assert.equal(response.statusCode, 200)
     assert.equal(cache(response), policy)
     assert.equal(response.headers.get('vary'), 'Authorization')
+    assert.equal(response.headers.get('x-catalog-cache-policy'), 'public-60')
     assert.deepEqual(response.data, published)
   }
-  assert.deepEqual(operations.reads, [{ p_admin: false }, { p_admin: false }])
+  assert.deepEqual(operations.reads, [{ p_admin: false }, { p_admin: false }, { p_admin: false }])
 })
 
 test('C11-CA3: contexto administrativo, cookie, autorización y recarga son privados', async () => {
   const { handle, operations, published, internal } = fixture()
-  for (const path of ['/api/fauna?admin=1', '/api/index?__route=fauna&admin=1']) {
+  for (const path of ['/api/fauna?admin=1', '/api/index?__route=fauna&admin=1', '/api/fauna?__route=fauna&admin=1']) {
     privateResponse(await request(handle, path), 401)
     privateResponse(await request(handle, path, { headers: { authorization: 'Bearer otro-rol-local' } }), 403)
     const authorized = await request(handle, path, { headers: token })
@@ -104,21 +105,32 @@ test('C11-CA3: contexto administrativo, cookie, autorización y recarga son priv
     ['/api/fauna', { authorization: '' }],
     ['/api/fauna?refresh=1', {}],
     ['/api/index?__route=fauna&refresh=1', {}],
+    ['/api/fauna?__route=fauna&refresh=1', {}],
+    ['/api/fauna?__route=fauna', token],
+    ['/api/fauna?__route=fauna', { cookie: 'preferencia=local' }],
+    ['/api/fauna?__route=fauna', { cookie: '' }],
+    ['/api/fauna?__route=fauna', { authorization: '' }],
   ]) {
     const response = await request(handle, path, { headers })
     privateResponse(response, 200)
     assert.deepEqual(response.data, published, path)
   }
-  assert.deepEqual(operations.reads.map(x => x.p_admin), [true, true, false, false, false, false, false, false])
+  assert.deepEqual(operations.reads.map(x => x.p_admin), [true, true, true, ...Array(11).fill(false)])
 })
 
 test('C11-CA3: las variantes de consulta no canónicas no se almacenan como claves compartidas', async () => {
   const { handle, published } = fixture()
-  for (const path of ['/api/fauna?idioma=es', '/api/fauna?admin=0', '/api/index?__route=fauna&idioma=es']) {
+  for (const path of [
+    '/api/fauna?idioma=es', '/api/fauna?admin=0', '/api/index?__route=fauna&idioma=es',
+    '/api/fauna?__route=fauna&idioma=es', '/api/fauna?__route=fauna&admin=0',
+    '/api/fauna?__route=fauna&__route=fauna', '/api/fauna?__route=fauna&__route=claims',
+    '/api/fauna?__route=claims', '/api/fauna?__route=', '/api/index?__route=fauna&__route=fauna',
+  ]) {
     const response = await request(handle, path)
     assert.equal(response.statusCode, 200)
     assert.deepEqual(response.data, published)
     assert.equal(cache(response), 'no-store', path)
+    assert.equal(response.headers.get('x-catalog-cache-policy'), 'no-store-noncanonical')
   }
 })
 
