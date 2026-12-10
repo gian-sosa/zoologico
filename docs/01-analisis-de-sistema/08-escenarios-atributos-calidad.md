@@ -54,3 +54,5 @@ No se ejecutan estas pruebas contra producción sin permiso y datos de ensayo. `
 
 Estos escenarios complementan la aceptación funcional de los RF. Sus umbrales
 no se consideran alcanzados por pasar pruebas simuladas ni por un check de despliegue.
+
+**EQ-05 y criterio 13:** la [campaña k6](../validacion/carga-k6-c13.md) mostró la viabilidad de 500 VU durante 120 s en loopback con datos sintéticos. Se mantienen los objetivos y las condiciones del escenario de staging; la medición local no verifica por sí sola Vercel ni Supabase alojados.

@@ -400,3 +400,13 @@ La [bitácora de infraestructura](infraestructura-c10.md) aporta diagrama, roles
 | RF03–RF05; AC02/EQ-02, AC05/EQ-05 | C11-CA1/CA4/CA5/CA6 | TTL y deduplicación del frontend, recursos observados, medidas de loopback y diagnóstico Vercel. No se deduce rendimiento de campo ni capacidad productiva. |
 | RF11, RF16, RF20, RF22–RF24; AC01/EQ-01, AC06/EQ-06 | C11-CA2/CA3/CA4 | Revisión e invalidación local tras guardar, origen no-store protegido, pruebas de variantes y Storage, RLS conservada. |
 | AC01, AC02, AC05 y AC06 | C11-CA5/CA6 | Ensayos repetibles, artefactos y CI sin cargas ni purgas remotas. |
+
+## Criterio 13: pruebas de carga con k6
+
+[Metodología y resultados](carga-k6-c13.md) · [Especificación previa](spec-rubrica.md#criterio-13-pruebas-de-carga-con-k6).
+
+| Atributo / RF | Aceptación | Evidencia |
+| --- | --- | --- |
+| AC05 / EQ-05, RF01–RF05 | C13-CA2/3/4 | Etapas de k6, 500 VU por 120 s aprobados en laboratorio y 1000 VU en escalón corto; 1500 alcanzados e interrumpidos, 2000 no ejecutados. |
+| AC01 / EQ-01, AC06 / EQ-06, RF15–RF24 | C13-CA1/2/4 | Aislamiento, controles de presupuesto y pruebas funcionales de escritura independientes. |
+| AC02 / EQ-02, AC05 / EQ-05 | C13-CA3/5 | Métricas HTTP por nivel/grupo, modelo de caché, reporte de recursos y CI smoke. No mide LCP/INP ni capacidad en producción. |

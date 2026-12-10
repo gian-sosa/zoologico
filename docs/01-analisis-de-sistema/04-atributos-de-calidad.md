@@ -66,3 +66,7 @@ La [bitácora del criterio 8](../validacion/ejecucion-rubrica.md#criterio-8-esca
 ### Evidencia de persistencia bajo crecimiento (criterio 9)
 
 La [ejecución y matriz del criterio 9](../validacion/ejecucion-rubrica.md#criterio-9-escalabilidad-de-base-de-datos) relacionan AC01/EQ-01 con RLS y jerarquía administrativa, AC02/EQ-02 con planes y transferencia potencial, AC05/EQ-05 con volúmenes SQL y AC06/EQ-06 con idempotencia, cuotas y control transaccional. Las mediciones sintéticas no verifican el SLA productivo ni la campaña k6 del criterio 13.
+
+### Evidencia k6 de AC05 (criterio 13)
+
+Se conserva la meta de 500 VU y los umbrales de EQ-05. En el [laboratorio aislado](../validacion/carga-k6-c13.md#resultados-observados-escalera-ac05-exploración), 500 VU en 120 s de meseta aprobaron con p95 10,85 ms, errores técnicos 0 % y checks 100 %. Se aprobaron 1000 VU en un escalón exploratorio corto; 1500 se alcanzaron de forma parcial y el ejecutor detuvo la corrida por recursos. 2000 no se ejecutaron. La capacidad productiva no queda acreditada.

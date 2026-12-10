@@ -1,0 +1,126 @@
+// Envoltura de laboratorio: no acepta host, URL o credenciales de usuario.
+import assert from 'node:assert/strict'
+import { spawn, execFile } from 'node:child_process'
+import { randomBytes } from 'node:crypto'
+import { createWriteStream } from 'node:fs'
+import { mkdir, readFile, writeFile, appendFile } from 'node:fs/promises'
+import { release, totalmem, availableParallelism } from 'node:os'
+import { join, resolve } from 'node:path'
+import { promisify } from 'node:util'
+import { startLab } from './k6-lab-server.mjs'
+
+const [profile, output, ...extra]=process.argv.slice(2)
+const budget={
+  smoke:[1,55], baseline:[5,95], load:[500,475], stress:[2000,635], spike:[500,160],
+  soak:[50,970], 'soak-short':[50,235], ac05:[500,475], expansion:[2000,650],
+  ...Object.fromEntries([1,5,50,100,250,500,1000,1500,2000].map(n=>['explore-'+n,[n,170]])),
+}
+assert.ok(!extra.length && Object.hasOwn(budget,profile) && output,'Uso: node scripts/run-k6-c13.mjs PERFIL CARPETA')
+const [maxVus,maxSeconds]=budget[profile]
+const cacheEnabled=process.env.LAB_NO_CACHE!=='1'
+const dataBudget=11_000_000_000
+const limits={maxVus,maxSeconds,maxRequests:Math.min(700_000,maxVus*maxSeconds+100),maxBytes:dataBudget}
+const dir=resolve(output)
+await mkdir(dir,{recursive:true})
+const binary=process.env.K6_BINARY??'k6'
+const exec=promisify(execFile)
+const env={PATH:process.env.PATH,LANG:'C.UTF-8',K6_NO_USAGE_REPORT:'true',GOMAXPROCS:'3'}
+const {stdout:k6Version}=await exec(binary,['version'],{env,timeout:8000})
+let commit=null
+try{commit=(await exec('git',['rev-parse','HEAD'],{timeout:5000})).stdout.trim()}catch{/* sin historial */}
+const secret=randomBytes(24).toString('hex')
+const startedAt=new Date().toISOString()
+const run={profile,startedAt,commit,k6:k6Version.trim(),maxVus,maxSeconds,limits,cacheEnabled,
+  system:{os:process.platform,release:release(),arch:process.arch,cpusAvailable:availableParallelism(),totalMemoryBytes:totalmem(),
+    generatorGomaxprocs:3,network:'loopback 127.0.0.1, generador y sistema comparten máquina; sin CDN/servicios reales'},
+  fromOrigin:true,exitCode:null,recovery:null}
+function sanitizeError(error){return (error?.message??String(error)).replaceAll(secret,'[efímero]').slice(0,250)}
+async function processInfo(pid){
+  try {
+    const [st,status]=await Promise.all([readFile('/proc/'+pid+'/stat','utf8'),readFile('/proc/'+pid+'/status','utf8')])
+    const fields=st.slice(st.lastIndexOf(') ')+2).split(' ')
+    return {cpuTicks:Number(fields[11])+Number(fields[12]),rssBytes:1024*Number(/VmRSS:\s+(\d+)/.exec(status)?.[1]??0)}
+  }catch{return null}
+}
+async function networkInfo(){
+  try{
+    const line=(await readFile('/proc/net/dev','utf8')).split('\n').find(x=>/^\s*lo:/.test(x))
+    const values=line?.split(':')[1].trim().split(/\s+/).map(Number)
+    return values?{loopbackRxBytes:values[0],loopbackTxBytes:values[8]}:null
+  }catch{return null}
+}
+let lab, child, timer, stopper, blockingReason
+let spacing=0
+const resources=join(dir,'resources.jsonl')
+await writeFile(resources,'')
+const sample=async (force=false)=>{
+  if(spacing&&!force)return
+  spacing++
+  try{
+    const stats=lab?.stats()
+    const generator=child?.pid?await processInfo(child.pid):null
+    const labInfo={...await processInfo(process.pid),usage:stats??null}
+    await appendFile(resources,JSON.stringify({at:new Date().toISOString(),elapsedSec:(Date.now()-Date.parse(startedAt))/1000,
+      generator,lab:labInfo,system:await networkInfo()})+'\n')
+    if(child && (stats?.externalBlocked>0 || (generator?.rssBytes??0)+(labInfo.rssBytes??0)>3_200_000_000 ||
+       stats?.requests>maxVus*maxSeconds+100||stats?.bytes>dataBudget)){
+      blockingReason='aislamiento o presupuesto de recursos excedido'
+      child.kill('SIGINT')
+    }
+  } finally{spacing--}
+}
+try{
+  lab=await startLab({secret,cacheEnabled,maxRequests:limits.maxRequests,maxBytes:limits.maxBytes})
+  const labUrl=new URL(lab.origin)
+  assert.equal(labUrl.hostname,'127.0.0.1')
+  assert.equal(labUrl.protocol,'http:')
+  assert.ok(labUrl.port && labUrl.pathname==='/')
+  const request=(path)=>fetch(labUrl.origin+path,{headers:{'x-totorilla-lab':secret},redirect:'error',signal:AbortSignal.timeout(5000)})
+  const before=await request('/__c13_lab')
+  const meta=await before.json()
+  assert.equal(meta.lab,'totorilla-c13-local')
+  assert.match(meta.asset,/^\/assets\/[\w.-]+\.js$/)
+  const fauna=await request('/api/fauna?refresh=1')
+  const sampleData=await fauna.json()
+  assert.equal(fauna.status,200)
+  assert.ok(sampleData.species.some(x=>x.slug==='alpaca')&&sampleData.enclosures.length>0)
+  run.preflight={lab:meta.lab,asset:meta.asset,species:sampleData.species.length,enclosures:sampleData.enclosures.length,externalBlocked:lab.stats().externalBlocked}
+  assert.equal(run.preflight.externalBlocked,0)
+  run.labBefore=lab.stats()
+  await writeFile(join(dir,'run.json'),JSON.stringify(run,null,2)+'\n')
+  const log=createWriteStream(join(dir,'console.log'),{mode:0o600})
+  child=spawn(binary,['run','--no-color','--out','csv='+join(dir,'timeseries.csv.gz'),'tests/load/lab-c13.k6.js'],{
+    env:{...env,LAB_PORT:labUrl.port,LAB_KEY:secret,LAB_PROFILE:profile,LAB_SUMMARY:join(dir,'summary.json')},
+    stdio:['ignore','pipe','pipe'],
+  })
+  child.stdout.pipe(log,{end:false});child.stderr.pipe(log,{end:false})
+  timer=setInterval(()=>void sample().catch(()=>{}),2000)
+  stopper=setTimeout(()=>{blockingReason='plazo máximo del ejecutor';child.kill('SIGINT')},maxSeconds*1000)
+  let killTimer
+  const result=await new Promise((resolve,reject)=>{
+    child.once('error',reject)
+    child.once('close',(code,signal)=>resolve({code,signal}))
+    killTimer=setTimeout(()=>{if(child.exitCode===null)child.kill('SIGKILL')},(maxSeconds+8)*1000)
+  })
+  clearTimeout(killTimer)
+  log.end()
+  run.exitCode=result.code??1
+  run.signal=result.signal
+  run.stoppedBy=blockingReason??null
+  run.labAfter=lab.stats()
+  const recovered=await request('/api/fauna?refresh=1')
+  run.recovery={http:recovered.status,species:(await recovered.json()).species.length}
+  if(run.recovery.http!==200||run.labAfter.externalBlocked!==0)run.exitCode=run.exitCode||1
+  await sample(true)
+} catch(error){
+  run.exitCode=run.exitCode||1
+  run.runnerError=sanitizeError(error)
+  console.error(run.runnerError)
+} finally {
+  clearTimeout(stopper); clearInterval(timer)
+  await lab?.close()
+  run.finishedAt=new Date().toISOString()
+  await writeFile(join(dir,'run.json'),JSON.stringify(run,null,2)+'\n')
+  console.log(JSON.stringify({profile,exitCode:run.exitCode,preflight:run.preflight,recovered:run.recovery,reason:run.stoppedBy??run.runnerError}))
+}
+process.exitCode=run.exitCode

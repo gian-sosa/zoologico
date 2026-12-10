@@ -85,6 +85,29 @@ jobs:
           path: artifacts/cache/local/
           if-no-files-found: warn
           retention-days: 30
+      - name: Instalar k6 verificado para el smoke aislado
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          curl --fail --silent --show-error --location --max-time 45 --retry 1 \
+            https://github.com/grafana/k6/releases/download/v1.3.0/k6-v1.3.0-linux-amd64.tar.gz \
+            --output k6-v1.3.0-linux-amd64.tar.gz
+          echo '84d26fc1f7bc03e02f2e016b3b1b20c032e05dfe461fca82de4e3a6ebe72ddbd  k6-v1.3.0-linux-amd64.tar.gz' | sha256sum -c -
+          tar -xzf k6-v1.3.0-linux-amd64.tar.gz
+      - name: Smoke k6 de un usuario en el laboratorio
+        env:
+          K6_BINARY: ${{ runner.temp }}/k6-v1.3.0-linux-amd64/k6
+        run: |
+          node scripts/run-k6-c13.mjs smoke artifacts/c13/smoke
+          python3 scripts/report-k6-c13.py artifacts/c13 --out artifacts/c13/informe
+      - name: Conservar evidencia k6 aislada
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: evidencia-carga-criterio-13
+          path: artifacts/c13/
+          if-no-files-found: warn
+          retention-days: 30
       - name: Instalar Chromium para las pruebas de interfaz
         run: npx playwright install --with-deps chromium
       - name: Comprobar directorio con 50 a 1000 registros sintéticos
