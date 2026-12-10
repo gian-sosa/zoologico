@@ -92,7 +92,9 @@ def row(run_id, profile, group, stats):
     return {'corrida':run_id, 'perfil':profile, 'grupo':group,
             'p50_ms':p50 if p50 is not None else latency('med'),
             **{f'p{p}_ms':latency(f'p({p})') for p in (90,95,99)},
-            'peticiones':count, 'peticiones_por_s':val(reqs, 'rate'),
+            'media_ms':latency('avg'), 'maximo_ms':latency('max'),
+            'peticiones':count, 'peticiones_por_s_global_k6':val(reqs, 'rate'),
+            'bytes_recibidos':val('data_received','count'), 'bytes_enviados':val('data_sent','count'),
             'errores':val('http_req_failed', 'passes'), 'tasa_de_error':val('http_req_failed', 'rate'),
             'checks_ok':val('checks', 'passes'), 'checks_fallidos':val('checks', 'fails'),
             'tasa_de_checks_ok':val('checks', 'rate'), 'iteraciones':val('iterations', 'count'),
@@ -113,7 +115,7 @@ def time_series(path, start, end, warnings):
                 raise ValueError('faltan columnas metric_name, metric_value o timestamp')
             for item in reader:
                 key = item.get('metric_name')
-                if key not in ('vus', 'http_reqs', 'http_req_duration', 'http_req_failed'):
+                if key not in ('vus', 'lab_active_vus', 'http_reqs', 'http_req_duration', 'http_req_failed'):
                     continue
                 tm, value = timestamp(item.get('timestamp')), numeric(item.get('metric_value'))
                 if tm is None or value is None or value < 0:
@@ -122,7 +124,7 @@ def time_series(path, start, end, warnings):
                     start = tm
                 bucket = int(max(0, tm-start)//width)*width
                 bin_ = bins[bucket]
-                if key == 'vus':
+                if key in ('vus','lab_active_vus'):
                     bin_[0] = max(bin_[0] or 0, value)
                     peak = max(peak or 0, value)
                     extras = item.get('extra_tags') or ''
