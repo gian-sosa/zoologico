@@ -23,6 +23,31 @@ Se puede seleccionar un perfil de laboratorio explícito por su nombre, nunca un
 
 Fuentes consultadas: [Grafana k6: umbrales](https://grafana.com/docs/k6/latest/using-k6/thresholds/), [salida CSV](https://grafana.com/docs/k6/latest/results-output/real-time/csv/), [política de pruebas de carga de Vercel](https://vercel.com/kb/guide/what-s-vercel-s-policy-regarding-load-testing-deployments) y [recomendación de staging de Supabase](https://supabase.com/docs/guides/deployment/going-into-prod).
 
+## Modo opcional de presentación
+
+Desde la raíz del repositorio, en una **terminal interactiva de Linux o WSL**, con las dependencias del proyecto y k6 instalados, y la utilidad `script` de util-linux disponible:
+
+```sh
+LAB_NATIVE_SUMMARY=1 node scripts/run-k6-c13.mjs explore-50 artifacts/c13/demo-50
+python3 scripts/report-k6-c13.py artifacts/c13/demo-50
+```
+
+Para los otros escalones, usar `explore-500` o `explore-1000` con una carpeta nueva. El modo visual rechaza perfiles que exceden 1000 VU y carpetas ya existentes. Los perfiles históricos y sus resultados se conservan, no se vuelven a evaluar aquí. Sin la variable (o con un valor distinto de `1`), se conserva la salida clásica sin colores en `console.log`.
+
+k6 dibuja directamente el progreso y el resumen compacto con **THRESHOLDS**, **TOTAL RESULTS**, **HTTP**, **EXECUTION** y **NETWORK**. No se hace una segunda corrida para obtener el resumen. Del mismo ensayo se guardan `run.json`, `summary.json`, `timeseries.csv.gz`, `resources.jsonl` y `console.log` (diagnóstico y resumen C13 original por fase). El exportador existente genera JSON, CSV, HTML y Markdown sin modificar las evidencias crudas. El resumen nativo agrega los valores de toda la corrida; para el dictamen de una meseta se usa el informe por fase. La sesión visual completa (progreso, colores, resumen nativo y diagnóstico) también se conserva automáticamente en `terminal-nativa.log`.
+
+**Windows:** CMD y PowerShell nativos no ofrecen el `/proc` de Linux que usa el lanzador para CPU, memoria y loopback. El modo visual se rechaza antes de iniciar el laboratorio: abrir una distribución WSL y ejecutar allí con las versiones Linux de Node y k6. No se cambia ni se desactiva ninguna protección para habilitarlo.
+
+**Regresión local** (Linux/WSL con `script` y Python 3; no se incorporó al pipeline):
+
+```sh
+python3 scripts/verify-k6-c13-presentation.py artifacts/c13/verificacion-presentacion
+```
+
+La regresión compara el mismo perfil en ambos modos (por defecto smoke; añade `explore-50` como segundo argumento para usar 50 VU), verifica configuración y umbrales, monitoreo real, transcripción ANSI con progreso y resumen nativo, esquema y contenido de evidencias, recuperaciones HTTP 200 y rechazos previos a la carga. Es una comprobación de equivalencia del modo, no una medición de capacidad ni una sustitución de los resultados históricos. Referencia del formato visual: [Grafana k6: resumen de fin de prueba](https://grafana.com/docs/k6/latest/results-output/end-of-test/).
+
+Verificación en Linux: los dos modos aprobaron con k6 v1.3.0 en smoke (14 solicitudes por modo) y k6 v2.4.0 en `explore-50` (847 solicitudes en clásico y 848 en nativo). El número de iteraciones puede variar ligeramente en un escenario de duración fija; la configuración, los umbrales y el formato de las evidencias se mantuvieron. La ejecución en WSL es la alternativa documentada para Windows; estas corridas se verificaron en Linux.
+
 ## Resultados observados: escalera, AC05, exploración
 
 | Perfil | VU objetivo | Meseta programada | GET medidos en meseta | p95 (ms) | Errores técnicos / checks | Dictamen |

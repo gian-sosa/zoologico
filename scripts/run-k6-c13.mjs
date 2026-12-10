@@ -2,10 +2,10 @@
 import assert from 'node:assert/strict'
 import { spawn, execFile } from 'node:child_process'
 import { randomBytes } from 'node:crypto'
-import { createWriteStream } from 'node:fs'
-import { mkdir, readFile, writeFile, appendFile } from 'node:fs/promises'
-import { release, totalmem, availableParallelism } from 'node:os'
-import { join, resolve } from 'node:path'
+import { constants, createWriteStream } from 'node:fs'
+import { mkdir, readFile, writeFile, appendFile, unlink, copyFile, lstat, mkdtemp, rm } from 'node:fs/promises'
+import { release, totalmem, availableParallelism, tmpdir } from 'node:os'
+import { dirname, join, resolve } from 'node:path'
 import { promisify } from 'node:util'
 import { startLab } from './k6-lab-server.mjs'
 
@@ -17,11 +17,48 @@ const budget={
 }
 assert.ok(!extra.length && Object.hasOwn(budget,profile) && output,'Uso: node scripts/run-k6-c13.mjs PERFIL CARPETA')
 const [maxVus,maxSeconds]=budget[profile]
+const nativeSummary=process.env.LAB_NATIVE_SUMMARY==='1'
+if(nativeSummary){
+  assert.ok(maxVus<=1000,'El modo de presentación admite como máximo 1000 VU.')
+  assert.equal(process.platform,'linux','El modo de presentación requiere WSL/Linux para conservar el monitoreo de /proc.')
+  assert.ok(process.stdout.isTTY && process.env.TERM!=='dumb','El modo de presentación requiere una terminal interactiva.')
+  assert.ok((await processInfo(process.pid))?.rssBytes>0 && await networkInfo(),
+    'El modo de presentación requiere métricas de proceso y loopback de /proc.')
+}
 const cacheEnabled=process.env.LAB_NO_CACHE!=='1'
 const dataBudget=11_000_000_000
 const limits={maxVus,maxSeconds,maxRequests:Math.min(700_000,maxVus*maxSeconds+100),maxBytes:dataBudget}
 const dir=resolve(output)
-await mkdir(dir,{recursive:true})
+if(nativeSummary && process.env.C13_TTY_RECORDER!=='1'){
+  // Wrap the runner, not k6: the runner still samples and stops the real k6 PID.
+  const existing=await lstat(dir).catch(error=>{if(error.code!=='ENOENT')throw error})
+  assert.ok(!existing,'EEXIST: usa una carpeta nueva para no sobrescribir evidencias.')
+  const temporary=await mkdtemp(join(tmpdir(),'totorilla-c13-tty-'))
+  const transcript=join(temporary,'terminal.log')
+  try{
+    const terminal=spawn('script',['-qefc','exec "$C13_NODE" "$C13_RUNNER" "$C13_PROFILE" "$C13_DIR"',transcript],{
+      stdio:'inherit',
+      env:{...process.env,SHELL:'/bin/sh',C13_TTY_RECORDER:'1',
+        C13_NODE:process.execPath,C13_RUNNER:resolve(process.argv[1]),C13_PROFILE:profile,C13_DIR:dir},
+    })
+    const code=await new Promise((resolve,reject)=>{
+      terminal.once('error',error=>reject(new Error('No se pudo ejecutar script de util-linux para registrar la consola.',{cause:error})))
+      terminal.once('close',code=>resolve(code??1))
+    })
+    if(code===0 || await lstat(join(dir,'run.json')).then(()=>true,()=>false)){
+      await copyFile(transcript,join(dir,'terminal-nativa.log'),constants.COPYFILE_EXCL)
+    }
+    process.exitCode=code
+  }finally{
+    await rm(temporary,{recursive:true,force:true})
+  }
+  process.exit(process.exitCode)
+}
+if(nativeSummary){
+  // Never truncate previous results, even when the caller supplies an existing path.
+  await mkdir(dirname(dir),{recursive:true})
+  await mkdir(dir)
+}else await mkdir(dir,{recursive:true})
 const binary=process.env.K6_BINARY??'k6'
 const exec=promisify(execFile)
 const env={PATH:process.env.PATH,LANG:'C.UTF-8',K6_NO_USAGE_REPORT:'true',GOMAXPROCS:'3'}
@@ -50,6 +87,8 @@ async function networkInfo(){
   }catch{return null}
 }
 let lab, child, timer, stopper, blockingReason
+const summaryPath=join(dir,'summary.json')
+const bridge=join(dir,'.native-summary.jsonl')
 let spacing=0
 const resources=join(dir,'resources.jsonl')
 await writeFile(resources,'')
@@ -89,11 +128,17 @@ try{
   run.labBefore=lab.stats()
   await writeFile(join(dir,'run.json'),JSON.stringify(run,null,2)+'\n')
   const log=createWriteStream(join(dir,'console.log'),{mode:0o600})
-  child=spawn(binary,['run','--no-color','--out','csv='+join(dir,'timeseries.csv.gz'),'tests/load/lab-c13.k6.js'],{
-    env:{...env,LAB_PORT:labUrl.port,LAB_KEY:secret,LAB_PROFILE:profile,LAB_SUMMARY:join(dir,'summary.json')},
-    stdio:['ignore','pipe','pipe'],
+  const presentationArgs=nativeSummary
+    ? ['--summary-mode=compact','--log-format=json','--console-output',bridge]
+    : ['--no-color']
+  child=spawn(binary,['run',...presentationArgs,'--out','csv='+join(dir,'timeseries.csv.gz'),'tests/load/lab-c13.k6.js'],{
+    env:{...env,LAB_PORT:labUrl.port,LAB_KEY:secret,LAB_PROFILE:profile,LAB_SUMMARY:summaryPath,
+      ...(nativeSummary?{LAB_NATIVE_SUMMARY:'1'}:{})},
+    stdio:['ignore',nativeSummary?'inherit':'pipe','pipe'],
   })
-  child.stdout.pipe(log,{end:false});child.stderr.pipe(log,{end:false})
+  child.stdout?.pipe(log,{end:false})
+  child.stderr.pipe(log,{end:false})
+  if(nativeSummary)child.stderr.pipe(process.stderr,{end:false})
   timer=setInterval(()=>void sample().catch(()=>{}),2000)
   stopper=setTimeout(()=>{blockingReason='plazo máximo del ejecutor';child.kill('SIGINT')},maxSeconds*1000)
   let killTimer
@@ -103,8 +148,26 @@ try{
     killTimer=setTimeout(()=>{if(child.exitCode===null)child.kill('SIGKILL')},(maxSeconds+8)*1000)
   })
   clearTimeout(killTimer)
-  log.end()
+  let summaryError
+  if(nativeSummary){
+    try{
+      const records=(await readFile(bridge,'utf8')).trim().split('\n').map(line=>JSON.parse(line))
+      const summaries=records.filter(record=>record.msg?.startsWith('C13_SUMMARY '))
+      assert.equal(summaries.length,1,'No se recibió un resumen C13 único de k6.')
+      const {report,plain}=JSON.parse(summaries[0].msg.slice('C13_SUMMARY '.length))
+      assert.equal(JSON.parse(report).lab.profile,profile)
+      await writeFile(summaryPath,report,{flag:'wx'})
+      for(const record of records.filter(record=>record!==summaries[0]))log.write(JSON.stringify(record)+'\n')
+      log.write(plain)
+      await unlink(bridge)
+    }catch{
+      summaryError='No se pudo conservar el resumen JSON original de k6; revisar el registro de la corrida.'
+      log.write(summaryError+'\n')
+    }
+  }
+  await new Promise((resolve,reject)=>{log.once('error',reject);log.end(resolve)})
   run.exitCode=result.code??1
+  if(summaryError){run.runnerError=summaryError;run.exitCode=run.exitCode||1}
   run.signal=result.signal
   run.stoppedBy=blockingReason??null
   run.labAfter=lab.stats()
