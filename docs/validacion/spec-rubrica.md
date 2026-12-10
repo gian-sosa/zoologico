@@ -175,3 +175,17 @@ los resultados y trazabilidad; (6) publicar y revisar los checks.
 | C11-CA6 | Diagnóstico real de CDN exclusivamente con GET públicos limitados y una variante refresh fija. Sin purga ni escritura de producción. Publicar JSON/CSV/Markdown, pruebas deterministas y evidencia; conservar `validate`. |
 
 **Orden de trabajo:** inspeccionar y capturar línea de base; ensayar carreras y contrato HTTP; corregir únicamente los comportamientos demostrados; medir capas y explicar presupuesto de frescura para un cliente activo. Priorizar coherencia sin invalidaciones remotas ni cambios de proveedor. Los destinos versionados son la política para recursos de un año; no se promueve HTML ni rutas públicas estables a ese TTL.
+
+## Criterio 13: pruebas de carga con k6
+
+**Objetivo:** contrastar AC05/EQ-05 con p95 <2000 ms, error técnico <1 % y checks >99 % en 500 VU sostenidos, en laboratorio. Perfiles hasta 2000 VU son exploratorios y solo se ejecutan tras aprobar el nivel anterior y verificar recursos. No se prueba capacidad de Vercel, Cloudflare ni Supabase alojados.
+
+| Aceptación | Contrato verificable |
+| --- | --- |
+| C13-CA1 | Destino exclusivo: servidor efímero del repositorio en 127.0.0.1 y handshake sintético. Sin destino configurable externo ni redirects, credenciales, proxy externo ni servicios productivos; fijar presupuestos de tiempo, solicitudes y bytes. |
+| C13-CA2 | Reutilizar build React y backend real con datos sintéticos/migraciones; distinguir HTML HTTP de renderizado y caché modelada de CDN. Los caminos canónico y refresh se miden por separado; las escrituras, si se prueban, van en una campaña aislada y acotada. |
+| C13-CA3 | Smoke, baseline, load, stress, spike y soak; rampas y mesetas con fase etiquetada. Conservar planes del C8 e indicar perfiles cortos de exploración separados. Umbrales por fase y controles de aborto después del calentamiento. |
+| C13-CA4 | Ejecutar k6 real y escalar solo tras comprobar las métricas y recursos del nivel anterior. Conservar fallos, recuperación, consumo y máximo VU observado vs. aprobado/sostenido. No sustituir una ausencia de medición por estimación. |
+| C13-CA5 | Reportar percentiles directos por grupo, errores, VU/tiempo, invocaciones al origen y uso de recursos; salida JSON/CSV/MD/HTML y tablas. CI solo smoke y `validate` intacto. |
+
+Línea base de comparación: C8 HTTP Node local con dependencias inyectadas, C9 pruebas SQL de escala en PGlite y concurrencia nativa, C11 medida de caché aislada y HIT público puntual. No son mediciones k6 equivalentes. Metodología: iniciar el laboratorio y verificar conectividad/aislamiento por corrida, medir con rutas fijas, y cerrar el entorno al terminar. El driver, origen y generador pueden compartir la misma máquina: reportar ese límite y cualquier falta de telemetría por componente.
