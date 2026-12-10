@@ -7,7 +7,7 @@ import { assetsInProduction } from './verify-public-domain.mjs'
 const base='https://www.zoototorilla.lat'
 const out=process.env.CACHE_REPORT_DIR??'artifacts/cache/public'
 const waitExpiry=process.env.CACHE_OBSERVE_EXPIRY==='1'
-const fields=['x-vercel-cache','x-vercel-id','cache-control','age','date','content-encoding','content-type','etag','vary','x-release-sha']
+const fields=['x-vercel-cache','x-vercel-id','cache-control','age','date','content-encoding','content-type','etag','vary','x-release-sha','x-catalog-cache-policy']
 const samples=[]
 let total=0
 async function bodyAtMost(response){
@@ -76,10 +76,10 @@ const result={at:new Date().toISOString(),scope:'Solo GET públicos; no sesiones
     'Age y estados pueden variar con tráfico externo. Un intento tras 65 s no garantiza que la misma entrada haya expirado sin tráfico.',
     'En el borde se puede ocultar s-maxage en la cabecera enviada al cliente. El diagnóstico no prueba una purga ni el TTL transcurrido exacto.']}
 const md=['# Tomas públicas de caché C11',result.at,environment,'',
-  '| Muestra | Recurso | HTTP | Estado Vercel | Age (s) | Cache-Control |','| --- | --- | --- | --- | --- | --- |',
-  ...samples.map(x=>'| '+[x.label,x.path,x.http??'—',x.headers?.['x-vercel-cache']??'—',x.headers?.age??'—',x.headers?.['cache-control']??'—'].join(' | ')+' |'),
+  '| Muestra | Recurso | HTTP | Estado Vercel | Age (s) | Cache-Control | Política del origen | Revisión |','| --- | --- | --- | --- | --- | --- | --- | --- |',
+  ...samples.map(x=>'| '+[x.label,x.path,x.http??'—',x.headers?.['x-vercel-cache']??'—',x.headers?.age??'—',x.headers?.['cache-control']??'—',x.headers?.['x-catalog-cache-policy']??'—',x.headers?.['x-release-sha']??'—'].join(' | ')+' |'),
   '',...result.limitations.map(x=>'- '+x),''].join('\n')
-const csv=['label,path,http,x-vercel-cache,age,ms',...samples.map(x=>[x.label,x.path,x.http??'',x.headers?.['x-vercel-cache']??'',x.headers?.age??'',x.ms.toFixed(2)].join(',')),''].join('\n')
+const csv=['label,path,http,x-vercel-cache,age,ms,catalog-cache-policy,release-sha',...samples.map(x=>[x.label,x.path,x.http??'',x.headers?.['x-vercel-cache']??'',x.headers?.age??'',x.ms.toFixed(2),x.headers?.['x-catalog-cache-policy']??'',x.headers?.['x-release-sha']??''].join(',')),''].join('\n')
 await mkdir(out,{recursive:true})
 await Promise.all([
   writeFile(join(out,'cache-publico.json'),JSON.stringify(result,null,2)+'\n'),

@@ -23,11 +23,18 @@ export function catalogController(resolve) { return async function handler(req,r
     // El GET público siempre usa actor=null: las cookies no personalizan su contenido.
     // Vercel rechaza almacenar respuestas con Vary: Cookie.
     res.setHeader('Vary','Authorization')
-    // Solo la clave canónica es compartida; se admite su rewrite interno de Vercel.
-    const canonical=(url.pathname==='/api/fauna' && !url.search)
-      || (url.pathname==='/api/index' && url.searchParams.size===1 && url.searchParams.get('__route')==='fauna')
-    if(canonical && req.headers.authorization===undefined && req.headers.cookie===undefined) {
+    // Vercel puede conservar el pathname público y añadir el selector del rewrite,
+    // o entregar el pathname de destino. Solo se admite el selector exacto y único.
+    const rewritten=(url.pathname==='/api/fauna' || url.pathname==='/api/index')
+      && url.searchParams.size===1 && url.searchParams.get('__route')==='fauna'
+    const canonical=(url.pathname==='/api/fauna' && !url.search) || rewritten
+    const credentials=req.headers.authorization!==undefined || req.headers.cookie!==undefined
+    if(canonical && !admin && actor===null && !credentials) {
       res.setHeader('Cache-Control','public, max-age=0, s-maxage=60')
+      res.setHeader('X-Catalog-Cache-Policy','public-60')
+    } else {
+      // Diagnóstico acotado: solo clasificación, nunca valores de URL o credenciales.
+      res.setHeader('X-Catalog-Cache-Policy',credentials || admin ? 'no-store-credentials' : 'no-store-noncanonical')
     }
     return res.status(200).json(data)
   } catch(error) {
