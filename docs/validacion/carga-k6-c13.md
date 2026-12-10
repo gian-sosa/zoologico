@@ -25,7 +25,7 @@ Fuentes consultadas: [Grafana k6: umbrales](https://grafana.com/docs/k6/latest/u
 
 ## Modo opcional de presentación
 
-Desde la raíz del repositorio, en una **terminal interactiva de Linux o WSL**, con las dependencias del proyecto y k6 instalados, y la utilidad `script` de util-linux disponible:
+Desde la raíz del repositorio en **Linux o WSL**, con Node, k6 y una terminal interactiva con `script` (util-linux):
 
 ```sh
 LAB_NATIVE_SUMMARY=1 node scripts/run-k6-c13.mjs explore-50 artifacts/c13/demo-50
@@ -36,7 +36,15 @@ Para los otros escalones, usar `explore-500` o `explore-1000` con una carpeta nu
 
 k6 dibuja directamente el progreso y el resumen compacto con **THRESHOLDS**, **TOTAL RESULTS**, **HTTP**, **EXECUTION** y **NETWORK**. No se hace una segunda corrida para obtener el resumen. Del mismo ensayo se guardan `run.json`, `summary.json`, `timeseries.csv.gz`, `resources.jsonl` y `console.log` (diagnóstico y resumen C13 original por fase). El exportador existente genera JSON, CSV, HTML y Markdown sin modificar las evidencias crudas. El resumen nativo agrega los valores de toda la corrida; para el dictamen de una meseta se usa el informe por fase. La sesión visual completa (progreso, colores, resumen nativo y diagnóstico) también se conserva automáticamente en `terminal-nativa.log`.
 
-**Windows:** CMD y PowerShell nativos no ofrecen el `/proc` de Linux que usa el lanzador para CPU, memoria y loopback. El modo visual se rechaza antes de iniciar el laboratorio: abrir una distribución WSL y ejecutar allí con las versiones Linux de Node y k6. No se cambia ni se desactiva ninguna protección para habilitarlo.
+**PowerShell en Windows:**
+
+```powershell
+$env:LAB_NATIVE_SUMMARY = '1'
+node scripts/run-k6-c13.mjs smoke artifacts/c13/demo-powershell-1vu
+python scripts/report-k6-c13.py artifacts/c13/demo-powershell-1vu
+```
+
+En Windows se duplican las salidas de k6 hacia la terminal y los registros. k6 genera el resumen compacto; en una terminal compatible, el lanzador colorea encabezados y marcas en la copia visible, sin alterar el registro crudo. El muestreo del proceso usa la CPU y el working set de Windows; se conserva la guarda de memoria combinada. Sin `/proc/net/dev`, el volumen de red se reporta mediante las métricas de k6 y los bytes HTTP del laboratorio, no como tráfico del adaptador. Si no se puede medir memoria y CPU, no se continúa sin la protección: usa WSL/Linux. La prueba real local en PowerShell a 1 VU verificó las cinco secciones, el progreso y los reportes.
 
 **Regresión local** (Linux/WSL con `script` y Python 3; no se incorporó al pipeline):
 
