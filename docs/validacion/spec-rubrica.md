@@ -160,3 +160,18 @@ los resultados y trazabilidad; (6) publicar y revisar los checks.
 | C10-CA5 | Automatizar solo GET/lecturas acotadas, con plazos, destinos fijos, pruebas unitarias sin red y resultados JSON/Markdown. Extender smoke posterior al despliegue preservando `validate` y el smoke existente; resolver transitorios como evidencia parcial. |
 
 **Diseño y tareas:** (1) baseline y configuración de solo lectura; (2) rutas HTTPS y DNS públicos; (3) certificado y entrega en un solo punto de observación; (4) pruebas de navegación/canónicas sin inicio de sesión; (5) controles deterministas, artefacto y documentación. La evidencia HTTP no reemplaza auditoría de caché del criterio 11. No publicar identificadores de sesión, cookies, credenciales, ni hacer pruebas de carga.
+
+## Criterio 11: implementación de caché
+
+**Objetivo.** Medir y preservar la caché pública del catálogo sin servir respuestas privadas o deshacer actualizaciones recientes. Separar memoria de pestaña, navegador, Vercel CDN, origen y Storage. Cloudflare sigue siendo DNS-only; no se introduce infraestructura.
+
+| Aceptación | Contrato verificable |
+| --- | --- |
+| C11-CA1 | TTL de memoria de 60 s; deduplicación simultánea, foco/intervalo, actualización explícita y error/recuperación con reloj controlado. Una lectura anterior no reemplaza un resultado confirmado más nuevo. |
+| C11-CA2 | Guardado exitoso publica solo registros publicados en la pestaña. Una lectura automática no puede volver inmediatamente al snapshot antiguo de la CDN; una actualización pedida por el usuario no debe quedar absorbida por una lectura normal en curso. Conserva errores y fallback diferenciados. |
+| C11-CA3 | GET de fauna público y elegible como única API compartida; `no-store` para administración, cookies/autorización, refresh, escrituras, entradas fallidas y resto del router. Comprobar claves, aislamiento y contratos sin cambiar RLS. |
+| C11-CA4 | Verificar recursos realmente publicados (HTML, JS/CSS/fuente versionados, imágenes y Storage). Medios de fauna usan rutas únicas, no reescritura; descargas privadas no pasan a caché compartida de la aplicación. |
+| C11-CA5 | Medir 10/50/100 lecturas normales, frescas, tras expiración y actualización en bucle local, con p50/p95/p99, origen, repositorio y HIT. Meta ≥80 % solo para clave repetida controlada. |
+| C11-CA6 | Diagnóstico real de CDN exclusivamente con GET públicos limitados y una variante refresh fija. Sin purga ni escritura de producción. Publicar JSON/CSV/Markdown, pruebas deterministas y evidencia; conservar `validate`. |
+
+**Orden de trabajo:** inspeccionar y capturar línea de base; ensayar carreras y contrato HTTP; corregir únicamente los comportamientos demostrados; medir capas y explicar presupuesto de frescura para un cliente activo. Priorizar coherencia sin invalidaciones remotas ni cambios de proveedor. Los destinos versionados son la política para recursos de un año; no se promueve HTML ni rutas públicas estables a ese TTL.

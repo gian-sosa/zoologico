@@ -9,7 +9,8 @@ export function catalogController(resolve) { return async function handler(req,r
   if(!services) return fail(503,'El gestor de fauna todavía no está configurado.','CATALOG_NOT_READY')
   const { catalog, identity } = services
   try {
-    const admin=new URL(req.url,'https://local.invalid').searchParams.get('admin')==='1'
+    const url=new URL(req.url,'https://local.invalid')
+    const admin=url.searchParams.get('admin')==='1'
     const actor=(admin||req.method==='POST')?await identity.catalogAdmin(req.headers.authorization):null
     if(req.method==='POST') {
       if(!req.headers['content-type']?.startsWith('application/json')) return fail(415,'Se esperaba JSON.')
@@ -22,8 +23,10 @@ export function catalogController(resolve) { return async function handler(req,r
     // El GET público siempre usa actor=null: las cookies no personalizan su contenido.
     // Vercel rechaza almacenar respuestas con Vary: Cookie.
     res.setHeader('Vary','Authorization')
-    const forced=new URL(req.url,'https://local.invalid').searchParams.has('refresh')
-    if(!admin && !forced && !req.headers.authorization && !req.headers.cookie) {
+    // Solo la clave canónica es compartida; se admite su rewrite interno de Vercel.
+    const canonical=(url.pathname==='/api/fauna' && !url.search)
+      || (url.pathname==='/api/index' && url.searchParams.size===1 && url.searchParams.get('__route')==='fauna')
+    if(canonical && req.headers.authorization===undefined && req.headers.cookie===undefined) {
       res.setHeader('Cache-Control','public, max-age=0, s-maxage=60')
     }
     return res.status(200).json(data)

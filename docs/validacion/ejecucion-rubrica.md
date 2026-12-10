@@ -390,3 +390,13 @@ La [bitácora de infraestructura](infraestructura-c10.md) aporta diagrama, roles
 | C10-CA3 | HTTPS, cabeceras y ausencia observada de contenido mixto en tres vistas públicas. TLS independiente se distingue del intermediario local. |
 | C10-CA4 | Archivos del HTML real y evidencia del borde Vercel; no extrapolar geografía o ratio de caché. |
 | C10-CA5 | Script acotado, pruebas offline, diagnóstico CI y smoke productivo preservado, sin cambios de hosting ni credenciales. |
+
+## Criterio 11: implementación de caché
+
+[Política, consistencia, diagrama, evaluación y reproducción](cache-c11.md) · [Especificación previa](spec-rubrica.md#criterio-11-implementación-de-caché).
+
+| RF y atributo | Aceptación | Resultado y evidencia |
+| --- | --- | --- |
+| RF03–RF05; AC02/EQ-02, AC05/EQ-05 | C11-CA1/CA4/CA5/CA6 | TTL y deduplicación del frontend, recursos observados, medidas de loopback y diagnóstico Vercel. No se deduce rendimiento de campo ni capacidad productiva. |
+| RF11, RF16, RF20, RF22–RF24; AC01/EQ-01, AC06/EQ-06 | C11-CA2/CA3/CA4 | Revisión e invalidación local tras guardar, origen no-store protegido, pruebas de variantes y Storage, RLS conservada. |
+| AC01, AC02, AC05 y AC06 | C11-CA5/CA6 | Ensayos repetibles, artefactos y CI sin cargas ni purgas remotas. |

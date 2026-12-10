@@ -45,3 +45,4 @@ __pycache__/
 /artifacts/scale/
 /artifacts/db-scale/
 /artifacts/domain/
+/artifacts/cache/

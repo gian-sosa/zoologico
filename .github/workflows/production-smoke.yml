@@ -52,3 +52,30 @@ jobs:
             ${{ runner.temp }}/domain-c10/
           if-no-files-found: warn
           retention-days: 14
+
+  public-cache:
+    name: Diagnóstico público de caché C11
+    needs: smoke
+    # Separado para no consumir el plazo de la comprobación obligatoria.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '24'
+      - name: Observar caché pública de Vercel tras el despliegue
+        env:
+          CACHE_REPORT_DIR: ${{ runner.temp }}/cache-c11
+        run: node scripts/verify-cache-public.mjs
+      - name: Conservar toma de caché de producción
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: evidencia-cache-criterio-11
+          path: ${{ runner.temp }}/cache-c11/
+          if-no-files-found: warn
+          retention-days: 14
