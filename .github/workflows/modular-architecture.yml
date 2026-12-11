@@ -109,6 +109,7 @@ jobs:
           if-no-files-found: warn
           retention-days: 30
       - name: Instalar Chromium para las pruebas de interfaz
+        id: chromium
         run: npx playwright install --with-deps chromium
       - name: Comprobar directorio con 50 a 1000 registros sintéticos
         run: npm run test:scale:frontend
@@ -144,7 +145,7 @@ jobs:
       - name: Comprobar diseño adaptable y accesibilidad UI/UX
         run: npm run test:ux
       - name: Medir UI pública con Lighthouse (sin umbral de puntuación)
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && steps.chromium.outcome == 'success' }}
         run: npm run audit:ux
         env:
           LIGHTHOUSE_LABEL: ${{ github.sha }}
@@ -184,7 +185,7 @@ jobs:
             console.log(`- ${name}: ${metrics.map(([key, label]) => `${label} ${total[key].pct}%`).join(' · ')}`)
           }
           JS
-            echo "- No ejecuta k6 ni modifica Supabase."
+            echo "- Solo ejecuta el smoke k6 aislado de un usuario; no modifica Supabase."
           } >> "$GITHUB_STEP_SUMMARY"
 
   public-infra:
