@@ -94,10 +94,10 @@ separadas del contrato HTTP; no prueban PostgREST administrado.
 
 Node/c8 incluye todo el código JS/TS de `api/`, `server/`, `shared/` y
 `src/`, incluso archivos no cargados (`all: true`). Excluye solo pruebas
-y declaraciones de tipos. Algunos helpers de frontend cargan TypeScript
-transpilado desde URLs `data:`, que no suma ejecución atribuible al archivo
-original, y el navegador no aporta cobertura a este informe. Por ello la
-métrica amplia de líneas es conservadora. V8 solo informa ramas que
+y declaraciones de tipos. En la medición histórica anterior, algunos helpers
+de frontend cargaban TypeScript transpilado desde URLs `data:`, sin atribuir
+esa ejecución al archivo original (corregido posteriormente, ver abajo).
+El navegador no aporta cobertura a este informe. V8 solo informa ramas que
 descubre al cargar código: un porcentaje de ramas alto no implica que la
 mayoría de las ramas del producto se hayan ejecutado.
 
@@ -115,6 +115,22 @@ la mejora sin excluir pantallas, adaptadores ni otros módulos con cobertura
 baja. El siguiente paso para acercarse a las metas es atribuir la cobertura
 de React mediante instrumentación del navegador y cubrir ramas de adaptadores
 que aún solo se prueban indirectamente.
+
+### Corrección posterior del CI: atribución de TypeScript
+
+La [ejecución 111](https://github.com/gian-sosa/zoologico/actions/runs/48708150041)
+falló en Node/c8. La reproducción local pasó sus 161 pruebas, pero midió
+23,91 % de líneas/sentencias frente al piso de 26 %. El helper `importTs`
+ahora usa hooks de Node con URLs de archivo y mapas de fuentes inline:
+mantiene los dobles aislados y permite atribuir la ejecución al TS original.
+No se cambiaron el inventario, las exclusiones ni los pisos de `.c8rc.json`.
+
+Verificación local con Node **24.24.0**, igual versión mayor que CI:
+**164/164 pruebas**, **26,27 %** de líneas/sentencias, **62,68 %** de
+funciones y **84,16 %** de ramas. No es una nueva ejecución de GitHub Actions.
+El workflow también exige que la instalación de Chromium haya terminado
+correctamente antes de ejecutar Lighthouse, incluso en su ruta de diagnóstico
+tras otros fallos.
 
 ### Reproducción y fuentes para la monografía
 

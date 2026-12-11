@@ -677,21 +677,22 @@ function ManagementDashboard() {
           {/* Header & Controls */}
           <div className="flex flex-col gap-4 border-b border-border pb-6 lg:flex-row lg:items-center lg:justify-between">
             <div>
-              <div className="flex items-center gap-2">
-                <span className="rounded-md bg-blue-100 px-2 py-0.5 text-xs font-bold text-blue-800">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="rounded-lg border border-blue-200 bg-blue-50 px-2.5 py-0.5 text-xs font-bold text-blue-800">
                   Mesa de Partes Virtual
                 </span>
-                <span className="text-xs text-muted-foreground">Página {requestsPage + 1}</span>
+                {requestsTotal !== null && (
+                  <span className="rounded-full bg-muted px-2.5 py-0.5 text-xs font-semibold text-muted-foreground tabular-nums">
+                    {requestsTotal} {requestsTotal === 1 ? 'expediente' : 'expedientes'}
+                  </span>
+                )}
               </div>
-              <h2 className="mt-1 font-heading text-xl font-bold text-foreground">
+              <h2 className="mt-2 font-heading text-2xl font-semibold tracking-tight text-foreground">
                 Expedientes y solicitudes recibidas
               </h2>
-              <p className="mt-1 text-xs text-muted-foreground">
-                Documentación digital ingresada por ciudadanos e instituciones.
-              </p>
             </div>
 
-            <div className="flex flex-wrap items-center gap-3">
+            <div className="flex flex-wrap items-center gap-2.5">
               <button
                 type="button"
                 disabled={requestsLoading || requestsBusy}
@@ -699,7 +700,7 @@ function ManagementDashboard() {
                   setConfirmClearRequests(null)
                   void refreshRequests()
                 }}
-                className="inline-flex items-center gap-2 rounded-xl border border-border bg-background px-4 py-2.5 text-xs font-semibold text-foreground transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:outline-primary disabled:opacity-40"
+                className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-border bg-background px-4 py-2 text-xs font-semibold text-foreground transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:outline-primary disabled:opacity-40"
               >
                 <RefreshIcon className={`size-3.5 ${requestsLoading ? 'animate-spin' : ''}`} />
                 <span>Actualizar</span>
@@ -709,7 +710,7 @@ function ManagementDashboard() {
                 type="button"
                 onClick={handleClearRequests}
                 disabled={requests.length === 0 || requestsLoading || requestsBusy || Boolean(requestsError)}
-                className={`inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-red-600 disabled:cursor-not-allowed disabled:opacity-40 ${
+                className={`inline-flex min-h-10 items-center gap-2 rounded-xl px-4 py-2 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-red-600 disabled:cursor-not-allowed disabled:opacity-40 ${
                   confirmClearRequests
                     ? 'bg-red-600 text-white hover:bg-red-700'
                     : 'border border-red-200 bg-red-50 text-red-700 hover:bg-red-100'
@@ -718,10 +719,10 @@ function ManagementDashboard() {
                 <TrashIcon className="size-3.5" />
                 <span>
                   {requestsBusy
-                    ? 'Eliminando documentos…'
+                    ? 'Eliminando…'
                     : confirmClearRequests
-                    ? `Confirmar: borrar ${confirmClearRequests.length} documentos`
-                    : 'Eliminar documentos de esta página'}
+                    ? `Confirmar (${confirmClearRequests.length})`
+                    : 'Vaciar página'}
                 </span>
               </button>
 
@@ -730,7 +731,7 @@ function ManagementDashboard() {
                   type="button"
                   disabled={requestsBusy}
                   onClick={() => setConfirmClearRequests(null)}
-                  className="rounded-xl border border-border px-3 py-2 text-xs font-medium text-muted-foreground hover:bg-muted"
+                  className="min-h-10 rounded-xl border border-border px-3 py-2 text-xs font-medium text-muted-foreground hover:bg-muted"
                 >
                   Cancelar
                 </button>
@@ -738,8 +739,8 @@ function ManagementDashboard() {
             </div>
           </div>
 
-          {/* Search & Filters */}
-          <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          {/* Search & Count */}
+          <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div className="relative w-full max-w-md">
               <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-muted-foreground">
                 <SearchIcon className="size-4" />
@@ -748,8 +749,8 @@ function ManagementDashboard() {
                 type="search"
                 value={requestsSearch}
                 onChange={(e) => setRequestsSearch(e.target.value)}
-                placeholder="Buscar por remitente, asunto, entidad o email…"
-                className="w-full rounded-xl border border-border bg-background py-2 pl-10 pr-4 text-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
+                placeholder="Buscar por remitente, asunto o institución…"
+                className="min-h-10 w-full rounded-xl border border-border bg-background py-2 pl-10 pr-9 text-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
               />
               {requestsSearch && (
                 <button
@@ -763,15 +764,14 @@ function ManagementDashboard() {
               )}
             </div>
 
-            <p className="text-xs text-muted-foreground">
-              {filteredRequests.length} de {requests.length} cargados
-              {requestsTotal !== null && ` (${requestsTotal} en total en el sistema)`}
+            <p className="text-xs font-medium text-muted-foreground tabular-nums">
+              Mostrando {filteredRequests.length} de {requests.length}
             </p>
           </div>
 
           {/* Error & Loading Messages */}
           {requestsError && (
-            <div role="alert" className="mt-4 rounded-xl border border-red-200 bg-red-50 p-4 text-xs font-medium text-red-800">
+            <div role="alert" className="mt-4 rounded-2xl border border-red-200 bg-red-50 p-4 text-xs font-medium text-red-800">
               {requestsError}
             </div>
           )}
@@ -779,7 +779,7 @@ function ManagementDashboard() {
           {requestsLoading && (
             <div role="status" className="mt-6 flex items-center justify-center gap-2 py-8 text-sm text-muted-foreground">
               <RefreshIcon className="size-4 animate-spin text-primary" />
-              <span>Cargando expedientes de mesa de partes…</span>
+              <span>Cargando expedientes…</span>
             </div>
           )}
 
@@ -789,105 +789,123 @@ function ManagementDashboard() {
               <InboxIcon className="mx-auto size-12 text-muted-foreground/60" />
               <p className="mt-3 text-sm font-semibold text-foreground">No hay solicitudes registradas</p>
               <p className="mt-1 text-xs text-muted-foreground">
-                Cuando los ciudadanos o instituciones envíen documentos aparecerán en esta bandeja.
+                Las nuevas solicitudes aparecerán aquí automáticamente.
               </p>
             </div>
           )}
 
           {!requestsLoading && !requestsError && requests.length > 0 && filteredRequests.length === 0 && (
             <div className="mt-6 rounded-2xl border border-dashed border-border py-8 text-center text-xs text-muted-foreground">
-              No se encontraron documentos con el criterio “{requestsSearch}”.
+              Sin resultados para “{requestsSearch}”.
             </div>
           )}
 
           {/* Requests List */}
           {!requestsLoading && filteredRequests.length > 0 && (
-            <ul className="mt-6 space-y-4">
+            <ul className="mt-5 space-y-3.5">
               {filteredRequests.map((r) => {
                 const isDeleting = deletingRequestId === r.id
+                const docNum = r.document_number
+                  ? (/^n[º°]/i.test(r.document_number.trim()) ? r.document_number.trim() : `Nº ${r.document_number.trim()}`)
+                  : ''
+
                 return (
                   <li
                     key={r.id}
-                    className="relative rounded-2xl border border-border bg-background p-5 transition-all hover:border-primary/30 hover:shadow-sm"
+                    className="rounded-2xl border border-border/80 bg-background/60 p-5 transition-colors hover:border-primary/30 hover:bg-background"
                   >
                     <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-                      <div className="min-w-0 flex-1">
+                      <div className="min-w-0 flex-1 space-y-2.5">
+                        {/* Meta Badges */}
                         <div className="flex flex-wrap items-center gap-2">
-                          <span className="inline-flex items-center rounded-md bg-emerald-100 px-2 py-0.5 text-xs font-bold uppercase tracking-wider text-emerald-800">
+                          <span className="inline-flex items-center rounded-lg border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider text-emerald-800">
                             {r.document_type || 'DOCUMENTO'}
                           </span>
-                          {r.document_number && (
-                            <span className="text-xs font-mono font-medium text-muted-foreground">
-                              Nº {r.document_number}
+                          {docNum && (
+                            <span className="rounded-lg bg-muted px-2 py-0.5 font-mono text-xs font-semibold text-foreground">
+                              {docNum}
                             </span>
                           )}
-                          <span className="text-xs text-muted-foreground">·</span>
-                          <span className="text-xs text-muted-foreground flex items-center gap-1">
-                            <ClockIcon className="size-3" />
-                            Recibido: {formatDateES(r.createdAt)}
+                          <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
+                            <ClockIcon className="size-3.5" />
+                            {formatDateES(r.createdAt)}
                           </span>
                         </div>
 
-                        <h3 className="mt-2 text-base font-bold text-foreground">
-                          {r.subject}
-                        </h3>
-
-                        <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
-                          <span className="font-semibold text-foreground">{r.name}</span>
-                          {r.institution && <span>Institución: <strong className="text-foreground">{r.institution}</strong></span>}
-                          <span>Email: <span className="text-foreground">{r.email}</span></span>
-                          {r.phone && <span>Teléfono: <span className="text-foreground">{r.phone}</span></span>}
+                        {/* Subject & Sender */}
+                        <div>
+                          <h3 className="font-heading text-lg font-semibold text-foreground">
+                            {r.subject}
+                          </h3>
+                          <p className="mt-0.5 text-sm font-medium text-foreground/90">
+                            {r.name}
+                            {r.institution && (
+                              <span className="font-normal text-muted-foreground"> · {r.institution}</span>
+                            )}
+                          </p>
                         </div>
 
-                        {r.visitDate && (
-                          <div className="mt-2 inline-flex items-center gap-2 rounded-lg bg-muted px-3 py-1.5 text-xs text-muted-foreground">
-                            <span>Visita programada: <strong className="text-foreground">{formatDateES(r.visitDate)}</strong></span>
-                            {r.students && <span>· {r.students} estudiantes</span>}
-                          </div>
-                        )}
-
+                        {/* Message */}
                         {r.message && (
-                          <blockquote className="mt-3 rounded-xl border-l-2 border-primary/40 bg-muted/30 p-3 text-xs leading-relaxed text-muted-foreground italic">
+                          <p className="rounded-xl bg-muted/50 px-3.5 py-2.5 text-xs leading-relaxed text-muted-foreground">
                             “{r.message}”
-                          </blockquote>
+                          </p>
                         )}
 
-                        <div className="mt-4 flex flex-wrap items-center gap-3">
-                          {r.attachment_path && (
-                            <button
-                              type="button"
-                              disabled={downloading !== null}
-                              onClick={() => {
-                                void handleDownloadDocument(r.id, r.attachment_path!)
-                              }}
-                              className="inline-flex items-center gap-2 rounded-xl border border-primary/30 bg-primary-soft/50 px-3.5 py-2 text-xs font-semibold text-primary transition-colors hover:bg-primary-soft focus-visible:outline-2 focus-visible:outline-primary disabled:opacity-50"
+                        {/* Compact Contact & Visit Chips */}
+                        <div className="flex flex-wrap items-center gap-2 pt-0.5 text-xs">
+                          <a
+                            href={`mailto:${r.email}`}
+                            className="inline-flex items-center rounded-lg border border-border/80 bg-card px-2.5 py-1 font-medium text-foreground transition-colors hover:border-primary/40 hover:text-primary"
+                          >
+                            {r.email}
+                          </a>
+                          {r.phone && (
+                            <a
+                              href={`tel:${r.phone}`}
+                              className="inline-flex items-center rounded-lg border border-border/80 bg-card px-2.5 py-1 font-medium text-foreground tabular-nums transition-colors hover:border-primary/40 hover:text-primary"
                             >
-                              <DownloadIcon className="size-3.5" />
-                              <span>{downloading === r.id ? 'Descargando…' : 'Descargar documento PDF'}</span>
-                            </button>
+                              {r.phone}
+                            </a>
                           )}
-                          <span className="text-[11px] font-mono text-muted-foreground">
-                            ID: {r.id}
-                          </span>
+                          {r.visitDate && (
+                            <span className="inline-flex items-center rounded-lg border border-blue-200 bg-blue-50 px-2.5 py-1 font-medium text-blue-900">
+                              Visita: {formatDateES(r.visitDate)}{r.students ? ` · ${r.students} est.` : ''}
+                            </span>
+                          )}
                         </div>
                       </div>
 
-                      {/* Delete action */}
-                      <div className="shrink-0 self-end sm:self-start">
+                      {/* Actions Column */}
+                      <div className="flex shrink-0 flex-wrap items-center gap-2 self-end sm:flex-col sm:items-end sm:self-start">
+                        {r.attachment_path && (
+                          <button
+                            type="button"
+                            disabled={downloading !== null}
+                            onClick={() => {
+                              void handleDownloadDocument(r.id, r.attachment_path!)
+                            }}
+                            className="inline-flex min-h-10 items-center gap-2 rounded-xl bg-primary px-4 py-2 text-xs font-semibold text-on-primary shadow-xs transition-colors hover:bg-primary/90 focus-visible:outline-2 focus-visible:outline-primary disabled:opacity-50"
+                          >
+                            <DownloadIcon className="size-3.5" />
+                            <span>{downloading === r.id ? 'Descargando…' : 'Descargar PDF'}</span>
+                          </button>
+                        )}
+
                         {isDeleting ? (
                           <div className="flex items-center gap-2">
                             <button
                               type="button"
                               disabled={requestsBusy}
                               onClick={() => handleDeleteRequest(r.id)}
-                              className="rounded-xl bg-red-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-red-700 disabled:opacity-50"
+                              className="min-h-9 rounded-xl bg-red-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-red-700 disabled:opacity-50"
                             >
                               Confirmar
                             </button>
                             <button
                               type="button"
                               onClick={() => setDeletingRequestId(null)}
-                              className="rounded-xl border border-border px-3 py-1.5 text-xs font-medium text-muted-foreground hover:bg-muted"
+                              className="min-h-9 rounded-xl border border-border bg-card px-3 py-1.5 text-xs font-medium text-muted-foreground hover:bg-muted"
                             >
                               Cancelar
                             </button>
@@ -898,7 +916,7 @@ function ManagementDashboard() {
                             onClick={() => setDeletingRequestId(r.id)}
                             disabled={requestsBusy || requestsLoading}
                             aria-label={`Eliminar solicitud ${r.id}`}
-                            className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-card px-3 py-1.5 text-xs font-semibold text-red-600 transition-colors hover:border-red-300 hover:bg-red-50 focus-visible:outline-2 focus-visible:outline-red-600"
+                            className="inline-flex min-h-9 items-center gap-1.5 rounded-xl border border-border bg-card px-3 py-1.5 text-xs font-semibold text-muted-foreground transition-colors hover:border-red-300 hover:bg-red-50 hover:text-red-700 focus-visible:outline-2 focus-visible:outline-red-600"
                           >
                             <TrashIcon className="size-3.5" />
                             <span>Eliminar</span>

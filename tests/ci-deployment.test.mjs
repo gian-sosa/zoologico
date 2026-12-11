@@ -94,3 +94,9 @@ test('CI: acciones fijadas por SHA, privilegios mínimos y separación de valida
   assert.match(workflow, /persist-credentials: false/)
   assert.match(smoke, /node scripts\/verify-deployment\.mjs/)
 })
+
+test('CI: Lighthouse solo se ejecuta si Chromium se instaló correctamente', async () => {
+  const workflow = await readFile(new URL('../.github/workflows/modular-architecture.yml', import.meta.url), 'utf8')
+  assert.match(workflow, /id: chromium\s+run: npx playwright install --with-deps chromium/)
+  assert.match(workflow, /if: \$\{\{ !cancelled\(\) && steps\.chromium\.outcome == 'success' \}\}\s+run: npm run audit:ux/)
+})

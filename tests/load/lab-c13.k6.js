@@ -8,6 +8,7 @@ const portText = __ENV.LAB_PORT || ''
 const key = __ENV.LAB_KEY || ''
 const profile = __ENV.LAB_PROFILE || 'smoke'
 const summaryPath = __ENV.LAB_SUMMARY || 'c13-k6-summary.json'
+const nativeSummary = __ENV.LAB_NATIVE_SUMMARY === '1'
 
 if (!/^[1-9][0-9]{3,4}$/.test(portText) || Number(portText) < 1024 || Number(portText) > 65535) {
   throw new Error('LAB_PORT debe ser el puerto efímero autorizado (1024–65535).')
@@ -191,11 +192,15 @@ export function handleSummary(data) {
     lines.push(`  ${stage.phase}: ${reqs} solicitudes; p95 ${reqs > 0 && Number.isFinite(ms['p(95)']) ? ms['p(95)'].toFixed(2) + ' ms' : 'sin datos'}; errores ${pct(failed)}; checks ${pct(checks)}`)
   }
   lines.push('La campaña usa datos sintéticos; no mide capacidad de producción.')
-  return {
-    stdout: lines.join('\n') + '\n',
-    [summaryPath]: JSON.stringify({
-      ...data,
-      lab: { id: 'totorilla-c13-local', profile, timeline, mix: { pages: 5, asset: 2, cache: 2, origin: 1 }, intervalSeconds: 1 },
-    }, null, 2) + '\n',
+  const plain = lines.join('\n') + '\n'
+  const report = JSON.stringify({
+    ...data,
+    lab: { id: 'totorilla-c13-local', profile, timeline, mix: { pages: 5, asset: 2, cache: 2, origin: 1 }, intervalSeconds: 1 },
+  }, null, 2) + '\n'
+  if (nativeSummary) {
+    // The runner relays this record from --console-output; returning undefined lets k6 render natively.
+    console.log('C13_SUMMARY ' + JSON.stringify({ report, plain }))
+    return
   }
+  return { stdout: plain, [summaryPath]: report }
 }
