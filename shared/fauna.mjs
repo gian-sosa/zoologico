@@ -1,3 +1,6 @@
+import countries from './countries.json' with { type: 'json' }
+import regions from './peru.json' with { type: 'json' }
+
 export const VISIT_STATES = { available: 'Disponible para la visita', unavailable: 'Especie en cuarentena', maintenance: 'Recinto en mantenimiento', unknown: 'Disponibilidad sin verificar' }
 export const PUBLICATIONS = ['published', 'draft', 'archived']
 const slugPattern = /^[a-z0-9]+(?:-[a-z0-9]+)*$/
@@ -20,12 +23,41 @@ function list(value, label, max, transform) {
   if (!Array.isArray(value) || value.length > max) throw new Error(`Revisa ${label} (hasta ${max} elementos).`)
   return value.map(transform)
 }
-function photoLink(value, label) {
+function secureLink(value, label) {
   const link = text(value ?? '', label, 1000)
   if (!link) return ''
   const url = URL.canParse(link) ? new URL(link) : null
   if (url?.protocol !== 'https:' || url.username || url.password) throw new Error(`Usa un enlace HTTPS sin credenciales para ${label}.`)
   return url.href
+}
+function validateDistribution(input) {
+  if (input === null) return null
+  function codes(items, allowed, label) {
+    const clean = list(items, label, Object.keys(allowed).length, item => {
+      if (typeof item !== 'string' || !Object.hasOwn(allowed, item)) throw new Error(`Revisa ${label} del mapa.`)
+      return item
+    })
+    if (new Set(clean).size !== clean.length) throw new Error(`Hay duplicados en ${label}.`)
+    return clean
+  }
+  const result = {
+    countries: codes(input.countries, countries, 'los países'),
+    regions: codes(input.regions, regions, 'los departamentos'),
+    description: text(input.description ?? '', 'la descripción geográfica', 1200),
+    sourceUrl: secureLink(input.sourceUrl, 'la distribución geográfica'),
+  }
+  if (!result.countries.length) throw new Error('Elige al menos un país o quita el mapa de distribución.')
+  if (!result.sourceUrl) throw new Error('Indica la fuente de la distribución geográfica.')
+  if (result.regions.length && !result.countries.includes('PE')) throw new Error('Selecciona Perú para indicar departamentos.')
+  for (const key of ['altitudeMin', 'altitudeMax']) {
+    if (input[key] === undefined) continue
+    if (!Number.isInteger(input[key]) || input[key] < -500 || input[key] > 9000) throw new Error('Revisa la altitud en metros.')
+    result[key] = input[key]
+  }
+  if (result.altitudeMin > result.altitudeMax) throw new Error('La altitud mínima no puede superar la máxima.')
+  if (result.regions.length && input.regionalSourceUrl) result.regionalSourceUrl = secureLink(input.regionalSourceUrl, 'los departamentos')
+  if ((result.altitudeMin != null || result.altitudeMax != null) && input.altitudeSourceUrl) result.altitudeSourceUrl = secureLink(input.altitudeSourceUrl, 'la altitud')
+  return result
 }
 export function validateSpecies(raw) {
   if (!raw || typeof raw !== 'object') throw new Error('Ficha inválida.')
@@ -38,6 +70,7 @@ export function validateSpecies(raw) {
   for (const [key, max, required] of [['name',150,true],['scientificName',200,false],['tagline',300,false],['description',8000,true],['conservationStatus',250,false],['identificationNote',1500,false],['soundLabel',200,false],['imageAlt',300,false]]) result[key] = text(profile[key] ?? '', key, max, required)
   if (!['estable','casi-amenazado','vulnerable','peligro','peligro-critico','sin-determinar','domestico'].includes(profile.statusLevel)) throw new Error('Clasificación UICN inválida.')
   result.statusLevel = profile.statusLevel
+  if (profile.distribution !== undefined) result.distribution = validateDistribution(profile.distribution)
   for (const key of ['accentHex','accentSoftHex']) {
     if (!/^#[a-f0-9]{6}$/i.test(profile[key])) throw new Error('Color inválido.')
     result[key] = profile[key]
@@ -54,8 +87,8 @@ export function validateSpecies(raw) {
   result.heroImage = mediaSource(profile.heroImage)
   for (const [key, value] of [
     ['imageCredit', text(profile.imageCredit ?? '', 'el crédito de la foto', 500)],
-    ['imageSourceUrl', photoLink(profile.imageSourceUrl, 'la foto original')],
-    ['imageLicenseUrl', photoLink(profile.imageLicenseUrl, 'la licencia de la foto')],
+    ['imageSourceUrl', secureLink(profile.imageSourceUrl, 'la foto original')],
+    ['imageLicenseUrl', secureLink(profile.imageLicenseUrl, 'la licencia de la foto')],
   ]) if (value) result[key] = value
   result.soundFile = mediaSource(profile.soundFile,'audio')
   for (const key of ['imageIsPlaceholder','soundIsPlaceholder']) result[key] = profile[key] === true

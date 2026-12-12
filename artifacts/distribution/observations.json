@@ -1,0 +1,312 @@
+{
+  "Vicugna vicugna": {
+    "countries": "CL:831 AR:623 PE:548 BO:491 EC:324 DE:1",
+    "regions": "PER.4_1:324 PER.12_1:52 PER.5_1:32 PER.8_1:32 PER.22_1:26 PER.16_1:20 PER.9_1:16 PER.19_1:10 PER.2_1:8 PER.3_1:8 PER.6_1:6 PER.10_1:5 PER.20_1:3 PER.24_1:3 PER.11_1:1 PER.13_1:1",
+    "elevation": "3,500 to 5750 m",
+    "source": "https://animaldiversity.org/accounts/Vicugna_vicugna/",
+    "key": 5220192
+  },
+  "Vicugna pacos": {
+    "countries": "PE:156 DE:63 EC:46 BO:24 CL:21 US:6 GB:4 AR:3 NL:3 BR:2 AT:1 ES:1 IT:1 NO:1 NZ:1",
+    "regions": "PER.8_1:65 PER.4_1:48 PER.22_1:23 PER.12_1:4 PER.19_1:3 PER.20_1:3 PER.2_1:2 PER.3_1:2 PER.9_1:2 PER.10_1:1 PER.16_1:1 PER.18_1:1 PER.24_1:1",
+    "key": 7515593
+  },
+  "Lagidium viscacia": {
+    "countries": "PE:902 BO:594 CL:578 AR:404",
+    "regions": "PER.8_1:589 PER.4_1:91 PER.16_1:75 PER.2_1:37 PER.12_1:25 PER.15_1:14 PER.19_1:10 PER.22_1:10 PER.10_1:9 PER.5_1:9 PER.6_1:8 PER.9_1:7 PER.13_1:5 PER.3_1:5 PER.24_1:4 PER.14_1:2 PER.20_1:2",
+    "source": "https://animaldiversity.org/accounts/Lagidium_viscacia/",
+    "key": 2439834
+  },
+  "Mazama gouazoubira": {
+    "countries": "GF:2674 BR:894 AR:136 CO:99 EC:83 PE:21 BO:7 UY:3 GY:2 PY:1",
+    "regions": "PER.17_1:14 PER.18_1:4 PER.1_1:2 PER.8_1:1",
+    "source": "https://animaldiversity.org/accounts/Mazama_gouazoubira/",
+    "key": 7261375
+  },
+  "Tremarctos ornatus": {
+    "countries": "CO:1310 EC:1102 PE:86 BO:19 DE:1 VE:1",
+    "regions": "PER.20_1:26 PER.8_1:22 PER.14_1:20 PER.18_1:4 PER.17_1:3 PER.1_1:3 PER.10_1:2 PER.6_1:2 PER.12_1:1 PER.22_1:1 PER.23_1:1 PER.26_1:1",
+    "elevation": "475 to 3,658 m",
+    "source": "https://animaldiversity.org/accounts/Tremarctos_ornatus/",
+    "key": 2433401
+  },
+  "Lycalopex culpaeus": {
+    "countries": "CL:1174 EC:924 AR:796 BO:152 PE:105 CO:9",
+    "regions": "PER.8_1:20 PER.4_1:18 PER.16_1:11 PER.12_1:10 PER.22_1:10 PER.11_1:9 PER.5_1:5 PER.10_1:4 PER.15_1:3 PER.1_1:3 PER.3_1:3 PER.19_1:2 PER.2_1:2 PER.6_1:2 PER.13_1:1 PER.24_1:1 PER.9_1:1",
+    "elevation": "0 to 4500 m",
+    "source": "https://animaldiversity.org/accounts/Lycalopex_culpaeus/",
+    "key": 2434340
+  },
+  "Puma concolor": {
+    "countries": "US:7791 BR:2045 AR:1756 MX:1692 CO:666 EC:492 CL:432 CR:386 CA:346 GF:284 PE:57 BO:36 GT:33 BZ:26 PY:24 PA:23 VE:10 HN:8 GY:7 SR:5 NI:3 DE:2 LK:1",
+    "regions": "PER.18_1:33 PER.17_1:7 PER.8_1:7 PER.1_1:2 PER.22_1:2 PER.10_1:1 PER.19_1:1 PER.26_1:1 PER.2_1:1 PER.4_1:1 PER.6_1:1",
+    "source": "https://animaldiversity.org/accounts/Puma_concolor/",
+    "key": 2435099
+  },
+  "Panthera onca": {
+    "countries": "BR:2536 MX:1306 GF:665 EC:591 CO:545 CR:243 AR:215 BO:127 PE:126 GT:89 BZ:71 PA:26 SR:15 GY:11 PY:11 VE:10 NI:6 US:3 HN:1",
+    "regions": "PER.18_1:89 PER.17_1:27 PER.8_1:4 PER.1_1:2 PER.26_1:2 PER.20_1:1 PER.22_1:1",
+    "elevation": "10 to 2000 m",
+    "source": "https://animaldiversity.org/accounts/Panthera_onca/",
+    "key": 5219426
+  },
+  "Alouatta seniculus": {
+    "countries": "CO:4407 GF:1120 EC:1017 PE:290 BR:206 VE:8 BO:3 GY:3 TT:2",
+    "regions": "PER.18_1:134 PER.17_1:109 PER.23_1:27 PER.8_1:6 PER.26_1:5 BRA.1_1:2 PER.1_1:2 PER.22_1:2 ECU.22_1:1 PER.10_1:1 PER.5_1:1",
+    "source": "https://animaldiversity.org/accounts/Alouatta_seniculus/",
+    "key": 2436648
+  },
+  "Leopardus colocolo": {
+    "countries": "CL:39 BR:15 AR:2 EC:2",
+    "regions": "",
+    "source": "https://animaldiversity.org/accounts/Leopardus_colocolo/",
+    "key": 2434919
+  },
+  "Leontocebus weddelli": {
+    "countries": "PE:360 BR:244 BO:42 EC:1",
+    "regions": "PER.18_1:353 PER.8_1:4 PER.26_1:2 PER.22_1:1",
+    "key": 9530430
+  },
+  "Ateles chamek": {
+    "countries": "PE:313 BR:205 BO:41",
+    "regions": "PER.18_1:272 PER.17_1:26 PER.8_1:4 PER.23_1:3 PER.5_1:3 PER.12_1:2 BRA.4_1:1 PER.10_1:1 PER.26_1:1",
+    "source": "https://animaldiversity.org/accounts/Ateles_chamek/",
+    "key": 2436646
+  },
+  "Leopardus wiedii": {
+    "countries": "MX:523 BR:470 GF:127 CO:126 CR:67 EC:49 UY:43 HN:40 PE:32 PA:26 BZ:21 GT:21 BO:18 AR:14 PY:8 SV:7 GY:3 NI:3 VE:1",
+    "regions": "PER.18_1:20 PER.17_1:4 PER.1_1:2 PER.26_1:2 PER.8_1:2 PER.23_1:1 PER.25_1:1",
+    "source": "https://animaldiversity.org/accounts/Leopardus_wiedii/",
+    "key": 2434950
+  },
+  "Sapajus apella": {
+    "countries": "GF:2616 CO:1188 PE:807 BR:762 SR:394 BO:162 AR:95 TT:61 GY:26 EC:5 DE:1 RU:1 US:1",
+    "regions": "PER.18_1:469 PER.8_1:183 PER.17_1:122 PER.23_1:21 PER.26_1:6 PER.1_1:2 PER.10_1:1 PER.12_1:1 PER.22_1:1 PER.5_1:1",
+    "key": 7477334
+  },
+  "Saimiri boliviensis": {
+    "countries": "PE:712 BO:263 BR:105",
+    "regions": "PER.18_1:599 PER.8_1:50 PER.17_1:43 PER.10_1:10 PER.26_1:7 PER.22_1:1 PER.23_1:1 PER.9_1:1",
+    "elevation": "Sea Level to 1500 m",
+    "source": "https://animaldiversity.org/accounts/Saimiri_boliviensis/",
+    "key": 2436663
+  },
+  "Cebus capucinus": {
+    "countries": "CO:845 CR:464 PA:259 EC:99 NI:3",
+    "regions": "",
+    "elevation": "0 to 2100 m",
+    "source": "https://animaldiversity.org/accounts/Cebus_capucinus/",
+    "key": 2436637
+  },
+  "Hydrochoerus hydrochaeris": {
+    "countries": "BR:11377 AR:3550 CO:2617 BO:812 PE:589 UY:337 EC:220 GF:168 VE:85 PY:61 GY:34 SR:28 US:6 TT:4 FR:2 GB:2 PA:2 NL:1 TW:1",
+    "regions": "PER.18_1:508 PER.17_1:65 PER.23_1:4 PER.8_1:4 PER.10_1:3 PER.1_1:2 PER.26_1:2 PER.12_1:1",
+    "source": "https://animaldiversity.org/accounts/Hydrochoerus_hydrochaeris/",
+    "key": 5786666
+  },
+  "Dicotyles tajacu": {
+    "countries": "US:8393 GF:6024 MX:2926 CR:2035 BR:1879 EC:1122 CO:888 AR:266 PE:142 PA:110 BO:80 BZ:43 GT:41 PY:16 NI:9 SR:8 HN:7 GY:5 VE:5 UY:2 SV:1 TF:1 TT:1",
+    "regions": "PER.18_1:56 PER.17_1:37 PER.14_1:25 PER.8_1:7 PER.10_1:4 PER.26_1:4 PER.23_1:3 PER.1_1:2 PER.22_1:2 PER.13_1:1 PER.25_1:1",
+    "key": 2440995
+  },
+  "Lagothrix lagothricha": {
+    "countries": "CO:916 EC:913 PE:410 BR:110 US:1",
+    "regions": "PER.17_1:201 PER.8_1:98 PER.18_1:55 PER.20_1:25 PER.12_1:12 PER.26_1:9 PER.1_1:3 PER.23_1:3 PER.10_1:2 PER.22_1:2",
+    "key": 5786085
+  },
+  "Geranoaetus melanoleucus": {
+    "countries": "AR:22363 CL:22110 EC:8904 PE:8854 CO:7482 BR:2734 BO:1265 UY:518 VE:502 PY:201 BE:23 ES:5",
+    "regions": "PER.8_1:2860 PER.16_1:2121 PER.4_1:1030 PER.6_1:712 PER.1_1:368 PER.3_1:240 PER.14_1:211 PER.21_1:208 PER.15_1:193 PER.2_1:164 PER.5_1:145 PER.13_1:141 PER.12_1:118 PER.22_1:85 PER.10_1:72 PER.24_1:71 PER.9_1:41 PER.11_1:33 PER.19_1:12 PER.20_1:12 PER.23_1:9 PER.7_1:3 PER.18_1:1",
+    "key": 2480668
+  },
+  "Bubo virginianus": {
+    "countries": "US:1347269 CA:156296 MX:9573 BR:4788 AR:3380 GT:1446 CO:959 UY:950 EC:940 HN:892 VE:581 GY:416 BO:400 PY:257 BZ:235 SV:134 NI:118 GF:67 PE:49 SR:47 CL:44 IM:25 NL:11 BE:9 PF:6 GB:3 PM:3 CR:1 RU:1",
+    "regions": "PER.18_1:22 PER.6_1:11 PER.13_1:3 PER.11_1:2 PER.17_1:2 PER.1_1:2 PER.21_1:2 PER.2_1:2 PER.8_1:2 PER.4_1:1",
+    "elevation": "0 to 3352.8 m",
+    "source": "https://animaldiversity.org/accounts/Bubo_virginianus/",
+    "key": 5959118
+  },
+  "Falco peregrinus": {
+    "countries": "US:938767 SE:218718 NL:208763 CA:173832 DK:129712 FR:115199 GB:114739 NO:87608 ES:83983 AU:74625 BE:73794 DE:32700 MX:28199 TW:26673 IN:25566 PT:20795 IT:18290 ZA:16582 AR:10344 CN:9712 CR:9157 CH:9019 IE:8132 CL:7586 IL:7123 FI:6915 RU:6580 IM:6334 TR:5953 PE:5704 BR:4992 PA:4820 GR:4569 KR:4540 PL:4328 AT:4234 TH:4148 CO:4097 BZ:3461 EC:3078 CZ:2984 SV:2696 HK:2666 PR:2523 MA:2457 CU:2287 MY:2214 NP:2114 BG:1811 HN:1800 SG:1697 PH:1648 VE:1626 CY:1597 TT:1595 GT:1570 GE:1527 AW:1345 AE:1246 LK:1217 HU:1163 NI:1085 KE:1059 FK:979 ID:897 UA:866 KY:864 RO:812 BD:759 GP:698 BS:662 SN:629 GI:628 CW:627 BM:609 SK:596 MG:594 ZW:589 UY:577 OM:570 ET:558 NA:554 DO:550 TZ:546 BQ:542 DZ:496 KH:488 EE:486 BB:478 GY:469 LU:469 VN:423 PY:403 SR:401 GL:385 JP:364 AM:342 IR:338 BO:336 AZ:324 PS:315 BT:312 JM:308 GF:295 MM:292 JE:283 VI:255 KZ:253 UG:247 HR:231 LT:228 EG:219 MN:212 TN:208 PM:179 MZ:177 GG:172 ZM:172 NC:143 UM:135 PG:133 KW:130 AG:127 SA:127 AI:126 GH:117 LC:116 KG:112 GD:111 PK:111 MF:106 SX:105 NG:104 BW:102 AL:96 VU:92 MS:88 AD:87 TC:86 AO:85 MT:80 LV:79 UZ:79 CM:75 MW:75 EH:74 JO:73 LA:71 MO:69 CD:68 VC:68 TL:66 YE:64 MR:62 YT:60 BY:57 CV:54 HT:54 VG:53 GM:50 LB:46 LS:46 SI:45 RS:44 SZ:44 MQ:43 FJ:42 TJ:42 KN:36 MC:36 MD:34 DJ:33 RW:32 IQ:31 QA:31 VA:31 AX:30 BL:28 CX:27 DM:27 GW:25 CI:24 LI:23 SM:22 GA:20 LR:20 BN:19 MK:19 GN:18 SY:18 BF:17 BJ:17 IS:17 KP:17 LY:15 TG:15 SD:14 SL:14 PW:13 GQ:12 BA:11 SB:11 MP:10 CG:9 KM:9 NE:9 TD:9 AF:8 ER:8 SO:8 TM:8 BH:7 ML:7 ME:5 SJ:5 BI:3 FO:3 IO:3 XK:3 AS:2 CC:2 GU:2 SC:2 TF:2 WS:2 CF:1 MU:1 SS:1 ST:1",
+    "regions": "PER.15_1:1586 PER.4_1:763 PER.16_1:581 PER.14_1:555 PER.8_1:487 PER.11_1:281 PER.17_1:260 PER.21_1:211 PER.7_1:157 PER.13_1:108 PER.6_1:78 PER.18_1:73 PER.24_1:69 PER.12_1:57 PER.25_1:56 PER.2_1:44 PER.1_1:40 PER.22_1:39 PER.3_1:34 PER.5_1:20 PER.10_1:19 PER.23_1:17 PER.19_1:16 PER.20_1:8 PER.9_1:4 PER.26_1:3",
+    "elevation": "3600 (high)  m",
+    "source": "https://animaldiversity.org/accounts/Falco_peregrinus/",
+    "key": 2481047
+  },
+  "Dinomys branickii": {
+    "countries": "CO:38 PE:17 BR:7 BO:2 EC:2",
+    "regions": "PER.8_1:5 PER.18_1:4 PER.23_1:3 PER.12_1:2 PER.17_1:2 PER.26_1:1",
+    "source": "https://animaldiversity.org/accounts/Dinomys_branickii/",
+    "key": 2437612
+  },
+  "Phalcoboenus megalopterus": {
+    "countries": "PE:100 CL:63 BO:28 AR:15 EC:1",
+    "regions": "PER.8_1:30 PER.22_1:18 PER.4_1:15 PER.1_1:7 PER.5_1:7 PER.10_1:6 PER.12_1:6 PER.6_1:6 PER.2_1:3 PER.16_1:1 PER.3_1:1",
+    "key": 2481092
+  },
+  "Cathartes aura": {
+    "countries": "US:13222828 CA:1228904 MX:287630 CR:282348 CO:117364 PA:99995 BR:94293 CL:91684 BZ:73097 EC:61837 PE:59007 AR:53950 HN:46055 CU:45554 GT:36201 SV:25383 VE:21691 PR:20060 NI:19689 UY:12647 BO:12574 JM:12524 DO:10779 TT:9385 BS:8786 FK:7121 PY:3888 GY:3138 SR:1735 GF:899 HT:815 KY:154 SE:8 JP:5 BE:3 DK:3 NL:3 NO:3 AW:2 BB:2 CH:2 VI:2 BM:1 CW:1 ES:1 FR:1 GB:1 IT:1 KN:1 PT:1",
+    "regions": "PER.17_1:7312 PER.18_1:6540 PER.23_1:5654 PER.14_1:4863 PER.15_1:4756 PER.4_1:4423 PER.8_1:3768 PER.11_1:3299 PER.21_1:2740 PER.1_1:2724 PER.16_1:2159 PER.6_1:2069 PER.13_1:1228 PER.20_1:890 PER.25_1:775 PER.26_1:647 PER.24_1:627 PER.7_1:621 PER.10_1:550 PER.12_1:545 PER.2_1:533 PER.19_1:370 PER.22_1:189 PER.5_1:66 COL.1_2:29 PER.9_1:13 PER.3_1:8 BOL.4_1:3 BRA.4_1:3 COL.24_2:2 ECU.24_1:2 BRA.1_1:1 CHL.4_1:1",
+    "source": "https://animaldiversity.org/accounts/Cathartes_aura/",
+    "key": 2481930
+  },
+  "Oressochen melanopterus": {
+    "countries": "PE:12351 CL:9665 AR:4225 BO:2507 BE:134 NL:69 DE:10 CH:2 GB:2 FR:1 NG:1",
+    "regions": "PER.8_1:4437 PER.12_1:1800 PER.16_1:1466 PER.4_1:1460 PER.22_1:988 PER.2_1:783 PER.5_1:342 PER.20_1:252 PER.3_1:203 PER.9_1:201 PER.19_1:139 PER.24_1:106 PER.10_1:72 PER.1_1:60 PER.6_1:12 PER.15_1:11 PER.13_1:8 PER.11_1:6 PER.23_1:3 PER.18_1:1 PER.7_1:1",
+    "key": 5232422
+  },
+  "Lophonetta specularioides": {
+    "countries": "AR:36512 CL:23795 PE:6075 FK:4994 BO:2056 BE:17 GB:6 NG:2 AE:1 AQ:1 US:1",
+    "regions": "PER.4_1:1216 PER.8_1:1139 PER.12_1:1024 PER.16_1:632 PER.2_1:621 PER.22_1:517 PER.5_1:183 PER.20_1:161 PER.9_1:145 PER.19_1:125 PER.3_1:118 PER.24_1:100 PER.10_1:48 PER.13_1:27 PER.6_1:13 PER.11_1:4 PER.1_1:1 PER.23_1:1",
+    "key": 2498294
+  },
+  "Geranoaetus polyosoma": {
+    "countries": "CL:38175 AR:23429 PE:15744 EC:12926 BO:2384 FK:1743 CO:697 US:11 BR:1",
+    "regions": "PER.8_1:5012 PER.4_1:1901 PER.16_1:1851 PER.21_1:950 PER.14_1:947 PER.12_1:807 PER.22_1:676 PER.1_1:541 PER.2_1:528 PER.6_1:506 PER.13_1:353 PER.3_1:289 PER.5_1:199 PER.15_1:186 PER.10_1:173 PER.25_1:164 PER.20_1:148 PER.11_1:131 PER.24_1:130 PER.19_1:90 PER.9_1:81 PER.23_1:33 PER.7_1:6",
+    "key": 2480552
+  },
+  "Plegadis ridgwayi": {
+    "countries": "PE:24186 BO:3513 CL:2957 AR:1599 BE:426 EC:29 NL:16 FR:9 NG:1",
+    "regions": "PER.8_1:9696 PER.15_1:3495 PER.22_1:1896 PER.12_1:1877 PER.16_1:1677 PER.4_1:1201 PER.14_1:589 PER.2_1:569 PER.20_1:459 PER.6_1:417 PER.11_1:334 PER.7_1:266 PER.24_1:243 PER.5_1:225 PER.13_1:213 PER.3_1:183 PER.9_1:150 PER.21_1:127 PER.10_1:113 PER.1_1:97 PER.18_1:83 PER.19_1:83 PER.23_1:57 PER.26_1:4",
+    "key": 2480772
+  },
+  "Crax globulosa": {
+    "countries": "PE:268 CO:117 BR:76 BO:5",
+    "regions": "PER.17_1:268",
+    "key": 2482171
+  },
+  "Falco sparverius": {
+    "countries": "US:4301037 CA:435719 MX:84891 AR:73575 CL:43582 PE:33543 CO:32140 BR:25906 PR:20570 CU:20046 EC:18550 BS:12250 DO:10890 UY:10230 JM:7163 PA:5769 BO:5674 VE:5652 HN:5500 BZ:5089 CR:4742 CW:4681 GT:4439 GP:3747 VI:3164 PY:3151 AW:2671 NI:1824 HT:1810 TC:1683 MS:1479 LC:1439 SV:1156 BM:857 BQ:817 VG:734 GY:687 KY:680 AG:640 KN:548 SX:544 AI:518 MF:515 MQ:280 BL:232 DK:159 DM:150 PM:111 NL:70 BE:37 VC:29 SR:17 GD:13 GB:10 ES:9 FK:8 DE:5 GF:3 PT:2 AQ:1 BB:1 CH:1 RE:1",
+    "regions": "PER.8_1:12879 PER.15_1:4296 PER.4_1:3195 PER.16_1:2613 PER.6_1:1532 PER.14_1:1289 PER.22_1:1174 PER.1_1:1090 PER.13_1:944 PER.11_1:783 PER.2_1:623 PER.21_1:524 PER.12_1:505 PER.3_1:460 PER.5_1:359 PER.7_1:334 PER.24_1:284 PER.10_1:186 PER.9_1:119 PER.19_1:96 PER.25_1:52 PER.20_1:29 PER.23_1:26 PER.18_1:8",
+    "elevation": "0 to 3690 m",
+    "source": "https://animaldiversity.org/accounts/Falco_sparverius/",
+    "key": 9685907
+  },
+  "Ara macao": {
+    "countries": "CR:88055 PE:12925 CO:9436 BR:9137 EC:5554 VE:1667 GY:1467 GF:812 PA:667 SR:580 MX:513 BO:483 HN:331 GT:83 NL:76 BZ:56 US:27 NI:22 BE:10 AU:8 SV:7 PR:6 MV:5 TT:5 FR:4 DE:3 GP:3 TW:3 AG:2 AR:2 CW:2 IN:2 MT:2 MY:2 PT:2 VN:2 BB:1 BL:1 CA:1 ES:1 GD:1 HK:1 KY:1 SX:1 TH:1",
+    "regions": "PER.18_1:10475 PER.17_1:1720 PER.8_1:561 PER.26_1:54 PER.22_1:41 COL.1_2:28 PER.12_1:13 PER.10_1:7 PER.15_1:5 PER.1_1:4 PER.20_1:4 BRA.1_1:3 BRA.4_1:3 PER.23_1:3 BOL.4_1:1 BOL.6_1:1 ECU.17_1:1 PER.14_1:1",
+    "elevation": "1000 (high)  m",
+    "source": "https://animaldiversity.org/accounts/Ara_macao/",
+    "key": 5959227
+  },
+  "Struthio camelus": {
+    "countries": "ZA:89389 KE:17989 NA:13454 TZ:11796 BW:5001 ZW:883 AU:425 UG:304 MA:238 SZ:152 IL:123 ET:115 TD:84 MZ:66 ZM:48 CM:37 AE:36 US:35 TN:32 SS:25 DE:22 SA:20 NE:18 QA:12 AO:11 DJ:10 ER:10 NG:10 SN:10 BR:6 PT:6 SD:6 LS:5 CF:3 GH:3 MW:3 DZ:2 ES:2 NZ:2 CD:1 CN:1 CY:1 GB:1 IN:1 LY:1",
+    "regions": "",
+    "source": "https://animaldiversity.org/accounts/Struthio_camelus/",
+    "key": 2495150
+  },
+  "Psittacara erythrogenys": {
+    "countries": "US:46115 EC:8795 PE:8335 ES:2404 PR:193 CL:38 CO:4 FR:2 MX:1 NL:1 SG:1",
+    "regions": "PER.15_1:4804 PER.14_1:1007 PER.21_1:878 PER.4_1:684 PER.25_1:262 PER.6_1:137 PER.7_1:98 PER.16_1:90 PER.24_1:85 PER.13_1:75 PER.11_1:12 PER.2_1:12 PER.19_1:5 PER.12_1:3 PER.10_1:1 PER.17_1:1 PER.26_1:1",
+    "key": 2479104
+  },
+  "Ara ararauna": {
+    "countries": "BR:38507 VE:30800 PE:16637 CO:9245 EC:7059 BO:4428 US:3202 PR:2994 PA:1198 GY:854 TT:555 SR:522 PY:292 GF:162 BE:150 NL:79 CR:78 AU:39 ES:31 AR:23 DE:18 TW:17 SG:11 TH:11 GB:10 MV:10 CW:9 MX:8 IT:7 AW:6 FR:6 ID:6 BS:5 DO:4 HK:4 BB:3 VI:3 AG:2 BZ:2 CN:2 PL:2 PT:2 RE:2 SX:2 AT:1 BL:1 BQ:1 CI:1 CU:1 CZ:1 GD:1 IL:1 IN:1 KR:1 MF:1 NZ:1 OM:1 RS:1 UY:1 ZA:1",
+    "regions": "PER.18_1:11225 PER.17_1:4046 PER.8_1:1189 PER.26_1:73 PER.22_1:29 COL.1_2:12 PER.10_1:12 PER.23_1:10 PER.12_1:9 PER.20_1:8 ECU.22_1:7 BRA.4_1:4 BOL.4_1:3 PER.16_1:3 PER.11_1:2 PER.1_1:2 ECU.17_1:1 PER.15_1:1 PER.21_1:1",
+    "source": "https://animaldiversity.org/accounts/Ara_ararauna/",
+    "key": 5959231
+  },
+  "Buteo albigula": {
+    "countries": "PE:1544 CL:1472 EC:891 AR:800 CO:427 BO:136 VE:11",
+    "regions": "PER.8_1:1068 PER.1_1:99 PER.4_1:99 PER.12_1:47 PER.10_1:39 PER.6_1:31 PER.23_1:30 PER.3_1:28 PER.16_1:21 PER.21_1:20 PER.5_1:20 PER.13_1:13 PER.20_1:9 PER.19_1:5 PER.2_1:5 PER.14_1:4 PER.22_1:2 PER.9_1:2 PER.17_1:1 PER.24_1:1",
+    "key": 2480535
+  },
+  "Sarcoramphus papa": {
+    "countries": "CR:25641 BZ:12651 BR:9099 CO:7793 PE:5928 PA:5687 EC:3659 MX:2616 GT:2471 AR:1995 VE:1856 BO:1176 GY:1104 HN:1016 SR:773 GF:397 PY:325 NI:280 SV:144 CL:1 TT:1",
+    "regions": "PER.18_1:3600 PER.8_1:867 PER.17_1:585 PER.25_1:176 PER.23_1:151 PER.14_1:142 PER.21_1:140 PER.26_1:78 PER.20_1:50 PER.22_1:42 PER.1_1:29 PER.10_1:27 PER.6_1:18 PER.12_1:17 BOL.4_1:4 BRA.1_1:1 ECU.22_1:1",
+    "elevation": "1200 (high)  m",
+    "source": "https://animaldiversity.org/accounts/Sarcoramphus_papa/",
+    "key": 2481923
+  },
+  "Ara chloropterus": {
+    "countries": "BR:16046 PE:10545 GY:2948 VE:2777 CO:1967 BO:1825 PY:1446 PA:685 SR:646 EC:591 GF:528 AR:360 TT:155 HK:41 GD:16 US:14 KH:7 NL:7 DE:6 PR:6 ES:5 AU:4 SX:4 TW:4 BQ:3 CW:3 IN:3 MX:3 AE:2 CR:2 AW:1 CU:1 DO:1 GB:1 GP:1 MY:1 PT:1 RO:1 TH:1",
+    "regions": "PER.18_1:9679 PER.17_1:350 PER.8_1:303 PER.26_1:67 PER.22_1:65 PER.23_1:47 PER.10_1:14 PER.20_1:7 PER.12_1:6 BOL.4_1:3 BOL.6_1:1 BRA.1_1:1 BRA.4_1:1 PER.21_1:1",
+    "elevation": "190 to 1500 m",
+    "source": "https://animaldiversity.org/accounts/Ara_chloropterus/",
+    "key": 5959225
+  },
+  "Amazona farinosa": {
+    "countries": "CR:39108 PA:15960 PE:13956 EC:10971 CO:9518 BR:9132 BZ:9104 GT:4325 VE:3659 MX:1980 GY:1691 BO:1266 GF:1009 NI:617 SR:555 HN:238 US:15 PT:7 AW:1 GB:1",
+    "regions": "PER.18_1:10363 PER.17_1:2801 PER.8_1:247 PER.26_1:236 PER.23_1:84 PER.10_1:79 PER.22_1:78 PER.12_1:26 PER.20_1:25 PER.1_1:5 BOL.4_1:3 COL.1_2:3 PER.15_1:2 BRA.4_1:1 ECU.22_1:1 PER.5_1:1 PER.7_1:1",
+    "elevation": "290 to 1,200 m",
+    "source": "https://animaldiversity.org/accounts/Amazona_farinosa/",
+    "key": 2479606
+  },
+  "Amazona ochrocephala": {
+    "countries": "CO:36621 VE:23705 PA:12219 PE:7466 BR:5297 EC:3735 GY:1855 BO:720 TT:620 CW:283 US:269 KY:205 SR:74 CR:67 ES:52 BB:30 GF:11 PR:8 SG:7 AW:4 IT:3 VC:3 BQ:2 AE:1 BE:1 CH:1 CL:1 FR:1 GB:1 MF:1 MX:1 NL:1 PT:1",
+    "regions": "PER.18_1:5792 PER.17_1:1159 PER.8_1:262 PER.26_1:108 PER.10_1:59 PER.20_1:28 PER.23_1:17 PER.12_1:16 PER.22_1:15 PER.15_1:4 COL.1_2:2 BRA.1_1:1 BRA.4_1:1 COL.24_2:1 PER.5_1:1",
+    "elevation": "0 to 900 m",
+    "source": "https://animaldiversity.org/accounts/Amazona_ochrocephala/",
+    "key": 2479612
+  },
+  "Amazona mercenarius": {
+    "key": 2479636,
+    "countries": "CO:13434 EC:4533 PE:4096 VE:1775 BO:1040",
+    "regions": "PER.8_1:1870 PER.1_1:1220 PER.23_1:276 PER.10_1:229 PER.20_1:192 PER.12_1:148 PER.6_1:50 PER.21_1:38 PER.22_1:36 PER.5_1:16 PER.13_1:12 PER.9_1:5 PER.17_1:2 PER.14_1:1 PER.18_1:1"
+  },
+  "Amazona amazonica": {
+    "countries": "BR:24153 VE:19134 TT:15545 CO:14845 EC:6998 US:4944 GY:4079 PE:3038 SR:2342 GF:1877 GD:736 PR:704 BO:592 CW:494 BB:196 MQ:92 ES:70 PY:31 TR:18 GB:12 BE:9 AW:5 PT:5 NL:4 GP:3 SX:3 DE:2 MF:2 AE:1 BH:1 IN:1 LC:1 SG:1 VC:1 VI:1",
+    "regions": "PER.17_1:2800 PER.23_1:107 PER.26_1:82 PER.15_1:25 PER.18_1:4 COL.1_2:3 PER.1_1:3 PER.7_1:3 ECU.22_1:2 PER.14_1:2 COL.24_2:1 PER.10_1:1 PER.12_1:1 PER.20_1:1 PER.24_1:1 PER.25_1:1 PER.2_1:1",
+    "key": 2479666
+  },
+  "Pavo cristatus": {
+    "countries": "IN:474355 US:63588 LK:28483 AU:8954 ZA:7686 NP:5186 NZ:4857 TW:4380 CA:2925 ES:1744 BE:1426 GB:1412 PT:1181 FR:1095 NL:1092 DK:1037 BT:784 SG:705 DE:546 GR:469 BR:409 JP:399 TH:391 IL:369 IT:357 HR:350 AE:312 CZ:269 PL:267 VI:244 PR:240 DO:235 CU:195 PK:191 CO:166 MX:130 BS:113 IM:106 AT:102 CN:84 MA:73 TZ:70 NC:68 CW:58 IE:52 KR:51 NA:45 KY:39 AR:38 JM:35 CR:25 PS:23 MK:22 PH:20 SK:18 GF:16 KE:16 UY:16 EC:15 SX:15 BJ:14 CL:14 TR:14 BD:13 BG:13 CH:13 HK:13 MT:13 DZ:12 ZM:12 HN:11 NG:11 QA:11 RS:11 TT:11 ZW:11 GT:10 HT:10 MY:10 NO:10 VE:10 AL:9 BB:9 HU:9 MF:9 MZ:9 PE:8 RW:8 NF:7 SZ:7 AW:6 GH:6 JO:6 MU:6 TN:6 BL:5 BO:4 CY:4 GP:4 ID:4 JE:4 LS:4 BF:3 CV:3 GE:3 RU:3 SE:3 SI:3 SN:3 VG:3 VN:3 AG:2 AO:2 BH:2 BQ:2 BW:2 CI:2 GA:2 KN:2 LT:2 ME:2 PY:2 RO:2 SV:2 UZ:2 AF:1 BY:1 CD:1 CG:1 CM:1 DM:1 EG:1 GG:1 GN:1 MM:1 MQ:1 MV:1 MW:1 NI:1 OM:1 PA:1 SC:1 SM:1 VC:1 XK:1",
+    "regions": "PER.11_1:5 PER.12_1:1 PER.15_1:1 PER.23_1:1",
+    "elevation": "900 to 1200 m",
+    "source": "https://animaldiversity.org/accounts/Pavo_cristatus/",
+    "key": 9451184
+  },
+  "Ara militaris": {
+    "countries": "CO:7656 MX:5967 EC:2435 VE:1045 BO:1031 PE:1012 AR:278 DK:36 US:20 HN:7 BS:4 NL:2 FR:1 GB:1 GT:1 IN:1 PR:1",
+    "regions": "PER.8_1:573 PER.18_1:182 PER.23_1:96 PER.10_1:72 PER.22_1:31 PER.20_1:24 PER.6_1:13 PER.1_1:10 PER.12_1:4 PER.26_1:4 PER.17_1:3",
+    "elevation": "0 to 3600 m",
+    "source": "https://animaldiversity.org/accounts/Ara_militaris/",
+    "key": 5959230
+  },
+  "Lophura nycthemera": {
+    "countries": "CN:4086 TH:1441 VN:597 KH:107 LA:90 MM:77 BE:73 JP:70 AR:36 NL:29 US:26 SG:20 GB:11 NZ:11 CA:10 DE:4 ES:4 IN:4 IT:3 PT:3 CO:2 DK:2 MY:2 BR:1 CH:1 CR:1 CZ:1 GG:1 PK:1 TW:1",
+    "regions": "",
+    "key": 5227966
+  },
+  "Penelope montagnii": {
+    "countries": "CO:16226 EC:9741 PE:8225 BO:1199 VE:825",
+    "regions": "PER.8_1:6435 PER.1_1:836 PER.12_1:291 PER.10_1:272 PER.20_1:188 PER.23_1:80 PER.22_1:49 PER.5_1:30 PER.9_1:23 PER.13_1:18 PER.18_1:2 PER.6_1:1",
+    "key": 2482198
+  },
+  "Psittacara wagleri": {
+    "countries": "CO:37282 VE:10816 PE:3210 CW:148 EC:94 US:9 AW:2 BR:2 CR:1 ES:1 GB:1",
+    "regions": "PER.15_1:1139 PER.6_1:645 PER.1_1:614 PER.14_1:133 PER.13_1:119 PER.16_1:107 PER.4_1:107 PER.24_1:90 PER.21_1:53 PER.2_1:50 PER.11_1:41 PER.7_1:25 PER.5_1:18 PER.9_1:18 PER.12_1:15 PER.23_1:14 PER.3_1:5 PER.19_1:4 PER.8_1:2 PER.10_1:1 PER.20_1:1",
+    "key": 2479159
+  },
+  "Pionus menstruus": {
+    "countries": "CO:80776 PA:36224 PE:24635 BR:20695 EC:20662 CR:9187 VE:5772 BO:2936 GY:2229 TT:1417 SR:1355 GF:1115 ES:2 BE:1 GB:1 NI:1 US:1",
+    "regions": "PER.18_1:12727 PER.23_1:3435 PER.8_1:3141 PER.17_1:2763 PER.10_1:873 PER.12_1:531 PER.20_1:464 PER.26_1:290 PER.22_1:204 PER.1_1:152 PER.5_1:35 COL.1_2:7 BOL.4_1:3 PER.11_1:2 PER.16_1:2 PER.21_1:2 BRA.4_1:1 COL.24_2:1 ECU.22_1:1 PER.6_1:1",
+    "key": 2479902
+  },
+  "Bolborhynchus orbygnesius": {
+    "countries": "PE:2062 BO:145 AR:8 US:1",
+    "regions": "PER.8_1:1433 PER.6_1:147 PER.3_1:124 PER.12_1:95 PER.16_1:88 PER.5_1:39 PER.2_1:37 PER.13_1:19 PER.1_1:19 PER.22_1:18 PER.9_1:17 PER.10_1:16 PER.20_1:6 PER.23_1:2 PER.4_1:2",
+    "key": 5229119
+  },
+  "Chrysolophus pictus": {
+    "countries": "CN:1732 GB:1497 US:259 BE:231 NL:196 NZ:104 FR:81 DE:66 DK:36 CA:33 SE:17 NO:16 AU:13 IT:12 TW:11 AT:9 ES:8 PT:4 CZ:3 IE:3 BR:2 CO:2 HU:2 IN:2 CH:1 HR:1 IL:1 KR:1 PE:1 PL:1 PR:1 SK:1",
+    "regions": "PER.4_1:1",
+    "key": 5228034
+  },
+  "Iguana iguana": {
+    "countries": "US:17607 CO:16559 MX:11015 CR:8283 BR:3522 PR:3355 PA:2807 EC:2284 GF:1422 CW:1420 BQ:1147 BZ:979 AW:943 VI:907 HN:857 VE:541 TW:473 SX:450 TT:443 PE:429 MF:407 GP:398 GT:293 KY:276 SV:216 SR:210 BS:181 NI:180 SG:160 DO:152 MQ:121 TH:83 GD:69 BO:66 VC:56 BL:48 MS:46 AI:41 GY:36 ES:20 VG:19 AG:18 MY:13 RE:8 ID:6 VN:6 JP:5 LC:5 BE:4 HK:3 PY:3 AE:2 CN:2 DM:2 FR:2 MV:2 NG:2 TC:2 AR:1 BB:1 DE:1 FJ:1 JM:1 KN:1 LA:1 RO:1 TR:1 ZA:1",
+    "regions": "PER.17_1:225 PER.14_1:66 PER.21_1:62 PER.25_1:20 PER.13_1:12 PER.26_1:10 PER.15_1:8 PER.11_1:6 PER.10_1:4 PER.2_1:4 PER.6_1:3 PER.20_1:1",
+    "source": "https://animaldiversity.org/accounts/Iguana_iguana/",
+    "key": 2459658
+  },
+  "Chelonoidis denticulatus": {
+    "countries": "GF:428 EC:401 BR:400 PE:233 CO:113 BO:68 SR:46 GY:26 GP:3 TT:1 US:1 VE:1",
+    "regions": "PER.18_1:161 PER.17_1:52 PER.23_1:6 PER.26_1:6 PER.8_1:5 PER.10_1:3",
+    "key": 5220281
+  },
+  "Cavia tschudii": {
+    "countries": "PE:226 BO:13 AR:6 CL:1",
+    "regions": "PER.22_1:98 PER.8_1:96 PER.12_1:11 PER.15_1:11 PER.11_1:3 PER.20_1:2 PER.3_1:2 PER.10_1:1 PER.14_1:1 PER.16_1:1",
+    "key": 5219705
+  }
+}

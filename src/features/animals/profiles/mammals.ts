@@ -5,15 +5,15 @@ export const mammalProfiles: AnimalProfile[] = [
     slug: 'venado-gris', name: 'Venado gris', scientificName: 'Cervidae · especie por confirmar',
     heroImage: '/venado.png',
     imageIsPlaceholder: false,
-    identificationNote: 'El nombre del croquis no basta para confirmar la especie de venado. Esta ficha presenta características generales de los cérvidos.',
+    identificationNote: 'Referencia educativa: Mazama gouazoubira.',
     tagline: 'Un herbívoro atento a su entorno',
-    description: 'Los venados son mamíferos herbívoros de patas esbeltas, oído sensible y gran capacidad para detectar movimientos. Los distintos cérvidos ocupan ambientes muy variados. La identificación del venado gris del parque debe confirmarse antes de atribuirle una distribución o categoría de amenaza específica.',
-    group: 'Cérvidos', activity: 'Variable según la especie', reproduction: 'Vivípara', trait: ['Alimentación', 'Herbívora'],
-    habitat: ['Bosques, matorrales y espacios abiertos, según la especie'], diet: ['Hojas', 'Brotes', 'Pastos y frutos, según disponibilidad'],
+    description: 'El venado gris es un cérvido sudamericano de pelaje pardo grisáceo y cuerpo ágil. Suele moverse solo o en parejas entre bosques y matorrales, donde encuentra hojas, brotes y frutos. Sus orejas móviles y su olfato sensible le ayudan a detectar peligros; los machos desarrollan astas cortas y sencillas.',
+    group: 'Cérvidos', activity: 'Principalmente crepuscular', reproduction: 'Vivípara', trait: ['Alimentación', 'Herbívora'],
+    habitat: ['Bosques sudamericanos', 'Matorrales', 'Bordes de bosque'], diet: ['Hojas', 'Brotes', 'Frutos'],
     learning: [
       ['Oído atento', 'Sus orejas móviles les ayudan a localizar sonidos y advertir posibles peligros.', '¿Para qué les sirven las orejas móviles?', 'Para localizar sonidos', 'Para respirar bajo el agua', 'Para almacenar alimento'],
       ['Plantas como alimento', 'Los venados consumen vegetales y forman parte de las redes alimentarias de sus ecosistemas.', '¿Qué tipo de alimentación tienen los venados?', 'Herbívora', 'Exclusivamente carnívora', 'Exclusivamente piscívora'],
-      ['No todos son iguales', 'Un nombre común puede referirse a especies diferentes; la identificación científica permite conocer sus necesidades.', '¿Qué permite precisar sus necesidades de conservación?', 'La identificación de la especie', 'El color de la foto provisional', 'El número de visitantes'],
+      ['Astas sencillas', 'Los machos desarrollan astas cortas que, a diferencia de las de otros venados, no se ramifican.', '¿Cómo son las astas de los machos?', 'Cortas y sin ramificaciones', 'Un abanico de plumas', 'Una concha en espiral'],
     ],
   },
   {
@@ -54,7 +54,7 @@ export const mammalProfiles: AnimalProfile[] = [
   },
   {
     slug: 'mono-aullador', name: 'Mono aullador', scientificName: 'Alouatta sp.',
-    identificationNote: 'El croquis no especifica qué especie de Alouatta alberga el parque. Los datos se refieren al género.',
+    identificationNote: 'Referencia educativa: Alouatta seniculus.',
     tagline: 'Una voz que recorre el bosque',
     description: 'Los monos aulladores son primates americanos conocidos por sus vocalizaciones potentes. Viven en grupos y pasan gran parte de su vida en los árboles. Consumen sobre todo hojas, además de frutos y otros recursos vegetales.',
     group: 'Primates', activity: 'Diurna', reproduction: 'Vivípara', trait: ['Cola', 'Prensil'],
@@ -67,9 +67,9 @@ export const mammalProfiles: AnimalProfile[] = [
   },
   {
     slug: 'gato-de-pajonal', name: 'Gato de pajonal', scientificName: 'Leopardus sp. · complejo de gatos del pajonal',
-    identificationNote: 'Los gatos del pajonal comprenden varias especies según la clasificación empleada. Falta confirmar la identificación del ejemplar.',
+    identificationNote: 'Referencia educativa: Leopardus colocolo.',
     tagline: 'Un pequeño felino entre pastizales',
-    description: 'Los gatos del pajonal son pequeños felinos sudamericanos asociados a paisajes abiertos y otros ambientes terrestres. Su pelaje puede variar entre regiones. Son carnívoros discretos que capturan pequeños animales; la especie del parque debe confirmarse para precisar su distribución.',
+    description: 'El gato de pajonal es un pequeño felino sudamericano que encuentra refugio entre pastizales y matorrales. Su pelaje de tonos pardos y grisáceos le ayuda a pasar desapercibido entre la vegetación. Se desplaza principalmente por el suelo y caza pequeños mamíferos y aves con movimientos sigilosos.',
     group: 'Felinos', activity: 'Variable según la población', reproduction: 'Vivípara', trait: ['Desplazamiento', 'Principalmente terrestre'],
     habitat: ['Pastizales', 'Matorrales', 'Ambientes andinos, según la especie'], diet: ['Pequeños mamíferos', 'Aves y otras presas pequeñas'],
     learning: [
@@ -92,9 +92,9 @@ export const mammalProfiles: AnimalProfile[] = [
   },
   {
     slug: 'mono-pichico', name: 'Mono pichico', scientificName: 'Callitrichidae · especie por confirmar',
-    identificationNote: 'Pichico es un nombre común usado para distintos tamarinos. Se requiere confirmar género y especie.',
+    identificationNote: 'Referencia educativa: Leontocebus weddelli.',
     tagline: 'Un pequeño primate del bosque tropical',
-    description: 'Los pichicos o tamarinos son pequeños primates de los bosques americanos. Se desplazan con agilidad entre ramas y suelen vivir en grupos. Su alimentación combina frutos e invertebrados y varía entre especies y ambientes.',
+    description: 'El mono pichico es un pequeño tamarino de los bosques amazónicos. Recorre ramas y lianas con agilidad en busca de frutos e insectos. Vive en grupos familiares en los que varios miembros colaboran en el cuidado y transporte de las crías.',
     group: 'Primates', activity: 'Diurna', reproduction: 'Vivípara', trait: ['Vida social', 'Grupos'],
     habitat: ['Bosques tropicales americanos', 'Ramas y vegetación arbórea'], diet: ['Frutos', 'Insectos y otros invertebrados', 'Otros recursos según la especie'],
     learning: [
@@ -117,7 +117,7 @@ export const mammalProfiles: AnimalProfile[] = [
   },
   {
     slug: 'mono-arana', name: 'Mono araña', scientificName: 'Ateles sp.',
-    identificationNote: 'El croquis no precisa la especie de Ateles; no se asigna una categoría de amenaza a todo el género.',
+    identificationNote: 'Referencia educativa: Ateles chamek.',
     tagline: 'Brazos y cola para recorrer el dosel',
     description: 'Los monos araña son primates americanos de extremidades largas y cola prensil. Se desplazan por el dosel del bosque colgándose de ramas. Los frutos tienen un papel importante en su dieta y pueden dispersar semillas al alimentarse.',
     group: 'Primates', activity: 'Diurna', reproduction: 'Vivípara', trait: ['Cola', 'Prensil'],
@@ -130,7 +130,7 @@ export const mammalProfiles: AnimalProfile[] = [
   },
   {
     slug: 'machin-negro', name: 'Machín negro', scientificName: 'Sapajus sp.',
-    identificationNote: 'Se usa el género de los capuchinos robustos como referencia; la especie del ejemplar debe confirmarse.',
+    identificationNote: 'Referencia educativa: Sapajus apella.',
     tagline: 'Curiosidad y manos hábiles',
     description: 'Los machínes negros son monos capuchinos robustos, primates sociales que exploran su entorno con manos hábiles. Buscan frutos, semillas e invertebrados. Su conducta flexible y su capacidad de aprendizaje les permiten aprovechar diversos recursos del bosque.',
     group: 'Primates', activity: 'Diurna', reproduction: 'Vivípara', trait: ['Vida social', 'Grupos'],
@@ -143,7 +143,7 @@ export const mammalProfiles: AnimalProfile[] = [
   },
   {
     slug: 'machin-blanco', name: 'Machín blanco', scientificName: 'Cebus sp.',
-    identificationNote: 'El nombre común no determina una única especie de Cebus. La identificación institucional está pendiente.',
+    identificationNote: 'Referencia educativa: Cebus capucinus.',
     tagline: 'Un capuchino ágil y sociable',
     description: 'Los machínes blancos son monos capuchinos gráciles que recorren los bosques en grupos. Exploran ramas y otros lugares en busca de alimentos variados. La comunicación, las relaciones sociales y la manipulación de objetos forman parte de su comportamiento.',
     group: 'Primates', activity: 'Diurna', reproduction: 'Vivípara', trait: ['Alimentación', 'Omnívora'],
@@ -156,7 +156,7 @@ export const mammalProfiles: AnimalProfile[] = [
   },
   {
     slug: 'mono-fraile', name: 'Mono fraile', scientificName: 'Saimiri sp.',
-    identificationNote: 'La ficha describe al género Saimiri; falta confirmar la especie del parque.',
+    identificationNote: 'Referencia educativa: Saimiri boliviensis.',
     tagline: 'Pequeño, rápido y siempre atento',
     description: 'Los monos fraile, también llamados monos ardilla, son primates pequeños y ágiles. Recorren los bosques tropicales en grupos y buscan especialmente frutos e insectos. Su cola larga contribuye al equilibrio, pero no es prensil como la de un mono araña.',
     group: 'Primates', activity: 'Diurna', reproduction: 'Vivípara', trait: ['Cola', 'No prensil'],
@@ -169,7 +169,7 @@ export const mammalProfiles: AnimalProfile[] = [
   },
   {
     slug: 'mono-choro', name: 'Mono choro', scientificName: 'Lagothrix sp.',
-    identificationNote: 'El croquis no especifica la especie de mono choro. La ficha se limita a rasgos del género Lagothrix.',
+    identificationNote: 'Referencia educativa: Lagothrix lagothricha.',
     tagline: 'Pelaje lanoso y vida entre árboles',
     description: 'Los monos choros o monos lanudos son primates sudamericanos de pelaje denso y cola prensil. Viven en grupos y utilizan el bosque para desplazarse y alimentarse. Comen principalmente frutos y contribuyen a la dispersión de semillas.',
     group: 'Primates', activity: 'Diurna', reproduction: 'Vivípara', trait: ['Pelaje', 'Denso y lanoso'],

@@ -7,6 +7,7 @@ import AnimalSound from '../../../components/AnimalSound.tsx'
 import { DOMESTIC_STATUS, UICN_OPTIONS, uicnCategory, uicnReference } from '../../../features/animals/uicn'
 import FlipFact from '../../../components/FlipFact.tsx'
 import Quiz from '../../../components/Quiz.tsx'
+import SpeciesDistribution from './SpeciesDistribution'
 import '../../../styles/discovery-pages.css'
 import './AnimalProfileContent.css'
 
@@ -29,7 +30,7 @@ export default function AnimalProfileContent({ animal, version = 0, children, pr
         <div className={`species-sheet${animal.soundFile ? '' : ' species-sheet--no-audio'}`}>
           <header className="species-sheet-heading">
             <Heading id={`${id}-animal`} className="species-name">{animal.name || 'Ficha sin nombre'}</Heading>
-            {animal.scientificName && <p className="species-scientific"><i>{animal.scientificName}</i></p>}
+            {animal.scientificName && <p className="species-scientific"><i>{reference?.taxon || animal.scientificName}</i>{reference && ' · especie de referencia'}</p>}
           </header>
           {!!enclosureNumbers.length && <div className="species-visit-enclosures">
             <span>{enclosureNumbers.length === 1 ? 'Recinto' : 'Recintos'}</span>
@@ -68,7 +69,7 @@ export default function AnimalProfileContent({ animal, version = 0, children, pr
           </dl>
           <div className="species-summary">
             <p className="species-description">{animal.description}</p>
-            {animal.identificationNote && <p className="species-identification"><strong>Identificación por confirmar.</strong> {animal.identificationNote}</p>}
+            {animal.identificationNote && <p className="species-identification">{animal.identificationNote}</p>}
           </div>
         </div>
       </div>
@@ -82,6 +83,7 @@ export default function AnimalProfileContent({ animal, version = 0, children, pr
         {!!animal.habitat.length && <div><h2>Hábitat</h2><ul>{animal.habitat.map((item, i) => <li key={i}>{item}</li>)}</ul></div>}
         {!!animal.diet.length && <div><h2>Alimentación</h2><ul>{animal.diet.map((item, i) => <li key={i}>{item}</li>)}</ul></div>}
       </section>}
+      <SpeciesDistribution key={animal.slug} animal={animal} />
       {!!animal.facts.length && <section className="species-curiosities" aria-labelledby={`${id}-facts`}>
         <h2 id={`${id}-facts`}>¿Sabías que…?</h2>
         <div className="species-facts">{animal.facts.map((fact, i) => <FlipFact key={i} fact={fact} />)}</div>
