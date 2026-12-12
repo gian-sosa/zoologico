@@ -4,6 +4,7 @@ import type { EnclosureRecord, SpeciesRecord } from '../domain/index'
 import { ChoiceField, MediaField, TextField } from './FaunaFields'
 import { validateSpecies } from '../../../../shared/fauna.mjs'
 import SpeciesPreview from './SpeciesPreview'
+import DistributionEditor from './DistributionEditor'
 import { DOMESTIC_STATUS, UICN_OPTIONS, uicnCategory, uicnReference } from '../../../features/animals/uicn'
 
 export default function SpeciesEditor({initial,enclosures,ready,onSave,onCancel,onEditing}:{initial:SpeciesRecord;enclosures:EnclosureRecord[];ready:boolean;onSave:(record:SpeciesRecord)=>Promise<void>;onCancel:()=>void;onEditing:(dirty:boolean)=>void}) {
@@ -54,7 +55,8 @@ export default function SpeciesEditor({initial,enclosures,ready,onSave,onCancel,
     { id: 'sec-disponibilidad', label: '2. Recintos y visita', dot: 'bg-amber-500' },
     { id: 'sec-multimedia', label: '3. Imagen y audio', dot: 'bg-sky-500' },
     { id: 'sec-educativo', label: '4. Contenido educativo', dot: 'bg-teal-500' },
-    { id: 'sec-cuestionario', label: `5. Cuestionario (${profile.quiz.length})`, dot: 'bg-violet-500' },
+    { id: 'sec-distribucion', label: '5. Distribución geográfica', dot: 'bg-green-600' },
+    { id: 'sec-cuestionario', label: `6. Cuestionario (${profile.quiz.length})`, dot: 'bg-violet-500' },
   ]
 
   return <form onSubmit={save} className="mt-6 space-y-6 max-w-5xl" aria-label="Editor de ficha">
@@ -385,7 +387,9 @@ export default function SpeciesEditor({initial,enclosures,ready,onSave,onCancel,
       </div>
     </fieldset>
 
-    {/* SECCIÓN 5: CUESTIONARIO */}
+    <DistributionEditor profile={profile} disabled={busy || uploading || !ready} onChange={value => patchProfile('distribution', value)} />
+
+    {/* SECCIÓN 6: CUESTIONARIO */}
     <fieldset id="sec-cuestionario" aria-labelledby="sec-cuestionario-title" disabled={busy || uploading || !ready} className="scroll-mt-36 overflow-hidden rounded-3xl border border-violet-200/80 bg-card shadow-sm">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-violet-100 bg-violet-50/70 px-6 py-4">
         <div className="flex items-center gap-3.5">

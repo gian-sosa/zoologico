@@ -10,7 +10,7 @@ async function walk(path) {
   return (await Promise.all(entries.map(entry => entry.isDirectory() ? walk(resolve(path, entry.name)) : resolve(path, entry.name)))).flat()
 }
 const allFiles = (await Promise.all(['server', 'shared', 'src', 'api'].map(dir => walk(resolve(root, dir))))).flat()
-const files = allFiles.filter(path => /\.(mjs|tsx?)$/.test(path) && !/\.(test\.mjs|d\.mts)$/.test(path))
+const files = allFiles.filter(path => /\.(mjs|tsx?|json)$/.test(path) && !/\.(test\.mjs|d\.mts)$/.test(path))
 const sources = new Map(await Promise.all(files.map(async path => [path, await readFile(path, 'utf8')])))
 const name = path => relative(root, path).replaceAll('\\', '/')
 const imports = (source, runtimeOnly = false) => {
@@ -28,6 +28,12 @@ const imports = (source, runtimeOnly = false) => {
 const graph = new Map()
 const runtimeGraph = new Map()
 for (const [path, source] of sources) {
+  if (path.endsWith('.json')) {
+    JSON.parse(source)
+    graph.set(path, [])
+    runtimeGraph.set(path, [])
+    continue
+  }
   const edges = []
   const runtimeEdges = []
   const runtimeImports = new Set(imports(source, true))

@@ -18,6 +18,17 @@ export interface AnimalStat {
   value: string
 }
 
+export interface Distribution {
+  countries: string[]
+  regions: string[]
+  description: string
+  sourceUrl: string
+  regionalSourceUrl?: string
+  altitudeMin?: number
+  altitudeMax?: number
+  altitudeSourceUrl?: string
+}
+
 export interface Animal {
   slug: string
   name: string
@@ -33,6 +44,8 @@ export interface Animal {
   accentSoftHex: string
   stats: AnimalStat[]
   habitat: string[]
+  /** Ausente: usar la referencia del catálogo. Null: el editor desactivó el mapa. */
+  distribution?: Distribution | null
   diet: string[]
   facts: FunFact[]
   quiz: QuizQuestion[]
