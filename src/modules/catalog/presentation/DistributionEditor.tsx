@@ -1,10 +1,8 @@
 import { useState } from 'react'
 import type { Animal, Distribution } from '../../../features/animals/animals.data'
-import { distributionFor, territories, type Layer } from '../../../features/animals/distribution'
+import { distributionFor, searchTerritories, selectTerritories, territories, type Layer } from '../../../features/animals/distribution'
 import { TextField } from './FaunaFields'
 import { RangeMap, LayerSwitch } from './RangeMap'
-
-const normalize = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().trim()
 
 export default function DistributionEditor({ profile, onChange, disabled }: {
   profile: Animal
@@ -16,20 +14,16 @@ export default function DistributionEditor({ profile, onChange, disabled }: {
   const data = distributionFor(profile)
   const regional = layer === 'regions'
   const names = territories[layer]
-  const options = Object.keys(names).filter(code => normalize(names[code]).includes(normalize(query)))
-    .sort((a, b) => names[a].localeCompare(names[b], 'es'))
+  const options = searchTerritories(layer, query)
   const selected = data?.[layer] ?? []
   function patch(values: Partial<Distribution>) {
     if (data) onChange({ ...data, ...values })
   }
   function update(codes: string[]) {
     if (!data || disabled) return
-    if (regional) {
-      patch({ regions: codes, countries: codes.length && !data.countries.includes('PE') ? [...data.countries, 'PE'] : data.countries })
-    } else {
-      if (!codes.includes('PE') && data.regions.length && !window.confirm('Quitar Perú también quita los departamentos seleccionados. ¿Continuar?')) return
-      patch({ countries: codes, regions: codes.includes('PE') ? data.regions : [] })
-    }
+    const next = selectTerritories(data, layer, codes)
+    if (!regional && data.regions.length && !next.regions.length && !window.confirm('Quitar Perú también quita los departamentos seleccionados. ¿Continuar?')) return
+    onChange(next)
   }
   function toggle(code: string) {
     update(selected.includes(code) ? selected.filter(id => id !== code) : [...selected, code])

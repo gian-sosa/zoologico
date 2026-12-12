@@ -1,13 +1,34 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { readFile } from 'node:fs/promises'
-import { distributionFor, territories } from '../src/features/animals/distribution.ts'
+import { distributionFor, searchTerritories, selectTerritories, territories } from '../src/features/animals/distribution.ts'
 import { seedCatalog } from '../src/modules/catalog/domain/catalog.seed.ts'
 import { validateSpecies } from '../shared/fauna.mjs'
 
 const parrot = seedCatalog.species.find(record => record.slug === 'loro-andino')
 const data = distributionFor(parrot.profile)
 const validated = distribution => validateSpecies({ ...parrot, profile: { ...parrot.profile, distribution } }).profile.distribution
+
+test('editor: el buscador ignora tildes, mayúsculas y espacios y respeta la capa', () => {
+  assert.deepEqual(searchTerritories('countries', '  perU '), ['PE'])
+  assert.deepEqual(searchTerritories('regions', 'ayacucho'), ['PE-AYA'])
+  assert.deepEqual(searchTerritories('countries', 'Ayacucho'), [])
+  assert.equal(searchTerritories('regions', '').length, Object.keys(territories.regions).length)
+})
+
+test('editor: retirar Perú elimina sus regiones y su fuente; elegir un departamento reincorpora Perú una sola vez', () => {
+  const abroad = selectTerritories(data, 'countries', ['BO'])
+  assert.deepEqual(abroad.regions, [])
+  assert.equal(abroad.regionalSourceUrl, undefined)
+  assert.ok(data.regionalSourceUrl)
+  assert.deepEqual(selectTerritories(abroad, 'regions', []).countries, ['BO'])
+  const restored = selectTerritories(abroad, 'regions', ['PE-AYA'])
+  const updated = selectTerritories(restored, 'regions', ['PE-AYA', 'PE-CUS'])
+  assert.deepEqual(updated.countries, ['BO', 'PE'])
+  const onlyPeru = selectTerritories(updated, 'countries', ['PE'])
+  assert.deepEqual(validated(onlyPeru).regions, ['PE-AYA', 'PE-CUS'])
+  assert.deepEqual(selectTerritories(onlyPeru, 'regions', []).countries, ['PE'])
+})
 
 test('atlas: territorios únicos con geometría y mapas válidos para todo el catálogo', async () => {
   for (const [layer, file] of [['countries', 'countries'], ['regions', 'peru']]) {
