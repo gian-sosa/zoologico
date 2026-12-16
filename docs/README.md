@@ -1,6 +1,6 @@
 # Documentación del sistema · Zoológico La Totorilla
 
-[Proyecto y ejecución](../README.md) · [Persistencia y operación](../BD.md)
+[Presentación del proyecto](../README.md) · [Ejecución y despliegue](../GUIA-TECNICA.md#ejecutar-y-verificar) · [Persistencia y operación](../BD.md)
 
 **Fecha de revisión: 22 de noviembre de 2026.** Referencia de implementación:
 `8fcccf1` y los archivos enlazados. Esta revisión actualiza la documentación;
