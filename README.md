@@ -44,3 +44,5 @@ La interfaz utiliza React y TypeScript. El backend en Node.js organiza las funci
 | Cómo ejecutar, verificar y desplegar el proyecto | [Guía técnica](GUIA-TECNICA.md#ejecutar-y-verificar) y [base de datos](BD.md) |
 
 [Ver toda la documentación](docs/README.md)
+
+Posible despliegue de sistema en entorno real: marzo 2027
